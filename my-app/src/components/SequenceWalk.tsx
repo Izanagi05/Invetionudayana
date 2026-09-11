@@ -1,28 +1,22 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from "react";
 
+import walk0 from "../assets/img/sequence/Poses/character_maleAdventurer_walk0.png";
+import walk1 from "../assets/img/sequence/Poses/character_maleAdventurer_walk1.png";
+import walk2 from "../assets/img/sequence/Poses/character_maleAdventurer_walk2.png";
+import walk3 from "../assets/img/sequence/Poses/character_maleAdventurer_walk3.png";
+import walk4 from "../assets/img/sequence/Poses/character_maleAdventurer_walk4.png";
+import walk5 from "../assets/img/sequence/Poses/character_maleAdventurer_walk5.png";
+import walk6 from "../assets/img/sequence/Poses/character_maleAdventurer_walk6.png";
+import walk7 from "../assets/img/sequence/Poses/character_maleAdventurer_walk7.png";
 
-import walk0 from '../assets/img/sequence/Poses/character_maleAdventurer_walk0.png';
-import walk1 from '../assets/img/sequence/Poses/character_maleAdventurer_walk1.png';
-import walk2 from '../assets/img/sequence/Poses/character_maleAdventurer_walk2.png';
-import walk3 from '../assets/img/sequence/Poses/character_maleAdventurer_walk3.png';
-import walk4 from '../assets/img/sequence/Poses/character_maleAdventurer_walk4.png';
-import walk5 from '../assets/img/sequence/Poses/character_maleAdventurer_walk5.png';
-import walk6 from '../assets/img/sequence/Poses/character_maleAdventurer_walk6.png';
-import walk7 from '../assets/img/sequence/Poses/character_maleAdventurer_walk7.png';
+const frames = [walk0, walk1, walk2, walk3, walk4, walk5, walk6, walk7];
 
-const frames = [
-  walk0,
-  walk1,
-  walk2,
-  walk3,
-  walk4,
-  walk5,
-  walk6,
-  walk7,
-];
+interface SequenceWalkProps {
+  sectionRef: RefObject<HTMLElement | null>;
+}
 
-export default function SequenceWalk({ sectionRef }) {
-  const imageRef = useRef(null);
+export default function SequenceWalk({ sectionRef }: SequenceWalkProps) {
+  const imageRef = useRef<HTMLImageElement>(null);
   const currentFrame = useRef(0);
   const ticking = useRef(false);
 
@@ -50,21 +44,15 @@ export default function SequenceWalk({ sectionRef }) {
 
       const progress = Math.min(
         1,
-        Math.max(
-          0,
-          (window.scrollY - start) / animationDistance
-        )
+        Math.max(0, (window.scrollY - start) / animationDistance),
       );
 
       const frame = Math.min(
         frames.length - 1,
-        Math.floor(progress * frames.length)
+        Math.floor(progress * frames.length),
       );
 
-      if (
-        frame !== currentFrame.current &&
-        images[frame].complete
-      ) {
+      if (frame !== currentFrame.current && images[frame].complete) {
         currentFrame.current = frame;
 
         if (imageRef.current) {
@@ -82,14 +70,14 @@ export default function SequenceWalk({ sectionRef }) {
       }
     };
 
-    window.addEventListener('scroll', handleScroll, {
+    window.addEventListener("scroll", handleScroll, {
       passive: true,
     });
 
     updateFrame();
 
     return () => {
-      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener("scroll", handleScroll);
     };
   }, [sectionRef]);
 
