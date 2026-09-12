@@ -6,13 +6,15 @@ import {
   Sprout,
   TreePine,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AppNav from "../../components/AppNav";
 import { getCurrentUser } from "../../lib/auth";
 import { getRedemptions } from "../../lib/redemptions";
 import TreeAchievement from "./TreeAchievement";
 import {
   getTreeHistory,
+  getRecentTreeGrowth,
+  getTreeForest,
   getTreeProgress,
   REDEMPTIONS_PER_TREE,
   syncTreeHistory,
@@ -23,8 +25,9 @@ import TreeVisual from "./TreeVisual";
 const STAGE_LABELS = {
   seed: "SEED",
   sprout: "SPROUT",
-  young: "YOUNG TREE",
+  growing: "GROWING",
   mature: "MATURE TREE",
+  bloom: "BLOOM",
 } as const;
 
 export default function Tree() {
@@ -38,6 +41,17 @@ export default function Tree() {
       ? syncTreeHistory(username, progress.redeemedCount)
       : getTreeHistory(""),
   );
+  const [isGrowthAnimating, setIsGrowthAnimating] = useState(() =>
+    username ? Boolean(getRecentTreeGrowth(username)) : false,
+  );
+
+  useEffect(() => {
+    if (!isGrowthAnimating) return;
+    const timer = window.setTimeout(() => setIsGrowthAnimating(false), 1800);
+    return () => window.clearTimeout(timer);
+  }, [isGrowthAnimating]);
+
+  const forest = getTreeForest(progress.redeemedCount);
 
   if (!user) {
     window.location.assign("/login");
@@ -51,7 +65,7 @@ export default function Tree() {
           progress.progress === 0
             ? "sprout"
             : progress.progress === 1
-              ? "young"
+              ? "growing"
               : "mature"
         ];
   const progressLabel =
@@ -138,9 +152,27 @@ export default function Tree() {
             </a>
           </div>
           <div className="tree-stage-visual">
-            <TreeVisual stage={progress.stage} />
-            <div className="tree-stage-tag">
-              <Leaf size={13} /> {progress.redeemedCount} REDEEMED SINS
+            <div className="tree-forest" aria-label="Three Tree of Life plots">
+              {forest.map((tree, index) => (
+                <article
+                  className={`tree-forest-plot ${tree.status === "growing" ? "is-current" : ""}`}
+                  key={tree.id}
+                >
+                  <TreeVisual
+                    stage={tree.stage}
+                    compact
+                    isGrowing={index === 0 && isGrowthAnimating}
+                  />
+                  <span>
+                    TREE {String(tree.treeNumber).padStart(2, "0")}
+                    <small>
+                      {tree.status === "growing"
+                        ? `${progress.redeemedCount} DEEDS ROOTED`
+                        : "WAITING TO GROW"}
+                    </small>
+                  </span>
+                </article>
+              ))}
             </div>
           </div>
         </section>
@@ -153,17 +185,17 @@ export default function Tree() {
               </p>
               <h2>ONE DEED AT A TIME.</h2>
             </div>
-            <span>4 DEEDS / TREE</span>
+            <span>4 DEEDS / TREE · BLOOM AT COMPLETION</span>
           </div>
           <div className="tree-stage-steps">
-            {(["seed", "sprout", "young", "mature"] as const).map(
+            {(["seed", "sprout", "growing", "mature", "bloom"] as const).map(
               (stage, index) => (
                 <div
-                  className={`tree-stage-step ${progress.progress >= index + 1 ? "is-grown" : ""}`}
+                  className={`tree-stage-step ${progress.progress >= index ? "is-grown" : ""}`}
                   key={stage}
                 >
                   <span>
-                    {progress.progress >= index + 1 ? (
+                    {progress.progress >= index ? (
                       <Check size={13} />
                     ) : (
                       String(index + 1).padStart(2, "0")

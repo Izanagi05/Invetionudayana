@@ -8,6 +8,7 @@ interface RedemptionWheelProps {
   initialSpinCount?: number;
   maxSpins?: number;
   onSpin?: () => void;
+  isLocked?: boolean;
 }
 
 export default function RedemptionWheel({
@@ -16,13 +17,14 @@ export default function RedemptionWheel({
   initialSpinCount = 0,
   maxSpins = 3,
   onSpin,
+  isLocked = false,
 }: RedemptionWheelProps) {
   const [isSpinning, setIsSpinning] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [spinCount, setSpinCount] = useState(initialSpinCount);
 
   const spin = () => {
-    if (isSpinning || spinCount >= maxSpins) return;
+    if (isSpinning || isLocked || spinCount >= maxSpins) return;
     const winnerIndex = Math.floor(Math.random() * actions.length);
     const slice = 360 / actions.length;
     const nextRotation =
@@ -88,12 +90,14 @@ export default function RedemptionWheel({
         className="spin-button"
         type="button"
         onClick={spin}
-        disabled={isSpinning || spinCount >= maxSpins}
+        disabled={isSpinning || isLocked || spinCount >= maxSpins}
       >
         <RotateCw size={16} className={isSpinning ? "is-turning" : ""} />
         <span>
           {isSpinning
             ? "READING THE WEIGHT..."
+            : isLocked
+              ? "MISSION IN PROGRESS"
             : spinCount >= maxSpins
               ? "NO SPINS LEFT"
               : "SPIN FOR REDEMPTION"}

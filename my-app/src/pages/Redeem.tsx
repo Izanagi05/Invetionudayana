@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, Check, Leaf } from "lucide-react";
 import AppNav from "../components/AppNav";
-import RedemptionCard from "../components/app/RedemptionCard";
+import RedemptionCard, {
+  type RedemptionFlow,
+} from "../components/app/RedemptionCard";
 import RedemptionWheel from "../components/app/RedemptionWheel";
 import { getCurrentUser } from "../lib/auth";
 import { getConfessions } from "../lib/confessions";
@@ -16,6 +18,7 @@ import {
   type Redemption,
   type RedemptionAction,
 } from "../lib/redemptions";
+import { recordTreeGrowth, syncTreeHistory } from "../app/tree/logic";
 
 function getRequestedConfessionId() {
   return new URLSearchParams(window.location.search).get("confession");
@@ -29,6 +32,9 @@ export default function Redeem() {
   const [selectedAction, setSelectedAction] = useState<RedemptionAction | null>(
     null,
   );
+  const [flow, setFlow] = useState<RedemptionFlow | "idle">("idle");
+  const [proofFile, setProofFile] = useState<File | null>(null);
+  const [checkingProgress, setCheckingProgress] = useState(0);
   const [completedRedemption, setCompletedRedemption] =
     useState<Redemption | null>(null);
   const [, setRefreshKey] = useState(0);
@@ -53,19 +59,72 @@ export default function Redeem() {
   const handleResult = (action: RedemptionAction) => {
     setSelectedAction(action);
     setCompletedRedemption(null);
+    setProofFile(null);
+    setCheckingProgress(0);
+    setFlow("proof");
   };
 
-  const handleComplete = () => {
-    if (!currentConfession || !selectedAction) return;
+  const completeVerifiedRedemption = () => {
+    if (!user || !currentConfession || !selectedAction) return;
     const redemption = completeRedemption({
       username: user.username,
       confession: currentConfession,
       action: selectedAction,
     });
+    const redeemedCount = getRedemptions(user.username).length;
+    syncTreeHistory(user.username, redeemedCount);
+    recordTreeGrowth(user.username, redeemedCount);
     setCompletedRedemption(redemption);
     setSelectedAction(null);
+    setProofFile(null);
+    setFlow("completed");
     setRefreshKey((key) => key + 1);
   };
+
+  const handleSubmitProof = () => {
+    if (!proofFile || !selectedAction || !currentConfession) return;
+    setCheckingProgress(4);
+    setFlow("checking");
+  };
+
+  const handleTryAgain = () => {
+    setProofFile(null);
+    setCheckingProgress(0);
+    setFlow("proof");
+  };
+
+  useEffect(() => {
+    if (flow !== "checking") return;
+
+    const progressTimer = window.setInterval(() => {
+      setCheckingProgress((progress) => Math.min(progress + 8, 94));
+    }, 180);
+    const outcomeTimer = window.setTimeout(() => {
+      window.clearInterval(progressTimer);
+      const isRejected = Math.random() < 0.15;
+
+      if (isRejected) {
+        setCheckingProgress(0);
+        setFlow("rejected");
+        return;
+      }
+
+      setCheckingProgress(100);
+      setFlow("verified");
+    }, 2200);
+
+    return () => {
+      window.clearInterval(progressTimer);
+      window.clearTimeout(outcomeTimer);
+    };
+  }, [flow]);
+
+  useEffect(() => {
+    if (flow !== "verified") return;
+
+    const completionTimer = window.setTimeout(completeVerifiedRedemption, 800);
+    return () => window.clearTimeout(completionTimer);
+  }, [flow, currentConfession, selectedAction]);
 
   return (
     <main className="app-page redeem-page">
@@ -126,6 +185,9 @@ export default function Redeem() {
                       setSelectedConfessionId(confession.id);
                       setSelectedAction(null);
                       setCompletedRedemption(null);
+                      setProofFile(null);
+                      setCheckingProgress(0);
+                      setFlow("idle");
                     }}
                   >
                     <span>{confession.categoryLabel}</span>
@@ -141,6 +203,7 @@ export default function Redeem() {
                 onResult={handleResult}
                 initialSpinCount={currentSpinCount}
                 maxSpins={MAX_REDEMPTION_SPINS}
+                isLocked={flow !== "idle" && flow !== "completed"}
                 onSpin={() => {
                   if (currentConfession) recordSpin(currentConfession.id);
                 }}
@@ -149,14 +212,19 @@ export default function Redeem() {
                 <RedemptionCard
                   confession={currentConfession}
                   action={selectedAction}
-                  onComplete={handleComplete}
-                  isCompleted={Boolean(completedRedemption)}
+                  flow={flow === "idle" ? "proof" : flow}
+                  proofFile={proofFile}
+                  checkingProgress={checkingProgress}
+                  onProofSelect={setProofFile}
+                  onSubmitProof={handleSubmitProof}
+                  onTryAgain={handleTryAgain}
                 />
               )}
               {completedRedemption && (
                 <div className="redemption-success" role="status">
-                  <Check size={15} /> +{completedRedemption.karmaRecovered}{" "}
-                  karma debt moved into the roots.
+                  <Check size={15} /> MISSION COMPLETED · +
+                  {completedRedemption.karmaRecovered} karma moved into the
+                  roots.
                 </div>
               )}
             </div>

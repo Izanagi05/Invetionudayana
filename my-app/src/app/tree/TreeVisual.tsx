@@ -4,15 +4,19 @@ import type { TreeStage } from "./logic";
 interface TreeVisualProps {
   stage: TreeStage;
   completed?: boolean;
+  compact?: boolean;
+  isGrowing?: boolean;
 }
 
 export default function TreeVisual({
   stage,
   completed = false,
+  compact = false,
+  isGrowing = false,
 }: TreeVisualProps) {
   return (
     <div
-      className={`life-tree-visual life-tree-${stage} ${completed ? "life-tree-completed" : ""}`}
+      className={`life-tree-visual life-tree-${stage} ${completed ? "life-tree-completed" : ""} ${compact ? "life-tree-compact" : ""} ${isGrowing ? "is-growing" : ""}`}
       aria-hidden="true"
     >
       <div className="life-tree-aura" />
@@ -25,6 +29,11 @@ export default function TreeVisual({
         <i />
         <i />
         <i />
+        <i />
+        <i />
+        <i />
+      </div>
+      <div className="life-tree-blossoms">
         <i />
         <i />
         <i />

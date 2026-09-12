@@ -1,6 +1,6 @@
 import type { Redemption } from "../../lib/redemptions";
 
-export type TreeStage = "seed" | "sprout" | "young" | "mature";
+export type TreeStage = "seed" | "sprout" | "growing" | "mature" | "bloom";
 
 export interface CompletedTree {
   id: string;
@@ -12,6 +12,22 @@ export interface CompletedTree {
 
 export const REDEMPTIONS_PER_TREE = 4;
 const TREE_HISTORY_KEY = "karmaBumiTreeHistory";
+const TREE_GROWTH_EVENT_KEY = "karmaBumiTreeGrowthEvent";
+
+export interface TreeGrowthEvent {
+  username: string;
+  redemptionCount: number;
+  treeNumber: number;
+  stage: TreeStage;
+  occurredAt: string;
+}
+
+export interface TreePlot {
+  id: string;
+  treeNumber: number;
+  stage: TreeStage;
+  status: "growing" | "waiting";
+}
 
 function readTreeHistory(): CompletedTree[] {
   const value = localStorage.getItem(TREE_HISTORY_KEY);
@@ -57,7 +73,7 @@ export function syncTreeHistory(
 
 export function getTreeStage(progress: number): TreeStage {
   if (progress >= 3) return "mature";
-  if (progress >= 2) return "young";
+  if (progress >= 2) return "growing";
   if (progress >= 1) return "sprout";
   return "seed";
 }
@@ -72,4 +88,56 @@ export function getTreeProgress(redemptions: Redemption[]) {
     stage: getTreeStage(progress),
     completedCount: Math.floor(redeemedCount / REDEMPTIONS_PER_TREE),
   };
+}
+
+export function getTreeForest(redeemedCount: number): TreePlot[] {
+  const completedCount = Math.floor(redeemedCount / REDEMPTIONS_PER_TREE);
+  const currentProgress = redeemedCount % REDEMPTIONS_PER_TREE;
+
+  return [
+    {
+      id: `tree-plot-${completedCount + 1}`,
+      treeNumber: completedCount + 1,
+      stage: getTreeStage(currentProgress),
+      status: "growing",
+    },
+    {
+      id: `tree-plot-${completedCount + 2}`,
+      treeNumber: completedCount + 2,
+      stage: "sprout",
+      status: "waiting",
+    },
+    {
+      id: `tree-plot-${completedCount + 3}`,
+      treeNumber: completedCount + 3,
+      stage: "growing",
+      status: "waiting",
+    },
+  ];
+}
+
+export function recordTreeGrowth(username: string, redeemedCount: number): void {
+  const progress = redeemedCount % REDEMPTIONS_PER_TREE;
+  const event: TreeGrowthEvent = {
+    username,
+    redemptionCount: redeemedCount,
+    treeNumber: Math.floor(redeemedCount / REDEMPTIONS_PER_TREE) + 1,
+    stage: getTreeStage(progress),
+    occurredAt: new Date().toISOString(),
+  };
+  localStorage.setItem(TREE_GROWTH_EVENT_KEY, JSON.stringify(event));
+}
+
+export function getRecentTreeGrowth(username: string): TreeGrowthEvent | null {
+  const value = localStorage.getItem(TREE_GROWTH_EVENT_KEY);
+  if (!value) return null;
+
+  try {
+    const event = JSON.parse(value) as TreeGrowthEvent;
+    const isRecent = Date.now() - new Date(event.occurredAt).getTime() < 120_000;
+    return event.username === username && isRecent ? event : null;
+  } catch {
+    localStorage.removeItem(TREE_GROWTH_EVENT_KEY);
+    return null;
+  }
 }
