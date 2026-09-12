@@ -305,7 +305,7 @@ export default function Tentang() {
                 Punya<br />Pertanyaan<br /><span className="accent" style={{ color: 'var(--amber-sin)' }}>atau Saran?</span>
               </h2>
               <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '2.5rem' }}>
-                Kami senang mendengar dari kamu — baik itu laporan bug, saran fitur, atau sekadar halo! Respons dalam 1×24 jam.
+                Kami senang mendengar dari kamu. Sampaikan laporan bug, saran fitur, atau sekadar menyapa kami. Kami akan merespons pesanmu dalam waktu 1×24 jam.
               </p>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
