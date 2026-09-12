@@ -42,7 +42,6 @@ export default function Tentang() {
     <main className="app-page" style={{ position: 'relative', overflow: 'hidden' }}>
       <div className="app-grain" aria-hidden="true" />
 
-      {/* Definisi Animasi CSS Custom untuk efek "Gerak-gerak" */}
       <style>{`
         @keyframes float {
           0% { transform: translateY(0px); }
@@ -70,7 +69,6 @@ export default function Tentang() {
         .pulse-card { animation: pulse-border 4s infinite; }
       `}</style>
 
-      {/* Elemen Latar Belakang yang Bergerak */}
       <div className="animate-float" style={{
         position: 'absolute', top: '10%', right: '5%', width: '300px', height: '300px',
         background: 'radial-gradient(circle, rgba(29,255,140,0.05) 0%, transparent 70%)',
