@@ -4,6 +4,7 @@ import Confess from "./pages/Confess";
 import Home from "./pages/Home";
 import Index from "./pages/index";
 import Redeem from "./pages/Redeem";
+import Tentang from "./pages/Tentang";
 import ConfessionWall from "./app/confession-wall/ConfessionWall";
 import History from "./app/history/History";
 import RedeemedHistory from "./app/history/redeemed/RedeemedHistory";
@@ -28,6 +29,7 @@ function App() {
   if (path === "/notifications") return <Notifications />;
   if (path === "/settings") return <Settings />;
   if (path === "/home") return <Home />;
+  if (path === "/tentang") return <Tentang />;
 
   return <Index />;
 }

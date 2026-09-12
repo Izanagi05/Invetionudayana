@@ -4,7 +4,7 @@ import { ChevronRight, Menu, Scale, X } from "lucide-react";
 const navLinks = [
   { label: "Cara Kerja", href: "#cara-kerja" },
   { label: "Komunitas", href: "#komunitas" },
-  { label: "Tentang", href: "#tentang" },
+  { label: "Tentang", href: "/tentang" },
 ];
 
 export default function Navbar() {
@@ -25,13 +25,11 @@ export default function Navbar() {
 
   return (
     <nav
-      className={`fixed left-1/2 top-4 z-50 -translate-x-1/2 overflow-hidden border transition-[width,background-color,border-color,border-radius,box-shadow] duration-300 ease-out md:top-6 md:w-max md:rounded-full ${
-        isMenuOpen ? "w-[calc(100%-32px)] rounded-[24px]" : "w-max rounded-full"
-      } ${
-        isScrolled || isMenuOpen
+      className={`fixed left-1/2 top-4 z-50 -translate-x-1/2 overflow-hidden border transition-[width,background-color,border-color,border-radius,box-shadow] duration-300 ease-out md:top-6 md:w-max md:rounded-full ${isMenuOpen ? "w-[calc(100%-32px)] rounded-[24px]" : "w-max rounded-full"
+        } ${isScrolled || isMenuOpen
           ? "border-white-border bg-bg-void/85 shadow-[0_8px_32px_rgba(0,0,0,0.24)] backdrop-blur-2xl"
           : "border-transparent bg-transparent"
-      }`}
+        }`}
     >
       <div className="flex h-16 items-center justify-between gap-8 px-5 md:px-6">
         <a
