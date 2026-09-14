@@ -1090,9 +1090,9 @@ export default function KarmaScale() {
   }
 `}</style>
 
-      <div style={{ fontFamily:"JetBrains Mono,monospace",  minHeight:600, overflow:"hidden" }}>
+      <div className="karma-scale-shell" style={{ fontFamily:"JetBrains Mono,monospace",  minHeight:600, overflow:"hidden" }}>
         {/* STAGE */}
-        <div ref={stageRef} style={{ position:"relative", width:"100%", height:"clamp(500px,55vw,580px)", overflow:"visible" }}>
+        <div className="karma-scale-stage" ref={stageRef} style={{ position:"relative", width:"100%", height:"clamp(500px,55vw,580px)", overflow:"visible" }}>
           {/* SVG */}
           <div ref={svgContainerRef} style={{ position:"absolute", inset:0 }}>
             <SVGScale tiltDeg={tilt} leftPlateRef={leftPlateRef} rightPlateRef={rightPlateRef}/>

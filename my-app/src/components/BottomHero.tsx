@@ -1,5 +1,3 @@
-import React from "react";
-
 const avatars = ["A", "B", "C", "D", "E"];
 
 export default function Hero() {
@@ -21,19 +19,16 @@ export default function Hero() {
         <div className="text-center">
           <h1
             className="
-              text-[clamp(54px,5.15vw,82px)]
+              text-[clamp(38px,11vw,82px)]
               font-extrabold
               leading-[0.93]
               tracking-[-0.055em]
             "
           >
-            <span className="block text-[#edf4f0]">
-              Sudah tahu dosamu?
-            </span>
+            <span className="block text-[#edf4f0]">Sudah tahu dosamu?</span>
 
             <span className="relative mt-[7px] block text-[#edf4f0]">
               Waktunya mengaku.
-              
               {/* underline */}
               <span
                 className="
@@ -56,7 +51,7 @@ export default function Hero() {
           className="
             mt-[31px]
             text-center
-            text-[clamp(17px,1.35vw,22px)]
+            text-[clamp(15px,1.35vw,22px)]
             font-medium
             tracking-[-0.02em]
             text-[#708e7e]
@@ -74,13 +69,14 @@ export default function Hero() {
             mt-[53px]
             flex
             h-[70px]
-            min-w-[376px]
+            w-full
+            max-w-[376px]
             items-center
             justify-center
             rounded-full
             bg-[#18f58d]
-            px-10
-            text-[20px]
+            px-5
+            text-[17px]
             font-semibold
             tracking-[-0.02em]
             text-[#03120c]
@@ -111,7 +107,7 @@ export default function Hero() {
         </button>
 
         {/* Social proof */}
-        <div className="mt-[30px] flex items-center justify-center">
+        <div className="mt-[30px] flex flex-wrap items-center justify-center gap-y-3 px-2">
           {/* avatars */}
           <div className="flex items-center">
             {avatars.map((avatar, index) => (
@@ -150,9 +146,9 @@ export default function Hero() {
 
           <p
             className="
-              ml-[16px]
-              whitespace-nowrap
-              text-[17px]
+              ml-0
+              text-center
+              text-[14px]
               font-medium
               tracking-[-0.02em]
               text-[#2d493c]

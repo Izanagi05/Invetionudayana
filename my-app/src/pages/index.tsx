@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { useState } from 'react';
 import { ArrowDown } from 'lucide-react';
 import Navbar from '../components/Navbar';
@@ -9,19 +10,25 @@ import Bottomhero from '../components/Bottomhero';
 import ScrollFillText from '../components/ScrollFillText';
 import BottomHero from '../components/Bottomhero';
 import MissionFeed from '../components/MissionFeed';
+=======
+import Navbar from "../components/Navbar";
+import BalanceScaleHero from "../components/BalanceScaleHero";
+import Forestparallaxcard from "../components/Forestparallaxcard";
+import CashMindSteps from "../components/Cashmindsteps";
+import ScrollFillText from "../components/ScrollFillText";
+import BottomHero from "../components/BottomHero";
+>>>>>>> satria
 // import './Index.css';
 
 export default function Index() {
   return (
     <div className="relative min-h-screen font-body text-text-primary overflow-x-hidden">
       <div className="hero">
-
         <div className="grain-overlay" />
         <Navbar />
 
         {/* ── Hero ─────────────────────────────────────────────────────────── */}
         <section className="hero-section">
-
           {/* Left column */}
           <div className="hero-copy">
             <div className="hero-eyebrow">
@@ -33,21 +40,22 @@ export default function Index() {
 
             <h1 className="hero-headline text-headline-xl">
               HOW <span className="accent">HEAVY</span>
-              <br />IS YOUR
-              <br />ENVIRONMENTAL
+              <br />
+              IS YOUR
+              <br />
+              ENVIRONMENTAL
               <br /> <span className="accent">KARMA?</span>
             </h1>
 
             <p className="hero-body">
-              Every choice leaves a weight. We track the environmental cost of your daily
-              habits — from showers to plastic bags — and put it on the scale.
-              Face your impact. Balance it.
+              Every choice leaves a weight. We track the environmental cost of
+              your daily habits — from showers to plastic bags — and put it on
+              the scale. Face your impact. Balance it.
             </p>
 
-            <div className="flex gap-4">
-              <a href="#confess" className="hero-cta btn-primary">
+            <div className="flex flex-wrap gap-3 sm:gap-4">
+              <a href="/register" className="hero-cta btn-primary">
                 CONFESS YOUR SINS
-
                 <svg
                   width="14"
                   height="14"
@@ -66,7 +74,6 @@ export default function Index() {
 
               <a href="#confess" className="hero-cta-bottom btn-secondary">
                 HOW IT WORKS
-
                 <svg
                   width="14"
                   height="14"
@@ -89,48 +96,46 @@ export default function Index() {
           <div className="hero-scale">
             <BalanceScaleHero />
           </div>
-
         </section>
 
         {/* other sections go here */}
-        .
       </div>
       <div className="scroltext-section">
-         <ScrollFillText
-           height={80}
-  scrollRoom={120}
-        eyebrow="ABOUT"
-        lines={[
-          "Powered by intelligent insights,",
-          "CashMind monitors every financial flow",
-          "across your accounts — helping you",
-          "save smarter, spend wiser,",
-          "and take full control of your financial future.",
-        ]}
-      />
+        <ScrollFillText
+          height={80}
+          scrollRoom={120}
+          eyebrow="ABOUT"
+          lines={[
+            "Powered by intelligent insights,",
+            "CashMind monitors every financial flow",
+            "across your accounts — helping you",
+            "save smarter, spend wiser,",
+            "and take full control of your financial future.",
+          ]}
+        />
       </div>
-      <div className="about-section">
-        <div className="grid grid-cols-12 gap-4">
-          <div className="col-span-6">
-            {/* <SequenceWalk /> */}
+      <section className="about-section">
+        <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-12 md:gap-4">
+          <div className="col-span-1 min-w-0 md:col-span-6">
             <Forestparallaxcard />
           </div>
-          <div className="col-span-6 flex items-center">
-            <div className="">
-
+          <div className="col-span-1 flex min-w-0 items-center md:col-span-6">
+            <div className="max-w-2xl">
               <h1 className="hero-headline text-headline-lg">
                 WE DON'T JUDGE.
                 <br />
-                <span className="accent">
-                  THE SCALE DOES.</span>
+                <span className="accent">THE SCALE DOES.</span>
               </h1>
               <p className="hero-body mt-4">
-                Karma Bumi turns everyday environmental habits into an interactive confession experience. Instead of another lecture about saving the planet, you get a scale, a score, and a chance to make things right.
+                Karma Bumi turns everyday environmental habits into an
+                interactive confession experience. Instead of another lecture
+                about saving the planet, you get a scale, a score, and a chance
+                to make things right.
               </p>
             </div>
           </div>
         </div>
-      </div>
+      </section>
       <BottomHero />
       <div className="tutor-section">
         <CashMindSteps />
