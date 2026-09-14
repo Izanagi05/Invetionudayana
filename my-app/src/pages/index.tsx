@@ -8,6 +8,7 @@ import CashMindSteps from '../components/Cashmindsteps';
 import Bottomhero from '../components/Bottomhero';
 import ScrollFillText from '../components/ScrollFillText';
 import BottomHero from '../components/Bottomhero';
+import MissionFeed from '../components/MissionFeed';
 // import './Index.css';
 
 export default function Index() {
@@ -134,6 +135,9 @@ export default function Index() {
       <div className="tutor-section">
         <CashMindSteps />
       </div>
+      <div className="mision-section">
+        <MissionFeed />
+    </div>
     </div>
   );
 }
