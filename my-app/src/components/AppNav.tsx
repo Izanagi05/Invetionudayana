@@ -25,12 +25,8 @@ export default function AppNav({ username }: AppNavProps) {
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-  const isConfessPage = window.location.pathname === "/confess";
-  const isRedeemPage = window.location.pathname === "/redeem";
   const isWallPage = window.location.pathname === "/confession-wall";
   const isHistoryPage = window.location.pathname === "/history";
-  const isRedeemedHistoryPage =
-    window.location.pathname === "/history/redeemed";
   const isTreePage = window.location.pathname === "/tree";
   const isNotificationsPage = window.location.pathname === "/notifications";
   const isSettingsPage = window.location.pathname === "/settings";
@@ -47,22 +43,17 @@ export default function AppNav({ username }: AppNavProps) {
       label: "OVERVIEW",
       href: overviewHref,
       active:
-        !isConfessPage &&
-        !isRedeemPage &&
         !isWallPage &&
         !isHistoryPage &&
-        !isRedeemedHistoryPage &&
         !isTreePage &&
         !isNotificationsPage &&
         !isSettingsPage,
     },
-    { label: "CONFESS", href: "/confess", active: isConfessPage },
-    { label: "REDEEM", href: "/redeem", active: isRedeemPage },
     { label: "WALL", href: "/confession-wall", active: isWallPage },
     {
       label: "HISTORY",
       href: "/history",
-      active: isHistoryPage || isRedeemedHistoryPage,
+      active: isHistoryPage,
     },
     { label: "TREE", href: "/tree", active: isTreePage },
   ];

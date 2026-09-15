@@ -1,25 +1,116 @@
-import { ArrowRight, Leaf, Plus, Scale } from "lucide-react";
+import { useState, useEffect } from "react";
+import { ArrowRight, Feather, Scale } from "lucide-react";
 import AppNav from "../components/AppNav";
-import FeatureRail from "../components/FeatureRail";
-import KarmaHistory from "../components/KarmaHistory";
-import KarmaScoreCard from "../components/KarmaScoreCard";
-import KarmaTree from "../components/KarmaTree";
-import { KARMA_SUMMARY } from "../data/karma";
+import ImpactClouds from "../components/app/ImpactClouds";
+import KarmaScale from "../components/app/KarmaScale";
+import SinResultModal from "../components/app/SinResultModal";
+import RedeemFlow from "../components/app/RedeemFlow";
 import { getCurrentUser } from "../lib/auth";
+import {
+  CONFESSION_CATEGORIES,
+  createConfession,
+  getConfessions,
+  type Confession,
+} from "../lib/confessions";
+
+const MAX_CUSTOM_LENGTH = 140;
 
 export default function Home() {
   const user = getCurrentUser();
+  const [confessions, setConfessions] = useState<Confession[]>([]);
+  const [totalKarmaDebt, setTotalKarmaDebt] = useState(0);
+  
+  const [selectedId, setSelectedId] = useState("");
+  const [customText, setCustomText] = useState("");
+  const [error, setError] = useState("");
+  
+  const [resultConfession, setResultConfession] = useState<Confession | null>(null);
+  const [showRedeemFlow, setShowRedeemFlow] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      const userConfessions = getConfessions(user.username);
+      setConfessions(userConfessions);
+      
+      const debt = userConfessions.reduce((sum, c) => sum + c.karmaDebt, 0);
+      setTotalKarmaDebt(debt);
+    }
+  }, [user]);
 
   if (!user) {
     window.location.assign("/login");
     return null;
   }
 
+  const handleConfess = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    let selectedCategory = CONFESSION_CATEGORIES.find(
+      (category) => category.id === selectedId,
+    );
+    
+    // If no preset category is selected but custom text exists, create a default custom category
+    if (!selectedCategory && customText.trim().length > 0) {
+      selectedCategory = {
+        id: "custom-" + Date.now(),
+        label: "Dosa Custom",
+        detail: "Pengakuan tertulis dari pengguna.",
+        karmaDebt: 50, // Default mid-weight
+        impactPercent: 25,
+        severity: "medium",
+        joke: "Wow, dosa yang spesifik. Bumi mencatatnya secara khusus."
+      };
+    } else if (!selectedCategory) {
+      setError(
+        "Pilih satu dosa dulu, atau tulis pengakuanmu sendiri.",
+      );
+      return;
+    }
+    
+    if (customText.trim().length > MAX_CUSTOM_LENGTH) {
+      setError(
+        `Pengakuan terlalu panjang. Maksimal ${MAX_CUSTOM_LENGTH} karakter.`,
+      );
+      return;
+    }
+
+    setError("");
+    const newConfession = createConfession({
+      username: user.username,
+      category: selectedCategory,
+      customText,
+    });
+    
+    setConfessions([newConfession, ...confessions]);
+    setTotalKarmaDebt(totalKarmaDebt + newConfession.karmaDebt);
+    setResultConfession(newConfession);
+  };
+
+  const startRedeem = () => {
+    setShowRedeemFlow(true);
+  };
+
+  const closeRedeem = () => {
+    setShowRedeemFlow(false);
+    setResultConfession(null); // Also close the modal
+    setSelectedId("");
+    setCustomText("");
+  };
+
+  const closeModal = () => {
+    setResultConfession(null);
+    setSelectedId("");
+    setCustomText("");
+  };
+
   return (
-    <main className="app-page">
+    <main className="app-page home-page">
       <div className="app-grain" aria-hidden="true" />
       <AppNav username={user.username} />
-      <div className="app-content">
+      
+      {/* 1. Bagian Atas: Animasi Awan Dampak */}
+      <ImpactClouds confessions={confessions} />
+      
+      <div className="app-content home-content">
         <section
           className="app-welcome"
           id="overview"
@@ -48,84 +139,120 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="app-dashboard-grid" aria-label="Karma overview">
-          <div className="app-main-column">
-            <KarmaScoreCard score={68} username={user.username} />
-            <section
-              className="confess-card"
-              id="confess"
-              aria-labelledby="confess-heading"
-            >
-              <div className="confess-card-copy">
-                <div className="panel-kicker">
-                  <span /> THE FIRST MOVE
+        <section className="home-dashboard-grid" aria-label="Karma Confession Area">
+          {/* 2. Bagian Tengah: Form Input Dosa */}
+          <div className="home-main-column">
+            <div className="confess-form-wrap">
+              <form className="confess-form" onSubmit={handleConfess}>
+                <div className="confess-form-head">
+                  <span>SELECT YOUR SUSPECT</span>
+                  <span>01 / 03</span>
                 </div>
-                <h2 id="confess-heading">
-                  WHAT WEIGHS
-                  <br />
-                  <em>ON YOU?</em>
-                </h2>
-                <p>
-                  Everyday choices are easier to face when they have a name. The
-                  confession room opens next.
-                </p>
-                <a className="app-primary-action" href="/confess">
-                  <span>
-                    <Plus size={16} /> START A CONFESSION
-                  </span>
+                <fieldset>
+                  <legend>WHAT KIND OF SIN ARE WE TALKING ABOUT?</legend>
+                  <div className="category-grid">
+                    {CONFESSION_CATEGORIES.map((category, index) => (
+                      <label
+                        className={`category-option ${selectedId === category.id ? "is-selected" : ""}`}
+                        key={category.id}
+                      >
+                        <input
+                          type="radio"
+                          name="category"
+                          value={category.id}
+                          checked={selectedId === category.id}
+                          onChange={() => {
+                            setSelectedId(category.id);
+                            setError("");
+                          }}
+                        />
+                        <span className="category-number">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <span className="category-copy">
+                          <strong>{category.label}</strong>
+                          <small>{category.detail}</small>
+                        </span>
+                        <span className="category-karma">+{category.karmaDebt}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <div className="custom-confession">
+                  <label htmlFor="custom-confession">
+                    <span>OR WRITE YOUR OWN CONFESSION</span>
+                    <small>
+                      {customText.length}/{MAX_CUSTOM_LENGTH}
+                    </small>
+                  </label>
+                  <textarea
+                    id="custom-confession"
+                    value={customText}
+                    maxLength={MAX_CUSTOM_LENGTH}
+                    placeholder="Aku mengaku bahwa..."
+                    onChange={(event) => {
+                      setCustomText(event.target.value);
+                      setError("");
+                    }}
+                  />
+                  <p>Opsional. Pilihan kategori tetap menentukan bobot Karma Debt.</p>
+                </div>
+                {error && (
+                  <p className="confess-error" role="alert">
+                    {error}
+                  </p>
+                )}
+                <button className="confess-submit" type="submit">
+                  <span>SUBMIT CONFESSION</span>
                   <ArrowRight size={16} />
-                </a>
-              </div>
-              <div className="confess-orbit" aria-hidden="true">
-                <div className="confess-orbit-line" />
-                <div className="confess-orbit-dot">
-                  <Leaf size={18} />
-                </div>
-              </div>
-            </section>
+                </button>
+                <p className="confess-privacy">
+                  <Feather size={13} /> Saved privately in this browser. No one else is
+                  watching.
+                </p>
+              </form>
+            </div>
           </div>
-          <div className="app-side-column">
-            <KarmaTree progress={42} />
-            <section className="summary-card" aria-labelledby="summary-heading">
-              <div className="panel-heading-row">
-                <div>
-                  <div className="panel-kicker">
-                    <span /> KARMA BREAKDOWN
-                  </div>
-                  <h2 id="summary-heading">WHAT IS TIPPING IT?</h2>
-                </div>
-                <span className="summary-total">83 PTS</span>
-              </div>
-              <div className="summary-list">
-                {KARMA_SUMMARY.map((item) => (
-                  <div className="summary-row" key={item.label}>
-                    <div>
-                      <span>{item.label}</span>
-                      <strong>{item.value}</strong>
-                    </div>
-                    <div className="summary-bar">
-                      <i
-                        style={{
-                          width: `${(item.value / 30) * 100}%`,
-                          backgroundColor: item.color,
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <p className="summary-note">
-                Most of the current weight comes from energy and transport.
-              </p>
-            </section>
+          
+          {/* 3. Bagian Samping: Timbangan Interaktif */}
+          <div className="home-side-column">
+             <div className="scale-panel">
+               <div className="panel-heading-row">
+                 <div>
+                   <div className="panel-kicker">
+                     <span /> LIVE TRACKING
+                   </div>
+                   <h2>YOUR KARMA BALANCE</h2>
+                 </div>
+                 <span className="summary-total">{totalKarmaDebt} DEBT</span>
+               </div>
+               
+               <KarmaScale totalKarmaDebt={totalKarmaDebt} />
+               
+               <p className="scale-note">
+                 Timbangan akan bereaksi terhadap setiap dosa yang kamu akui. Semakin berat dosanya, semakin condong ke bawah.
+               </p>
+             </div>
           </div>
-        </section>
-
-        <section className="app-lower-grid">
-          <KarmaHistory />
-          <FeatureRail />
         </section>
       </div>
+
+      {/* Pop-up Modals */}
+      {resultConfession && !showRedeemFlow && (
+        <SinResultModal 
+          confession={resultConfession}
+          onClose={closeModal}
+          onRedeem={startRedeem}
+        />
+      )}
+
+      {showRedeemFlow && resultConfession && (
+        <RedeemFlow 
+          confession={resultConfession}
+          username={user.username}
+          onClose={closeRedeem}
+        />
+      )}
     </main>
   );
 }

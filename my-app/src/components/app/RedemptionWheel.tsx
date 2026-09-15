@@ -71,10 +71,11 @@ export default function RedemptionWheel({
               key={action.id}
               style={{
                 transform: `rotate(${index * (360 / actions.length)}deg)`,
-                color: action.color,
+                color: "var(--text-primary)",
+                textShadow: `0 0 10px ${action.color}`,
               }}
             >
-              {String(index + 1).padStart(2, "0")}
+              {action.label}
             </span>
           ))}
         </div>

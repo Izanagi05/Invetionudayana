@@ -5,12 +5,14 @@ interface HistoryItemProps {
   confession: Confession;
   spinsUsed: number;
   maxSpins: number;
+  onRedeem?: () => void;
 }
 
 export default function HistoryItem({
   confession,
   spinsUsed,
   maxSpins,
+  onRedeem,
 }: HistoryItemProps) {
   const spinsLeft = Math.max(maxSpins - spinsUsed, 0);
   const canRedeem = spinsLeft > 0;
@@ -43,21 +45,19 @@ export default function HistoryItem({
           </span>
         </div>
       </div>
-      <a
+      <button
         className={`history-redeem-action ${canRedeem ? "" : "is-disabled"}`}
-        href={
-          canRedeem
-            ? `/redeem?confession=${encodeURIComponent(confession.id)}`
-            : undefined
-        }
-        aria-disabled={!canRedeem}
-        onClick={(event) => {
-          if (!canRedeem) event.preventDefault();
+        disabled={!canRedeem}
+        onClick={(e) => {
+          e.preventDefault();
+          if (canRedeem && onRedeem) {
+            onRedeem();
+          }
         }}
       >
         <span>{canRedeem ? "TEBUS DOSA" : "SPINS EXHAUSTED"}</span>
         {canRedeem && <ArrowRight size={16} />}
-      </a>
+      </button>
     </article>
   );
 }

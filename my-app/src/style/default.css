@@ -1,5 +1,5 @@
 @import "tailwindcss";
-
+@import "./new_styles.css";
 @font-face {
   font-family: "Stojam";
   src: url("../assets/fonts/stojam/STOJAM.ttf") format("truetype");
@@ -133,7 +133,7 @@ body,
 .kb-cursor {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 9999;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.2s ease;

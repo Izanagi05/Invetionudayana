@@ -2,7 +2,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  Leaf,
   Sprout,
   TreePine,
 } from "lucide-react";
@@ -44,12 +43,28 @@ export default function Tree() {
   const [isGrowthAnimating, setIsGrowthAnimating] = useState(() =>
     username ? Boolean(getRecentTreeGrowth(username)) : false,
   );
+  
+  // Show achievement modal if a tree just completed and was animated
+  const [showAchievementModal, setShowAchievementModal] = useState(false);
+  const [newlyCompletedTree, setNewlyCompletedTree] = useState<CompletedTree | null>(null);
 
   useEffect(() => {
     if (!isGrowthAnimating) return;
-    const timer = window.setTimeout(() => setIsGrowthAnimating(false), 1800);
+    
+    // Check if the growth resulted in a new tree
+    const recentGrowth = username ? getRecentTreeGrowth(username) : null;
+    
+    const timer = window.setTimeout(() => {
+      setIsGrowthAnimating(false);
+      
+      // If the recent growth triggered a new tree, show the achievement modal
+      if (recentGrowth && recentGrowth.stage === "seed" && completedTrees.length > 0) {
+        setNewlyCompletedTree(completedTrees[completedTrees.length - 1]);
+        setShowAchievementModal(true);
+      }
+    }, 1800);
     return () => window.clearTimeout(timer);
-  }, [isGrowthAnimating]);
+  }, [isGrowthAnimating, username, completedTrees]);
 
   const forest = getTreeForest(progress.redeemedCount);
 
@@ -139,14 +154,12 @@ export default function Tree() {
             </div>
             <a
               className="tree-action-link"
-              href={
-                progress.redeemedCount === 0 ? "/history" : "/history/redeemed"
-              }
+              href="/history"
             >
               <span>
                 {progress.redeemedCount === 0
                   ? "FIND A SIN TO REDEEM"
-                  : "VISIT THE ROOTS"}
+                  : "VISIT THE HISTORY"}
               </span>
               <ArrowRight size={15} />
             </a>
@@ -208,31 +221,6 @@ export default function Tree() {
           </div>
         </section>
 
-        {completedTrees.length > 0 && (
-          <section
-            className="tree-achievements"
-            aria-labelledby="tree-achievements-title"
-          >
-            <div className="tree-guide-heading">
-              <div>
-                <p className="app-kicker">
-                  <span /> COLLECTED ROOTS
-                </p>
-                <h2 id="tree-achievements-title">THE FOREST REMEMBERS.</h2>
-              </div>
-              <span>{completedTrees.length} COMPLETED</span>
-            </div>
-            <div className="tree-achievement-list">
-              {completedTrees
-                .slice()
-                .reverse()
-                .map((tree) => (
-                  <TreeAchievement tree={tree} key={tree.id} />
-                ))}
-            </div>
-          </section>
-        )}
-
         <section className="tree-footer-note">
           <Check size={15} />
           <span>
@@ -242,6 +230,13 @@ export default function Tree() {
           </span>
         </section>
       </div>
+
+      {showAchievementModal && newlyCompletedTree && (
+        <TreeAchievement 
+          tree={newlyCompletedTree} 
+          onClose={() => setShowAchievementModal(false)} 
+        />
+      )}
     </main>
   );
 }
