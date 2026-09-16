@@ -1,23 +1,11 @@
-<<<<<<< HEAD
-import { useState } from 'react';
-import { ArrowDown } from 'lucide-react';
-import Navbar from '../components/Navbar';
-import BalanceScaleHero from '../components/BalanceScaleHero';
-import SequenceWalk from '../components/SequenceWalk';
-import Forestparallaxcard from '../components/Forestparallaxcard';
-import CashMindSteps from '../components/Cashmindsteps';
-import Bottomhero from '../components/Bottomhero';
-import ScrollFillText from '../components/ScrollFillText';
-import BottomHero from '../components/Bottomhero';
-import MissionFeed from '../components/MissionFeed';
-=======
 import Navbar from "../components/Navbar";
 import BalanceScaleHero from "../components/BalanceScaleHero";
 import Forestparallaxcard from "../components/Forestparallaxcard";
 import CashMindSteps from "../components/Cashmindsteps";
 import ScrollFillText from "../components/ScrollFillText";
 import BottomHero from "../components/BottomHero";
->>>>>>> satria
+import MissionFeed from "../components/MissionFeed";
+import HeroParallax from "../components/HeroParallax";
 // import './Index.css';
 
 export default function Index() {
@@ -27,7 +15,9 @@ export default function Index() {
         <div className="grain-overlay" />
         <Navbar />
 
+
         {/* ── Hero ─────────────────────────────────────────────────────────── */}
+        <HeroParallax />
         <section className="hero-section">
           {/* Left column */}
           <div className="hero-copy">
