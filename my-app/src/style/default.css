@@ -133,7 +133,7 @@ body,
 .kb-cursor {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 99999;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.2s ease;
