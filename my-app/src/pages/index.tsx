@@ -3,12 +3,14 @@ import BalanceScaleHero from "../components/BalanceScaleHero";
 import Forestparallaxcard from "../components/Forestparallaxcard";
 import CashMindSteps from "../components/Cashmindsteps";
 import ScrollFillText from "../components/ScrollFillText";
+import ScrollExpand from "../components/ScrollExpand";
+import KarmaActionWheel from "../components/KarmaActionWheel";
 import BottomHero from "../components/BottomHero";
 // import './Index.css';
 
 export default function Index() {
   return (
-    <div className="relative min-h-screen font-body text-text-primary overflow-x-hidden">
+    <div className="relative min-h-screen font-body text-text-primary overflow-x-clip">
       <div className="hero">
         <div className="grain-overlay" />
         <Navbar />
@@ -99,7 +101,18 @@ export default function Index() {
             "and take full control of your financial future.",
           ]}
         />
-      </div>
+      </div>{" "}
+      <ScrollExpand
+        useWindowScroll
+        scrollDistance={1.35}
+        holdDistance={0}
+        smoothing={0.1}
+      >
+        <p className="karma-scroll-message">
+          What we take from the Earth always leaves something behind. Karma
+          Bumi turns everyday choices into actions that give back.
+        </p>
+      </ScrollExpand>
       <section className="about-section">
         <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-12 md:gap-4">
           <div className="col-span-1 min-w-0 md:col-span-6">
@@ -122,6 +135,7 @@ export default function Index() {
           </div>
         </div>
       </section>
+      <KarmaActionWheel />
       <BottomHero />
       <div className="tutor-section">
         <CashMindSteps />
