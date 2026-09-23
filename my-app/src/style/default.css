@@ -82,9 +82,12 @@ html {
 
 :root {
   /* Default to Dark Mode */
-  --bg-void: #080c0a;
+  /* --bg-void: #080c0a;
   --bg-surface: #0f1612;
-  --bg-elevated: #162018;
+  --bg-elevated: #162018; */
+    --bg-void: #f0f7f3;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f8faf9;
   --green-glow: #1dff8c;
   --green-csglow: #00c961;
   --green-mid: #0dbf68;

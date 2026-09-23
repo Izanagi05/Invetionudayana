@@ -1,844 +1,2735 @@
-"use client";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
-import React, { useEffect, useRef, useState, useCallback } from "react";
+// ============================================================================
+// ASSETS
+// ============================================================================
 
-// ─── Types ───────────────────────────────────────────────────────────────────
-interface ParallaxLayer {
-  src: string;
-  speed: number; // 0 = fixed, 1 = scrolls at full speed
-  zIndex: number;
-  style?: React.CSSProperties;
-  className?: string;
-}
+const ASSET_BASE = "/parallaxsvg";
 
-interface ScaleItem {
-  id: string;
-  label: string;
-  weight: number;
-}
+const asset = (name) => `${ASSET_BASE}/${name}.svg`;
 
-// ─── Constants ───────────────────────────────────────────────────────────────
-const ASSET_BASE = "/parallax2";
+// ============================================================================
+// FLOATING CARD SCALE
+// ============================================================================
 
-// Parallax layers ordered back → front
-// speed < 0.5 = slow (far back), speed > 0.5 = fast (near)
-const LAYERS: ParallaxLayer[] = [
-  // ── Sky / Background ────────────────────────────────────────────────────
-  {
-    src: `${ASSET_BASE}/bukit-1.png`,
-    speed: 0.05,
-    zIndex: 12,
-    style: { bottom: 0, left: 0, width: "100%", objectFit: "cover" as const },
+const FLOATING_CARD_SCALE = 0.7;
+
+// ============================================================================
+// NERACA PLATE POSITION
+// ============================================================================
+
+const NERACA_PLATE_CONFIG = {
+  kiri: {
+    top: "30%",
+    bottom: "auto",
+    left: "17%",
+    right: "auto",
+    width: "clamp(135px, 20vw, 260px)",
+    height: "clamp(145px, 17vw, 205px)",
   },
-  // ── Mountains ───────────────────────────────────────────────────────────
-  {
-    src: `${ASSET_BASE}/gunung-1.png`,
-    speed: 0.1,
-    zIndex: 2,
-    style: { bottom: 0, left: "5%", width: "50%" },
+
+  kanan: {
+    top: "30%",
+    bottom: "auto",
+    left: "auto",
+    right: "17%",
+    width: "clamp(135px, 20vw, 260px)",
+    height: "clamp(145px, 17vw, 205px)",
   },
+};
+
+// ============================================================================
+// PARALLAX LAYERS
+// ============================================================================
+
+const LAYERS = [
+  // ── AWAN ──────────────────────────────────────────────────────────────────
+
   {
-    src: `${ASSET_BASE}/gunung-2.png`,
-    speed: 0.12,
+    id: "awan-1",
+    src: asset("awan-1"),
+    speed: 0.02,
     zIndex: 3,
-    style: { bottom: 0, right: "5%", width: "45%" },
+    style: {
+      top: "7%",
+      left: 0,
+      width: "clamp(120px, 12vw, 175px)",
+      height: "auto",
+    },
+    opacity: 0.88,
+    animation: "cloudL 44s linear 0s infinite",
   },
-  // ── Clouds layer 1 (slow, far) ───────────────────────────────────────────
+
   {
-    src: `${ASSET_BASE}/awan-1.png`,
-    speed: 0.07,
-    zIndex: 4,
-    style: { top: "8%", left: "2%", width: "18%" },
-    className: "float-cloud",
+    id: "awan-2",
+    src: asset("awan-2"),
+    speed: 0.02,
+    zIndex: 3,
+    style: {
+      top: "5%",
+      left: 0,
+      width: "clamp(90px, 9vw, 130px)",
+      height: "auto",
+    },
+    opacity: 0.68,
+    animation: "cloudR 60s linear -16s infinite",
   },
+
   {
-    src: `${ASSET_BASE}/awan-2.png`,
-    speed: 0.09,
-    zIndex: 4,
-    style: { top: "5%", left: "22%", width: "14%" },
-    className: "float-cloud delay-1",
+    id: "awan-3",
+    src: asset("awan-3"),
+    speed: 0.02,
+    zIndex: 3,
+    style: {
+      top: "15%",
+      left: 0,
+      width: "clamp(130px, 13vw, 190px)",
+      height: "auto",
+    },
+    opacity: 0.78,
+    animation: "cloudL 48s linear -8s infinite",
   },
+
+  // ── SEMAK BESAR ───────────────────────────────────────────────────────────
+
   {
-    src: `${ASSET_BASE}/awan-3.png`,
-    speed: 0.06,
-    zIndex: 4,
-    style: { top: "10%", right: "18%", width: "16%" },
-    className: "float-cloud delay-2",
+    id: "semakbesar-1",
+    src: asset("semak-4"),
+    speed: 0.39,
+    zIndex: 6,
+    style: {
+      bottom: "25%",
+      left: "-10%",
+      width: "36vw",
+      height: "auto",
+      transform: "rotate(12deg)",
+    },
+    opacity: 0.93,
+    filter: "brightness(0.84) saturate(1.08)",
   },
+
   {
-    src: `${ASSET_BASE}/awan-4.png`,
-    speed: 0.08,
-    zIndex: 4,
-    style: { top: "3%", right: "5%", width: "20%" },
-    className: "float-cloud delay-3",
+    id: "semakbesar-2",
+    src: asset("semakbesar-2"),
+    speed: 0.1,
+    zIndex: 5,
+    style: {
+      bottom: "24%",
+      left: "12%",
+      width: "clamp(120px, 14vw, 200px)",
+      height: "auto",
+    },
+    opacity: 0,
+    filter: "brightness(0.84) saturate(1.08)",
   },
+
   {
-    src: `${ASSET_BASE}/awan-5.png`,
-    speed: 0.07,
-    zIndex: 4,
-    style: { top: "14%", left: "40%", width: "15%" },
-    className: "float-cloud delay-4",
+    id: "semakbesar-3",
+    src: asset("semakbesar-3"),
+    speed: 0.11,
+    zIndex: 5,
+    style: {
+      bottom: "20%",
+      right: "-16%",
+      width: "30vw",
+      height: "auto",
+    },
+    opacity: 0.93,
+    filter: "brightness(0.84) saturate(1.08)",
   },
-  // ── Clouds layer 2 (slightly faster) ────────────────────────────────────
+
+  // ── ALAS ──────────────────────────────────────────────────────────────────
+
   {
-    src: `${ASSET_BASE}/awanv2-1.png`,
+    id: "alas2",
+    src: asset("alas3"),
+    speed: 0.12,
+    zIndex: 6,
+    style: {
+      bottom: "-50%",
+      left: "50%",
+      width: "120vw",
+      height: "auto",
+      transform: "translateX(-50%)",
+    },
+    opacity: 0.97,
+    filter: "brightness(0.91) saturate(1.06)",
+  },
+
+  // ── BATU ──────────────────────────────────────────────────────────────────
+
+  {
+    id: "batu-1",
+    src: asset("batu-1"),
     speed: 0.15,
-    zIndex: 5,
-    style: { top: "18%", left: "8%", width: "12%" },
-    className: "float-cloud delay-2",
+    zIndex: 7,
+    style: {
+      bottom: "22%",
+      left: "33%",
+      width: "clamp(28px, 3vw, 46px)",
+      height: "auto",
+    },
+    opacity: 0.88,
   },
+
   {
-    src: `${ASSET_BASE}/awanv2-2.png`,
+    id: "batu-2",
+    src: asset("batu-2"),
+    speed: 0.22,
+    zIndex: 12,
+    style: {
+      bottom: "8%",
+      left: "3%",
+      width: "6vw",
+      height: "auto",
+    },
+    opacity: 1,
+  },
+
+  {
+    id: "batu-3",
+    src: asset("batu-3"),
     speed: 0.17,
-    zIndex: 5,
-    style: { top: "22%", left: "35%", width: "10%" },
-    className: "float-cloud delay-1",
+    zIndex: 30,
+    style: {
+      bottom: "-2%",
+      right: "40%",
+      width: "5vw",
+      height: "auto",
+    },
+    opacity: 1,
   },
+
+  // ── SEMAK KECIL ───────────────────────────────────────────────────────────
+
   {
-    src: `${ASSET_BASE}/awanv2-3.png`,
-    speed: 0.14,
-    zIndex: 5,
-    style: { top: "16%", right: "28%", width: "11%" },
-    className: "float-cloud delay-3",
-  },
-  {
-    src: `${ASSET_BASE}/awanv2-4.png`,
-    speed: 0.16,
-    zIndex: 5,
-    style: { top: "12%", right: "8%", width: "13%" },
-    className: "float-cloud delay-4",
-  },
-  // ── Floating Islands ────────────────────────────────────────────────────
-  {
-    src: `${ASSET_BASE}/floatingisland-1.png`,
+    id: "semak-1",
+    src: asset("semak-1"),
     speed: 0.18,
-    zIndex: 6,
-    style: { top: "15%", left: "3%", width: "20%" },
-    className: "float-island",
-  },
-  {
-    src: `${ASSET_BASE}/floatingisland-2.png`,
-    speed: 0.2,
-    zIndex: 6,
-    style: { top: "10%", right: "4%", width: "18%" },
-    className: "float-island delay-2",
-  },
-  // ── Waterfalls ──────────────────────────────────────────────────────────
-  {
-    src: `${ASSET_BASE}/airterjun-1.png`,
-    speed: 0.25,
-    zIndex: 7,
-    style: { bottom: "30%", left: "12%", width: "8%" },
-  },
-  {
-    src: `${ASSET_BASE}/airterjun-2.png`,
-    speed: 0.27,
-    zIndex: 7,
-    style: { bottom: "28%", right: "15%", width: "7%" },
-  },
-  // ── Rocks ───────────────────────────────────────────────────────────────
-  {
-    src: `${ASSET_BASE}/batu-1.png`,
-    speed: 0.3,
-    zIndex: 8,
-    style: { bottom: "20%", left: "8%", width: "6%" },
-  },
-  {
-    src: `${ASSET_BASE}/batu-2.png`,
-    speed: 0.32,
-    zIndex: 8,
-    style: { bottom: "22%", left: "28%", width: "5%" },
-  },
-  {
-    src: `${ASSET_BASE}/batu-3.png`,
-    speed: 0.31,
-    zIndex: 8,
-    style: { bottom: "18%", right: "25%", width: "5%" },
-  },
-  {
-    src: `${ASSET_BASE}/batu-4.png`,
-    speed: 0.29,
-    zIndex: 8,
-    style: { bottom: "21%", right: "10%", width: "6%" },
-  },
-  // ── Bushes ──────────────────────────────────────────────────────────────
-  {
-    src: `${ASSET_BASE}/semak-1.png`,
-    speed: 0.35,
-    zIndex: 9,
-    style: { bottom: "14%", left: "5%", width: "9%" },
-  },
-  {
-    src: `${ASSET_BASE}/semak-2.png`,
-    speed: 0.37,
-    zIndex: 9,
-    style: { bottom: "12%", left: "22%", width: "8%" },
-  },
-  {
-    src: `${ASSET_BASE}/semak-3.png`,
-    speed: 0.36,
-    zIndex: 9,
-    style: { bottom: "13%", right: "20%", width: "8%" },
-  },
-  {
-    src: `${ASSET_BASE}/semak-4.png`,
-    speed: 0.38,
-    zIndex: 9,
-    style: { bottom: "11%", right: "6%", width: "9%" },
-  },
-  // ── Trees ───────────────────────────────────────────────────────────────
-  {
-    src: `${ASSET_BASE}/pohon-1.png`,
-    speed: 0.4,
     zIndex: 10,
-    style: { bottom: "8%", left: "3%", width: "10%" },
+    style: {
+      bottom: "4%",
+      right: "0%",
+      width: "30vw",
+      height: "auto",
+    },
+    opacity: 1,
   },
+
   {
-    src: `${ASSET_BASE}/pohon-2.png`,
-    speed: 0.42,
-    zIndex: 10,
-    style: { bottom: "6%", left: "18%", width: "9%" },
+    id: "semak-2",
+    src: asset("semak-2"),
+    speed: 0.19,
+    zIndex: 8,
+    style: {
+      bottom: "6%",
+      right: "-10%",
+      width: "20vw",
+      height: "auto",
+    },
+    opacity: 1,
   },
+
+  // ── RUMPUT ────────────────────────────────────────────────────────────────
+
   {
-    src: `${ASSET_BASE}/pohon-3.png`,
-    speed: 0.41,
-    zIndex: 10,
-    style: { bottom: "7%", right: "16%", width: "9%" },
+    id: "rumput-5",
+    src: asset("rumput-5"),
+    speed: 0.21,
+    zIndex: 30,
+    style: {
+      bottom: "-2%",
+      right: "43%",
+      width: "7vw",
+      height: "auto",
+      transform: "rotate(-5deg)",
+    },
+    opacity: 1,
   },
-  // ── Lake + Trees ─────────────────────────────────────────────────────────
+
   {
-    src: `${ASSET_BASE}/danaudanpohon.png`,
-    speed: 0.45,
-    zIndex: 11,
-    style: { bottom: "20%", left: "50%", transform: "translateX(-50%)", width: "70%" },
+    id: "rumput-2",
+    src: asset("rumput-4"),
+    speed: 0.22,
+    zIndex: 9,
+    style: {
+      bottom: "13%",
+      left: "6%",
+      width: "8vw",
+      height: "auto",
+    },
+    opacity: 0.92,
   },
-  // ── Foreground leaves (fastest, near camera) ─────────────────────────────
+
   {
-    src: `${ASSET_BASE}/forgrounddaun-1.png`,
-    speed: 0.7,
-    zIndex: 20,
-    style: { bottom: 0, left: 0, width: "20%", pointerEvents: "none" },
-  },
-  {
-    src: `${ASSET_BASE}/forgrounddaun-2.png`,
-    speed: 0.72,
-    zIndex: 20,
-    style: { bottom: 0, left: "14%", width: "18%", pointerEvents: "none" },
-  },
-  {
-    src: `${ASSET_BASE}/forgrounddaun-3.png`,
-    speed: 0.68,
-    zIndex: 20,
-    style: { bottom: 0, right: "14%", width: "18%", pointerEvents: "none" },
-  },
-  {
-    src: `${ASSET_BASE}/forgrounddaun-4.png`,
-    speed: 0.71,
-    zIndex: 20,
-    style: { bottom: 0, right: 0, width: "22%", pointerEvents: "none" },
-  },
-  {
-    src: `${ASSET_BASE}/forgrounddaun-5.png`,
-    speed: 0.65,
-    zIndex: 20,
-    style: { bottom: 0, left: "0", transform: "translateX(-50%)", width: "30%", pointerEvents: "none" },
-  },
-  // ── Full foreground leaves overlay ───────────────────────────────────────
-  {
-    src: `${ASSET_BASE}/forgrounddaunseluruh-1.png`,
-    speed: 0.8,
-    zIndex: 21,
-    style: { bottom: 0, left: 0, width: "100%", pointerEvents: "none" },
+    id: "rumput-3",
+    src: asset("rumput-3"),
+    speed: 0.23,
+    zIndex: 9,
+    style: {
+      bottom: "14%",
+      right: "19%",
+      width: "clamp(28px, 3vw, 46px)",
+      height: "auto",
+    },
+    opacity: 0.92,
   },
 ];
 
-// Scale/Balance config
-const SCALE_ASSET_BASE = `${ASSET_BASE}/neraca`;
-const SIN_OPTIONS: ScaleItem[] = [
-  { id: "zina", label: "Zina", weight: 10 },
-  { id: "riba", label: "Riba", weight: 8 },
-  { id: "ghibah", label: "Ghibah", weight: 5 },
-  { id: "hasad", label: "Hasad", weight: 6 },
-  { id: "dusta", label: "Berdusta", weight: 4 },
-  { id: "mabuk", label: "Mabuk", weight: 7 },
-  { id: "sombong", label: "Sombong", weight: 5 },
-];
-const REDEMPTION_OPTIONS: ScaleItem[] = [
-  { id: "sholat", label: "Sholat Fardhu", weight: 10 },
-  { id: "sedekah", label: "Sedekah", weight: 7 },
-  { id: "puasa", label: "Puasa Sunnah", weight: 6 },
-  { id: "quran", label: "Baca Al-Qur'an", weight: 8 },
-  { id: "dzikir", label: "Dzikir", weight: 5 },
-  { id: "haji", label: "Haji/Umrah", weight: 12 },
-  { id: "istighfar", label: "Istighfar", weight: 4 },
+// ============================================================================
+// NERACA ASSETS
+// ============================================================================
+
+const NERACA_ASSETS = {
+  tiangGabung: asset("tiang"),
+  tiangAtas: asset("tiangatas"),
+  plateKiri: asset("piringkiri"),
+  plateKanan: asset("piringkanan"),
+};
+
+// ============================================================================
+// DATA
+// ============================================================================
+
+const DOSA_LIST = [
+  {
+    nama: "Ghibah",
+    poin: 120,
+  },
+  {
+    nama: "Malas Shalat",
+    poin: 300,
+  },
+  {
+    nama: "Bohong",
+    poin: 80,
+  },
+  {
+    nama: "Riya",
+    poin: 150,
+  },
+  {
+    nama: "Tamak",
+    poin: 90,
+  },
 ];
 
-// ─── Helper: clamp ────────────────────────────────────────────────────────────
-const clamp = (val: number, min: number, max: number) =>
-  Math.min(Math.max(val, min), max);
+const TEBUSAN_LIST = [
+  {
+    nama: "Shalat Tahajud",
+    poin: 200,
+  },
+  {
+    nama: "Sedekah 50k",
+    poin: 250,
+  },
+  {
+    nama: "Puasa Senin",
+    poin: 180,
+  },
+  {
+    nama: "Baca Al-Quran",
+    poin: 160,
+  },
+  {
+    nama: "Istighfar 100x",
+    poin: 100,
+  },
+];
 
-// ─── Component ────────────────────────────────────────────────────────────────
-export default function ParallaxHero() {
-  const sectionRef = useRef<HTMLDivElement>(null);
+// ============================================================================
+// HELPERS
+// ============================================================================
+
+const clamp = (value, min, max) =>
+  Math.max(min, Math.min(max, value));
+
+// ============================================================================
+// SCROLL HOOK
+// ============================================================================
+
+function useScrollY() {
   const [scrollY, setScrollY] = useState(0);
 
-  // Scale state
-  const [sins, setSins] = useState<string[]>([]);
-  const [redemptions, setRedemptions] = useState<string[]>([]);
-  const [showScale, setShowScale] = useState(false);
-
-  // Scroll handler
-  const handleScroll = useCallback(() => {
-    if (!sectionRef.current) return;
-    const rect = sectionRef.current.getBoundingClientRect();
-    const progress = -rect.top; // positive when scrolled past
-    setScrollY(Math.max(0, progress));
-  }, []);
+  const raf = useRef(null);
+  const target = useRef(0);
+  const current = useRef(0);
 
   useEffect(() => {
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [handleScroll]);
+    const onScroll = () => {
+      target.current = window.scrollY || 0;
+    };
 
-  // Scale tilt calculation
-  const sinWeight = sins.reduce((acc, id) => {
-    const item = SIN_OPTIONS.find((s) => s.id === id);
-    return acc + (item?.weight ?? 0);
-  }, 0);
-  const redemptionWeight = redemptions.reduce((acc, id) => {
-    const item = REDEMPTION_OPTIONS.find((r) => r.id === id);
-    return acc + (item?.weight ?? 0);
-  }, 0);
+    window.addEventListener("scroll", onScroll, {
+      passive: true,
+    });
 
-  const diff = sinWeight - redemptionWeight; // positive = sin heavier (left tips)
-  const tiltDeg = clamp(diff * 2.5, -30, 30); // max 30° tilt
-  const leftArmY = tiltDeg > 0 ? tiltDeg * 2 : 0; // left plate drops when sins heavy
-  const rightArmY = tiltDeg < 0 ? Math.abs(tiltDeg) * 2 : 0;
+    const tick = () => {
+      current.current +=
+        (target.current - current.current) * 0.08;
 
-  const toggle = (
-    list: string[],
-    setList: (v: string[]) => void,
-    id: string
-  ) => {
-    setList(
-      list.includes(id) ? list.filter((x) => x !== id) : [...list, id]
+      setScrollY(current.current);
+
+      raf.current = requestAnimationFrame(tick);
+    };
+
+    raf.current = requestAnimationFrame(tick);
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+
+      if (raf.current) {
+        cancelAnimationFrame(raf.current);
+      }
+    };
+  }, []);
+
+  return scrollY;
+}
+
+// ============================================================================
+// DROP ZONE DETECTION
+// ============================================================================
+
+function zoneFromPoint(x, y) {
+  const el = document.elementFromPoint(x, y);
+
+  const zone = el?.closest?.("[data-drop-zone]");
+
+  return zone?.dataset.dropZone ?? null;
+}
+
+// ============================================================================
+// PARALLAX RENDERER
+// ============================================================================
+
+function ParallaxLayers({ py }) {
+  return (
+    <>
+      {LAYERS.map((layer) => {
+        const baseTransform =
+          layer.style.transform ?? "";
+
+        const transform =
+          `${baseTransform}` +
+          `${baseTransform ? " " : ""}` +
+          `translateY(${py(layer.speed)}px)`;
+
+        return (
+          <img
+            key={layer.id}
+            src={layer.src}
+            alt=""
+            style={{
+              position: "absolute",
+              ...layer.style,
+              zIndex: layer.zIndex,
+              opacity: layer.opacity,
+              filter: layer.filter,
+              transform,
+              animation: layer.animation,
+              pointerEvents: "none",
+            }}
+          />
+        );
+      })}
+    </>
+  );
+}
+
+// ============================================================================
+// CREATE CANVAS DRAG PREVIEW
+// ============================================================================
+
+function createCardDragPreview(item, side) {
+  const scale = FLOATING_CARD_SCALE;
+
+  const baseWidth = 205;
+  const baseHeight = 145;
+
+  const width = Math.max(
+    100,
+    Math.round(baseWidth * scale)
+  );
+
+  const height = Math.max(
+    75,
+    Math.round(baseHeight * scale)
+  );
+
+  const dpr = Math.max(
+    1,
+    window.devicePixelRatio || 1
+  );
+
+  const canvas =
+    document.createElement("canvas");
+
+  canvas.width =
+    Math.round(width * dpr);
+
+  canvas.height =
+    Math.round(height * dpr);
+
+  canvas.style.width =
+    `${width}px`;
+
+  canvas.style.height =
+    `${height}px`;
+
+  canvas.style.position =
+    "fixed";
+
+  canvas.style.left =
+    "-10000px";
+
+  canvas.style.top =
+    "-10000px";
+
+  canvas.style.pointerEvents =
+    "none";
+
+  canvas.style.zIndex =
+    "-1";
+
+  const ctx =
+    canvas.getContext("2d");
+
+  if (!ctx) {
+    return canvas;
+  }
+
+  ctx.scale(dpr, dpr);
+
+  ctx.shadowColor =
+    "rgba(20,70,50,0.22)";
+
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetX = 3;
+  ctx.shadowOffsetY = 5;
+
+  const offset = 6;
+
+  ctx.fillStyle =
+    "#4e9b7c";
+
+  ctx.strokeStyle =
+    "#174f42";
+
+  ctx.lineWidth = 2;
+
+  roundRect(
+    ctx,
+    offset,
+    offset,
+    width - offset,
+    height - offset,
+    6
+  );
+
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.shadowColor =
+    "transparent";
+
+  const gradient =
+    ctx.createLinearGradient(
+      0,
+      0,
+      width,
+      height
     );
-  };
 
-  const verdict =
-    diff > 5
-      ? "⚠️ Dosa lebih berat — perbanyak amal!"
-      : diff < -5
-      ? "✨ Amal lebih berat — teruslah berbuat baik!"
-      : "⚖️ Timbangan seimbang — jaga istiqomahmu!";
+  gradient.addColorStop(
+    0,
+    "#fffef0"
+  );
+
+  gradient.addColorStop(
+    1,
+    "#f4f3d7"
+  );
+
+  ctx.fillStyle =
+    gradient;
+
+  ctx.strokeStyle =
+    "#174f42";
+
+  ctx.lineWidth = 2;
+
+  roundRect(
+    ctx,
+    0,
+    0,
+    width - offset,
+    height - offset,
+    6
+  );
+
+  ctx.fill();
+  ctx.stroke();
+
+  const label =
+    side === "dosa"
+      ? "BAD HABIT"
+      : "GOOD DEED";
+
+  const labelX = 10;
+  const labelY = 10;
+
+  const labelWidth = Math.min(
+    width - 25,
+    side === "dosa"
+      ? 72
+      : 78
+  );
+
+  const labelHeight = 16;
+
+  ctx.fillStyle =
+    "#b9dfa9";
+
+  roundRect(
+    ctx,
+    labelX,
+    labelY,
+    labelWidth,
+    labelHeight,
+    8
+  );
+
+  ctx.fill();
+
+  ctx.fillStyle =
+    "#174f42";
+
+  ctx.font =
+    "900 7px Segoe UI, Arial, sans-serif";
+
+  ctx.textBaseline =
+    "middle";
+
+  ctx.fillText(
+    label,
+    labelX + 7,
+    labelY + labelHeight / 2
+  );
+
+  ctx.fillStyle =
+    "#145648";
+
+  ctx.font =
+    "900 13px Segoe UI, Arial, sans-serif";
+
+  ctx.textBaseline =
+    "top";
+
+  const nameX = 10;
+  const nameY = 34;
+
+  const maxTextWidth =
+    width - 25;
+
+  const words =
+    String(item.nama).split(" ");
+
+  let line = "";
+  let lineY = nameY;
+
+  for (
+    let i = 0;
+    i < words.length;
+    i++
+  ) {
+    const test =
+      `${line}${line ? " " : ""}${words[i]}`;
+
+    const metrics =
+      ctx.measureText(test);
+
+    if (
+      metrics.width >
+        maxTextWidth &&
+      line
+    ) {
+      ctx.fillText(
+        line,
+        nameX,
+        lineY
+      );
+
+      line =
+        words[i];
+
+      lineY += 15;
+    } else {
+      line = test;
+    }
+  }
+
+  if (line) {
+    ctx.fillText(
+      line,
+      nameX,
+      lineY
+    );
+  }
+
+  const pointText =
+    `+${item.poin}`;
+
+  const badgeY =
+    Math.min(
+      height - 30,
+      lineY + 18
+    );
+
+  ctx.font =
+    "900 11px Segoe UI, Arial, sans-serif";
+
+  const pointMetrics =
+    ctx.measureText(
+      pointText
+    );
+
+  const pointWidth =
+    pointMetrics.width + 14;
+
+  const pointHeight =
+    17;
+
+  ctx.fillStyle =
+    side === "dosa"
+      ? "#c9e8e9"
+      : "#b9e5c1";
+
+  roundRect(
+    ctx,
+    10,
+    badgeY,
+    pointWidth,
+    pointHeight,
+    9
+  );
+
+  ctx.fill();
+
+  ctx.fillStyle =
+    "#176050";
+
+  ctx.textBaseline =
+    "middle";
+
+  ctx.fillText(
+    pointText,
+    17,
+    badgeY + pointHeight / 2
+  );
+
+  ctx.fillStyle =
+    "#58978a";
+
+  ctx.font =
+    "700 7px Segoe UI, Arial, sans-serif";
+
+  ctx.textBaseline =
+    "bottom";
+
+  ctx.fillText(
+    "drag to plate ↗",
+    10,
+    height - 10
+  );
+
+  return canvas;
+}
+
+// ============================================================================
+// CANVAS ROUNDED RECT
+// ============================================================================
+
+function roundRect(
+  ctx,
+  x,
+  y,
+  width,
+  height,
+  radius
+) {
+  const r =
+    Math.min(
+      radius,
+      width / 2,
+      height / 2
+    );
+
+  ctx.beginPath();
+
+  ctx.moveTo(
+    x + r,
+    y
+  );
+
+  ctx.lineTo(
+    x + width - r,
+    y
+  );
+
+  ctx.quadraticCurveTo(
+    x + width,
+    y,
+    x + width,
+    y + r
+  );
+
+  ctx.lineTo(
+    x + width,
+    y + height - r
+  );
+
+  ctx.quadraticCurveTo(
+    x + width,
+    y + height,
+    x + width - r,
+    y + height
+  );
+
+  ctx.lineTo(
+    x + r,
+    y + height
+  );
+
+  ctx.quadraticCurveTo(
+    x,
+    y + height,
+    x,
+    y + height - r
+  );
+
+  ctx.lineTo(
+    x,
+    y + r
+  );
+
+  ctx.quadraticCurveTo(
+    x,
+    y,
+    x + r,
+    y
+  );
+
+  ctx.closePath();
+}
+
+// ============================================================================
+// FLOATING CARDS
+// ============================================================================
+
+const CARD_ROTATIONS = [
+  -4,
+  3,
+  -2,
+  4.5,
+  -3.5,
+];
+
+function FloatingCardPanel({
+  side,
+  items,
+}) {
+  const isDosa =
+    side === "dosa";
+
+  const dragPreviewRef =
+    useRef(null);
+
+  const positions = isDosa
+    ? [
+        {
+          top: "9%",
+          left: "2%",
+        },
+        {
+          top: "29%",
+          left: "8%",
+        },
+        {
+          top: "51%",
+          left: "2%",
+        },
+        {
+          top: "70%",
+          left: "9%",
+        },
+        {
+          top: "20%",
+          left: "16%",
+        },
+      ]
+    : [
+        {
+          top: "8%",
+          right: "3%",
+        },
+        {
+          top: "27%",
+          right: "9%",
+        },
+        {
+          top: "49%",
+          right: "2%",
+        },
+        {
+          top: "69%",
+          right: "9%",
+        },
+        {
+          top: "17%",
+          right: "16%",
+        },
+      ];
+
+  const removeDragPreview =
+    useCallback(() => {
+      const canvas =
+        dragPreviewRef.current;
+
+      if (
+        canvas &&
+        canvas.parentNode
+      ) {
+        canvas.parentNode.removeChild(
+          canvas
+        );
+      }
+
+      dragPreviewRef.current =
+        null;
+    }, []);
+
+  useEffect(() => {
+    return () => {
+      removeDragPreview();
+    };
+  }, [removeDragPreview]);
+
+  const onDragStart =
+    (item) => (e) => {
+      const payload = {
+        sourceSide: side,
+        item,
+      };
+
+      e.dataTransfer.effectAllowed =
+        "move";
+
+      e.dataTransfer.setData(
+        "application/x-balance-card",
+        JSON.stringify(payload)
+      );
+
+      e.dataTransfer.setData(
+        "text/plain",
+        JSON.stringify(payload)
+      );
+
+      removeDragPreview();
+
+      const canvas =
+        createCardDragPreview(
+          item,
+          side
+        );
+
+      dragPreviewRef.current =
+        canvas;
+
+      document.body.appendChild(
+        canvas
+      );
+
+      const previewWidth =
+        parseInt(
+          canvas.style.width,
+          10
+        ) || 120;
+
+      const previewHeight =
+        parseInt(
+          canvas.style.height,
+          10
+        ) || 90;
+
+      e.dataTransfer.setDragImage(
+        canvas,
+        previewWidth / 2,
+        previewHeight / 2
+      );
+
+      e.currentTarget.style.opacity =
+        "0.45";
+    };
+
+  const onDragEnd = (e) => {
+    e.currentTarget.style.opacity =
+      "1";
+
+    removeDragPreview();
+  };
 
   return (
     <>
-      {/* ── Global Styles ── */}
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@400;600;700&display=swap');
+      {items.map(
+        (item, index) => {
+          const position =
+            positions[
+              index %
+                positions.length
+            ];
 
-        :root {
-          --sky-top: #1a3a5c;
-          --sky-bot: #4a9eda;
-          --gold: #f5c842;
-          --gold-dark: #c8960a;
-          --leaf: #2d7a3a;
-          --text-light: #f0ead6;
-          --panel-bg: rgba(10, 30, 20, 0.82);
-          --panel-border: rgba(245, 200, 66, 0.4);
-        }
+          const rotation =
+            CARD_ROTATIONS[
+              index %
+                CARD_ROTATIONS.length
+            ];
 
-        .parallax-hero {
-          position: relative;
-          width: 100%;
-          height: 100vh;
-          min-height: 600px;
-          overflow: hidden;
-          background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bot) 55%, #6dc76d 100%);
-          font-family: 'Nunito', sans-serif;
-        }
-
-        .parallax-layer {
-          position: absolute;
-          will-change: transform;
-          transition: transform 0.05s linear;
-        }
-
-        .parallax-layer img {
-          display: block;
-          max-width: 100%;
-          height: auto;
-          user-select: none;
-          -webkit-user-drag: none;
-        }
-
-        /* Floating cloud animation */
-        @keyframes floatCloud {
-          0%, 100% { transform: translateX(0px) translateY(0px); }
-          33%       { transform: translateX(8px) translateY(-4px); }
-          66%       { transform: translateX(-6px) translateY(3px); }
-        }
-        @keyframes floatIsland {
-          0%, 100% { transform: translateY(0px); }
-          50%       { transform: translateY(-10px); }
-        }
-        .float-cloud { animation: floatCloud 8s ease-in-out infinite; }
-        .float-cloud.delay-1 { animation-delay: -2s; }
-        .float-cloud.delay-2 { animation-delay: -4s; }
-        .float-cloud.delay-3 { animation-delay: -6s; }
-        .float-cloud.delay-4 { animation-delay: -1s; }
-        .float-island { animation: floatIsland 6s ease-in-out infinite; }
-        .float-island.delay-2 { animation-delay: -3s; }
-
-        /* ── Hero content center ── */
-        .hero-content {
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          z-index: 15;
-          text-align: center;
-          pointer-events: none;
-          width: 90%;
-          max-width: 700px;
-        }
-
-        .hero-title {
-          font-family: 'Cinzel Decorative', serif;
-          font-size: clamp(2rem, 5vw, 4rem);
-          color: var(--gold);
-          text-shadow: 0 0 30px rgba(245,200,66,0.6), 2px 4px 8px rgba(0,0,0,0.8);
-          margin: 0 0 0.4em;
-          line-height: 1.2;
-          letter-spacing: 0.03em;
-        }
-        .hero-subtitle {
-          font-size: clamp(1rem, 2vw, 1.3rem);
-          color: var(--text-light);
-          text-shadow: 1px 2px 6px rgba(0,0,0,0.9);
-          margin: 0 0 1.5em;
-          font-weight: 600;
-        }
-        .hero-cta {
-          pointer-events: all;
-          background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-          color: #1a1a0a;
-          border: none;
-          padding: 0.75em 2.2em;
-          border-radius: 50px;
-          font-family: 'Nunito', sans-serif;
-          font-size: 1rem;
-          font-weight: 700;
-          cursor: pointer;
-          box-shadow: 0 4px 20px rgba(245,200,66,0.4);
-          transition: transform 0.2s, box-shadow 0.2s;
-        }
-        .hero-cta:hover {
-          transform: translateY(-2px) scale(1.04);
-          box-shadow: 0 8px 30px rgba(245,200,66,0.55);
-        }
-
-        /* ── Scale/Timbangan modal ── */
-        .scale-overlay {
-          position: fixed;
-          inset: 0;
-          background: rgba(0,0,0,0.7);
-          backdrop-filter: blur(6px);
-          z-index: 100;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 1rem;
-        }
-        .scale-panel {
-          background: var(--panel-bg);
-          border: 1px solid var(--panel-border);
-          border-radius: 20px;
-          padding: 2rem;
-          width: 100%;
-          max-width: 680px;
-          max-height: 90vh;
-          overflow-y: auto;
-          color: var(--text-light);
-          position: relative;
-        }
-        .scale-panel h2 {
-          font-family: 'Cinzel Decorative', serif;
-          color: var(--gold);
-          text-align: center;
-          font-size: 1.5rem;
-          margin: 0 0 0.25em;
-        }
-        .scale-panel .subtitle {
-          text-align: center;
-          font-size: 0.85rem;
-          opacity: 0.7;
-          margin-bottom: 1.5rem;
-        }
-        .close-btn {
-          position: absolute;
-          top: 1rem; right: 1.2rem;
-          background: none;
-          border: none;
-          color: var(--text-light);
-          font-size: 1.5rem;
-          cursor: pointer;
-          opacity: 0.7;
-          transition: opacity 0.2s;
-        }
-        .close-btn:hover { opacity: 1; }
-
-        /* Balance visual */
-        .balance-visual {
-          display: flex;
-          align-items: flex-start;
-          justify-content: center;
-          gap: 1rem;
-          margin: 1rem 0 1.5rem;
-          min-height: 110px;
-        }
-        .balance-pole {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          flex: 0 0 auto;
-          gap: 0;
-          margin-top: 10px;
-        }
-        .balance-top {
-          width: 6px;
-          height: 70px;
-          background: linear-gradient(180deg, var(--gold), var(--gold-dark));
-          border-radius: 3px;
-          margin-bottom: -2px;
-        }
-        .balance-bar {
-          display: flex;
-          align-items: center;
-          transition: transform 0.5s cubic-bezier(.34,1.56,.64,1);
-          transform-origin: center;
-        }
-        .balance-bar-line {
-          width: 200px;
-          height: 5px;
-          background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-dark));
-          border-radius: 3px;
-          position: relative;
-        }
-        .balance-bar-center {
-          width: 14px;
-          height: 14px;
-          background: var(--gold);
-          border-radius: 50%;
-          position: absolute;
-          top: 50%; left: 50%;
-          transform: translate(-50%, -50%);
-          box-shadow: 0 0 8px var(--gold);
-        }
-        .balance-arm {
-          position: absolute;
-          width: 2px;
-          background: var(--gold);
-          transition: height 0.4s ease;
-        }
-        .balance-plate-side {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          width: 100px;
-          transition: transform 0.5s cubic-bezier(.34,1.56,.64,1);
-        }
-        .balance-string {
-          width: 2px;
-          background: var(--gold);
-          opacity: 0.7;
-          transition: height 0.3s ease;
-        }
-        .balance-plate {
-          width: 90px;
-          height: 14px;
-          background: linear-gradient(180deg, var(--gold), var(--gold-dark));
-          border-radius: 50px;
-          box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 0.65rem;
-          font-weight: 700;
-          color: #1a1a0a;
-        }
-        .balance-weight-text {
-          margin-top: 4px;
-          font-size: 0.75rem;
-          color: var(--gold);
-          font-weight: 700;
-        }
-        .balance-label {
-          font-size: 0.7rem;
-          opacity: 0.6;
-          margin-bottom: 3px;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
-        }
-
-        /* Two column item grid */
-        .scale-columns {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 1.5rem;
-          margin-bottom: 1.5rem;
-        }
-        .scale-col h3 {
-          font-size: 0.85rem;
-          text-transform: uppercase;
-          letter-spacing: 0.08em;
-          margin: 0 0 0.75rem;
-          padding-bottom: 0.4rem;
-          border-bottom: 1px solid var(--panel-border);
-        }
-        .scale-col.sins h3 { color: #ff7a5a; }
-        .scale-col.redemptions h3 { color: #7be89a; }
-
-        .chip-grid {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 0.4rem;
-        }
-        .chip {
-          padding: 0.35em 0.85em;
-          border-radius: 50px;
-          font-size: 0.78rem;
-          cursor: pointer;
-          border: 1px solid;
-          transition: all 0.18s;
-          font-family: 'Nunito', sans-serif;
-          font-weight: 600;
-          background: transparent;
-          color: var(--text-light);
-        }
-        .chip.sin-chip {
-          border-color: rgba(255,120,90,0.4);
-          color: rgba(255,180,160,0.9);
-        }
-        .chip.sin-chip:hover, .chip.sin-chip.active {
-          background: rgba(255,100,70,0.25);
-          border-color: #ff7a5a;
-          color: #ffb0a0;
-          transform: scale(1.05);
-        }
-        .chip.red-chip {
-          border-color: rgba(100,220,130,0.35);
-          color: rgba(150,230,170,0.9);
-        }
-        .chip.red-chip:hover, .chip.red-chip.active {
-          background: rgba(60,180,90,0.2);
-          border-color: #7be89a;
-          color: #a0f0b8;
-          transform: scale(1.05);
-        }
-
-        /* Verdict */
-        .verdict {
-          text-align: center;
-          padding: 0.9rem 1.2rem;
-          border-radius: 12px;
-          background: rgba(245,200,66,0.08);
-          border: 1px solid var(--panel-border);
-          font-size: 0.95rem;
-          font-weight: 700;
-          color: var(--gold);
-          margin-bottom: 0.5rem;
-        }
-        .reset-btn {
-          display: block;
-          margin: 0.75rem auto 0;
-          background: transparent;
-          border: 1px solid rgba(255,255,255,0.2);
-          color: rgba(255,255,255,0.5);
-          padding: 0.4em 1.5em;
-          border-radius: 50px;
-          cursor: pointer;
-          font-family: 'Nunito', sans-serif;
-          font-size: 0.8rem;
-          transition: all 0.2s;
-        }
-        .reset-btn:hover {
-          border-color: rgba(255,255,255,0.5);
-          color: rgba(255,255,255,0.8);
-        }
-
-        /* Scroll indicator */
-        @keyframes bounceDown {
-          0%, 100% { transform: translateX(-50%) translateY(0); }
-          50%       { transform: translateX(-50%) translateY(8px); }
-        }
-        .scroll-hint {
-          position: absolute;
-          bottom: 2rem;
-          left: 50%;
-          transform: translateX(-50%);
-          z-index: 16;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 6px;
-          animation: bounceDown 2s ease-in-out infinite;
-          opacity: 0.7;
-          pointer-events: none;
-        }
-        .scroll-hint span {
-          font-size: 0.7rem;
-          color: var(--text-light);
-          letter-spacing: 0.1em;
-          text-transform: uppercase;
-        }
-        .scroll-hint svg { color: var(--gold); }
-
-        @media (max-width: 600px) {
-          .scale-columns { grid-template-columns: 1fr; }
-          .balance-bar-line { width: 140px; }
-          .balance-plate-side { width: 70px; }
-          .balance-plate { width: 62px; }
-        }
-      `}</style>
-
-      {/* ── Hero Section ── */}
-      <div ref={sectionRef} className="parallax-hero">
-
-        {/* Parallax layers */}
-        {LAYERS.map((layer, i) => {
-          const offsetY = scrollY * layer.speed;
           return (
             <div
-              key={i}
-              className={`parallax-layer${layer.className ? " " + layer.className : ""}`}
+              key={`${side}-${item.nama}`}
+              draggable
+              onDragStart={
+                onDragStart(item)
+              }
+              onDragEnd={
+                onDragEnd
+              }
+              title="Drag kartu ke piring"
               style={{
-                ...layer.style,
-                zIndex: layer.zIndex,
-                transform: `translateY(${offsetY}px)` +
-                  (layer.style?.transform ? ` ${layer.style.transform}` : ""),
+                position:
+                  "absolute",
+
+                ...position,
+
+                width:
+                  "clamp(145px, 15vw, 205px)",
+
+                minHeight:
+                  "clamp(112px, 11vw, 145px)",
+
+                zIndex:
+                  42 + index,
+
+                cursor:
+                  "grab",
+
+                userSelect:
+                  "none",
+
+                transform:
+                  `rotate(${rotation}deg) ` +
+                  `scale(${FLOATING_CARD_SCALE})`,
+
+                transformOrigin:
+                  "center center",
+
+                transition:
+                  "transform 0.28s cubic-bezier(.16,1,.3,1), " +
+                  "filter 0.28s ease, " +
+                  "opacity 0.25s ease",
+
+                filter:
+                  "drop-shadow(0 12px 10px rgba(20,70,50,0.14))",
+
+                willChange:
+                  "transform",
               }}
+
+              onMouseEnter={
+                (e) => {
+                  e.currentTarget.style.transform =
+                    `rotate(0deg) ` +
+                    `translateY(-6px) ` +
+                    `scale(${FLOATING_CARD_SCALE * 1.035})`;
+
+                  e.currentTarget.style.filter =
+                    "drop-shadow(0 18px 18px rgba(20,70,50,0.22))";
+                }
+              }
+
+              onMouseLeave={
+                (e) => {
+                  e.currentTarget.style.transform =
+                    `rotate(${rotation}deg) ` +
+                    `scale(${FLOATING_CARD_SCALE})`;
+
+                  e.currentTarget.style.filter =
+                    "drop-shadow(0 12px 10px rgba(20,70,50,0.14))";
+                }
+              }
             >
-              <img
-                src={layer.src}
-                alt=""
-                aria-hidden="true"
-                draggable={false}
-                onError={(e) => {
-                  (e.target as HTMLImageElement).style.display = "none";
+              <div
+                style={{
+                  position:
+                    "absolute",
+
+                  inset: 0,
+
+                  transform:
+                    "translate(7px, 7px)",
+
+                  background:
+                    "#4e9b7c",
+
+                  border:
+                    "2px solid #174f42",
+
+                  borderRadius:
+                    7,
+
+                  zIndex: 0,
                 }}
               />
+
+              <div
+                style={{
+                  position:
+                    "relative",
+
+                  minHeight:
+                    "inherit",
+
+                  padding:
+                    "14px 14px 12px",
+
+                  background:
+                    "linear-gradient(135deg, #fffef0 0%, #f4f3d7 100%)",
+
+                  border:
+                    "2px solid #174f42",
+
+                  borderRadius:
+                    7,
+
+                  boxSizing:
+                    "border-box",
+
+                  overflow:
+                    "hidden",
+
+                  boxShadow:
+                    "0 4px 0 rgba(23,79,66,0.08)",
+
+                  zIndex: 1,
+                }}
+              >
+                <div
+                  style={{
+                    position:
+                      "absolute",
+
+                    width: 34,
+                    height: 34,
+
+                    borderRadius:
+                      "50%",
+
+                    background:
+                      "rgba(91,180,139,0.12)",
+
+                    right: -13,
+                    top: -13,
+
+                    pointerEvents:
+                      "none",
+                  }}
+                />
+
+                <div
+                  style={{
+                    display:
+                      "inline-flex",
+
+                    alignItems:
+                      "center",
+
+                    padding:
+                      "4px 9px",
+
+                    borderRadius:
+                      999,
+
+                    background:
+                      "#b9dfa9",
+
+                    color:
+                      "#174f42",
+
+                    fontSize:
+                      "clamp(7px, 0.65vw, 9px)",
+
+                    fontWeight: 900,
+
+                    letterSpacing:
+                      "1px",
+
+                    textTransform:
+                      "uppercase",
+
+                    marginBottom: 7,
+                  }}
+                >
+                  {isDosa
+                    ? "BAD HABIT"
+                    : "GOOD DEED"}
+                </div>
+
+                <div
+                  style={{
+                    color:
+                      "#145648",
+
+                    fontSize:
+                      "clamp(15px, 1.45vw, 21px)",
+
+                    lineHeight: 1.02,
+
+                    fontWeight: 950,
+
+                    letterSpacing:
+                      "-0.5px",
+
+                    textTransform:
+                      "uppercase",
+
+                    paddingRight: 3,
+
+                    minHeight: 24,
+                  }}
+                >
+                  {item.nama}
+                </div>
+
+                <div
+                  style={{
+                    display:
+                      "inline-flex",
+
+                    alignItems:
+                      "center",
+
+                    marginTop: 7,
+
+                    padding:
+                      "4px 10px 5px",
+
+                    borderRadius:
+                      999,
+
+                    background:
+                      isDosa
+                        ? "#c9e8e9"
+                        : "#b9e5c1",
+
+                    color:
+                      "#176050",
+
+                    fontSize:
+                      "clamp(13px, 1.2vw, 18px)",
+
+                    lineHeight: 1,
+
+                    fontWeight: 900,
+
+                    letterSpacing:
+                      "-0.5px",
+                  }}
+                >
+                  +{item.poin}
+                </div>
+
+                <div
+                  style={{
+                    marginTop: 7,
+
+                    color:
+                      "#58978a",
+
+                    fontSize:
+                      "clamp(8px, 0.72vw, 10px)",
+
+                    fontWeight: 700,
+
+                    letterSpacing:
+                      "0.2px",
+                  }}
+                >
+                  drag to plate ↗
+                </div>
+              </div>
             </div>
           );
-        })}
+        }
+      )}
+    </>
+  );
+}
 
-        {/* ── Hero Text + CTA ── */}
-        <div className="hero-content">
-          <h1 className="hero-title">Timbangan Amal</h1>
-          <p className="hero-subtitle">
-            Setiap perbuatan memiliki beratnya — sudah seimbangkah amalmu?
-          </p>
-          <button className="hero-cta" onClick={() => setShowScale(true)}>
-            ⚖️ Masukkan Amal & Dosa
-          </button>
+// ============================================================================
+// PLATE BUBBLES
+// ============================================================================
+
+function PlateBubbles({
+  items,
+  color,
+}) {
+  const MAX = 9;
+
+  const visible =
+    items.slice(
+      0,
+      MAX
+    );
+
+  const overflow =
+    Math.max(
+      0,
+      items.length - MAX
+    );
+
+  return (
+    <div
+      style={{
+        position:
+          "absolute",
+
+        inset: 0,
+
+        display:
+          "flex",
+
+        flexWrap:
+          "wrap",
+
+        alignContent:
+          "center",
+
+        justifyContent:
+          "center",
+
+        gap: 5,
+
+        paddingTop:
+          "18%",
+
+        paddingBottom:
+          "28%",
+
+        paddingLeft:
+          "12%",
+
+        paddingRight:
+          "12%",
+
+        pointerEvents:
+          "none",
+
+        overflow:
+          "hidden",
+      }}
+    >
+      {visible.map(
+        (item) => (
+          <div
+            key={item.id}
+            style={{
+              flexShrink: 0,
+
+              width:
+                "clamp(28px, 2.8vw, 38px)",
+
+              height:
+                "clamp(28px, 2.8vw, 38px)",
+
+              borderRadius:
+                "50%",
+
+              background:
+                `linear-gradient(135deg, ${color}ee, ${color}bb)`,
+
+              border:
+                "2px solid rgba(255,255,255,0.45)",
+
+              display:
+                "flex",
+
+              alignItems:
+                "center",
+
+              justifyContent:
+                "center",
+
+              fontSize:
+                "clamp(7px, 0.72vw, 9.5px)",
+
+              fontWeight: 900,
+
+              color: "#fff",
+
+              boxShadow:
+                "0 3px 10px rgba(0,0,0,0.28), " +
+                "inset 0 1px 0 rgba(255,255,255,0.3)",
+
+              animation:
+                "dropIn 0.42s cubic-bezier(.16,1,.3,1) both",
+
+              letterSpacing:
+                "-0.3px",
+            }}
+          >
+            {item.poin}
+          </div>
+        )
+      )}
+
+      {overflow > 0 && (
+        <div
+          style={{
+            flexShrink: 0,
+
+            width:
+              "clamp(28px, 2.8vw, 38px)",
+
+            height:
+              "clamp(28px, 2.8vw, 38px)",
+
+            borderRadius:
+              "50%",
+
+            background:
+              "rgba(255,255,255,0.18)",
+
+            border:
+              `2px solid ${color}66`,
+
+            display:
+              "flex",
+
+            alignItems:
+              "center",
+
+            justifyContent:
+              "center",
+
+            fontSize: 8,
+
+            fontWeight: 900,
+
+            color:
+              "rgba(255,255,255,0.85)",
+          }}
+        >
+          +{overflow}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================================
+// NERACA
+// ============================================================================
+
+function Neraca({
+  dosa,
+  tebusan,
+  dosaItems,
+  tebusanItems,
+  hoveredZone,
+  onDropAdd,
+  scrollY,
+}) {
+  const total =
+    dosa + tebusan;
+
+  const balanceRatio =
+    total === 0
+      ? 0
+      : clamp(
+          (tebusan - dosa) /
+            total,
+          -1,
+          1
+        );
+
+  const MAX_TILT =
+    18;
+
+  const MAX_PLATE_MOVE =
+    68;
+
+  const tilt =
+    balanceRatio *
+    MAX_TILT;
+
+  const leftPlateY =
+    -balanceRatio *
+    MAX_PLATE_MOVE;
+
+  const rightPlateY =
+    balanceRatio *
+    MAX_PLATE_MOVE;
+
+  const handleDrop =
+    (zone) => (e) => {
+      e.preventDefault();
+
+      const raw =
+        e.dataTransfer.getData(
+          "application/x-balance-card"
+        ) ||
+        e.dataTransfer.getData(
+          "text/plain"
+        );
+
+      if (!raw) {
+        return;
+      }
+
+      try {
+        const payload =
+          JSON.parse(raw);
+
+        if (!payload?.item) {
+          return;
+        }
+
+        onDropAdd(
+          zone,
+          payload.item,
+          payload.sourceSide
+        );
+      } catch {
+        // ignore
+      }
+    };
+
+  const zoneStyle =
+    (zone) => {
+      const config =
+        zone === "dosa"
+          ? NERACA_PLATE_CONFIG.kiri
+          : NERACA_PLATE_CONFIG.kanan;
+
+      return {
+        position:
+          "absolute",
+
+        top:
+          config.top,
+
+        bottom:
+          config.bottom,
+
+        left:
+          config.left,
+
+        right:
+          config.right,
+
+        width:
+          config.width,
+
+        height:
+          config.height,
+
+        borderRadius: 18,
+
+        border:
+          hoveredZone === zone
+            ? "1.5px solid rgba(255,255,255,0.78)"
+            : "1.5px dashed rgba(255,255,255,0.16)",
+
+        background:
+          hoveredZone === zone
+            ? "rgba(255,255,255,0.10)"
+            : "rgba(255,255,255,0.025)",
+
+        boxShadow:
+          hoveredZone === zone
+            ? "0 0 0 7px rgba(255,255,255,0.07)"
+            : "none",
+
+        transition:
+          "border 0.18s ease, " +
+          "background 0.18s ease, " +
+          "box-shadow 0.18s ease",
+
+        zIndex: 30,
+
+        pointerEvents:
+          "auto",
+
+        willChange:
+          "transform",
+      };
+    };
+
+  const BEAM_TRANSITION =
+    "transform 0.64s cubic-bezier(.16,1,.3,1)";
+
+  const PLATE_TRANSITION =
+    "transform 0.72s cubic-bezier(.16,1,.3,1), " +
+    "border 0.18s ease, " +
+    "background 0.18s ease, " +
+    "box-shadow 0.18s ease";
+
+  // ==========================================================================
+  // PARALLAX NERACA
+  //
+  // Neraca akan ikut tertarik ke bawah ketika scroll.
+  // Nilai 0.25 membuat gerakannya terasa lebih dalam daripada layer depan.
+  // ==========================================================================
+
+  const neracaParallaxY =
+    scrollY * 0.25;
+
+  return (
+    <div
+      style={{
+        position:
+          "absolute",
+
+        left: 0,
+        right: 0,
+
+        bottom: 0,
+
+        width:
+          "100%",
+
+        height:
+          "clamp(250px, 31vw, 360px)",
+
+        zIndex: 26,
+
+        filter:
+          "drop-shadow(0 18px 26px rgba(0,0,0,0.24))",
+
+        pointerEvents:
+          "none",
+
+        transform:
+          `translateY(${neracaParallaxY}px)`,
+
+        willChange:
+          "transform",
+      }}
+    >
+      {/* ====================================================================
+          TIANG BAWAH
+      ==================================================================== */}
+
+      <img
+        src={
+          NERACA_ASSETS.tiangGabung
+        }
+        alt=""
+        style={{
+          position:
+            "absolute",
+
+          left:
+            "50%",
+
+          bottom:
+            "0%",
+
+          transform:
+            "translateX(-50%)",
+
+          width:
+            "clamp(90px, 15vw, 180px)",
+
+          height:
+            "auto",
+
+          zIndex: 10,
+
+          pointerEvents:
+            "none",
+        }}
+      />
+
+      {/* ====================================================================
+          TIANG ATAS / BEAM
+      ==================================================================== */}
+
+      <div
+        style={{
+          position:
+            "absolute",
+
+          left:
+            "50%",
+
+          top:
+            "0%",
+
+          width:
+            "100%",
+
+          transform:
+            `translateX(-50%) rotate(${tilt}deg)`,
+
+          transformOrigin:
+            "50% 50%",
+
+          transition:
+            BEAM_TRANSITION,
+
+          willChange:
+            "transform",
+
+          zIndex: 20,
+
+          pointerEvents:
+            "none",
+        }}
+      >
+        <img
+          src={
+            NERACA_ASSETS.tiangAtas
+          }
+          alt=""
+          style={{
+            display:
+              "block",
+
+            margin:
+              "0 auto",
+
+            width:
+              "clamp(220px, 30%, 460px)",
+
+            height:
+              "auto",
+
+            pointerEvents:
+              "none",
+          }}
+        />
+      </div>
+
+      {/* ====================================================================
+          LENGAN + PIRING
+      ==================================================================== */}
+
+      <div
+        style={{
+          position:
+            "absolute",
+
+          left:
+            "50%",
+
+          top:
+            "0%",
+
+          width:
+            "min(80vw, 1000px)",
+
+          height:
+            "clamp(160px, 19vw, 220px)",
+
+          transform:
+            "translateX(-50%)",
+
+          zIndex: 25,
+
+          pointerEvents:
+            "none",
+        }}
+      >
+        {/* ==================================================================
+            PIRING KIRI
+        ================================================================== */}
+
+        <div
+          data-drop-zone="dosa"
+          onDragOver={
+            (e) => {
+              e.preventDefault();
+
+              e.dataTransfer.dropEffect =
+                "move";
+            }
+          }
+          onDrop={
+            handleDrop("dosa")
+          }
+          style={{
+            ...zoneStyle(
+              "dosa"
+            ),
+
+            transform:
+              `translateY(${leftPlateY}px)`,
+
+            transition:
+              PLATE_TRANSITION,
+          }}
+        >
+          <img
+            src={
+              NERACA_ASSETS.plateKiri
+            }
+            alt=""
+            style={{
+              position:
+                "absolute",
+
+              inset: 0,
+
+              width:
+                "100%",
+
+              height:
+                "100%",
+
+              objectFit:
+                "contain",
+
+              pointerEvents:
+                "none",
+
+              userSelect:
+                "none",
+
+              WebkitUserDrag:
+                "none",
+            }}
+            draggable="false"
+          />
+
+          <PlateBubbles
+            items={
+              dosaItems
+            }
+            color="#ef4444"
+          />
+
+          {dosa > 0 && (
+            <div
+              style={{
+                position:
+                  "absolute",
+
+                bottom:
+                  "4%",
+
+                left:
+                  "50%",
+
+                transform:
+                  "translateX(-50%)",
+
+                background:
+                  "rgba(100,10,10,0.88)",
+
+                backdropFilter:
+                  "blur(6px)",
+
+                borderRadius:
+                  999,
+
+                padding:
+                  "2px 10px",
+
+                fontSize:
+                  "clamp(8px, 0.85vw, 11px)",
+
+                fontWeight: 900,
+
+                color:
+                  "#fca5a5",
+
+                pointerEvents:
+                  "none",
+
+                whiteSpace:
+                  "nowrap",
+
+                zIndex: 5,
+
+                boxShadow:
+                  "0 2px 8px rgba(0,0,0,0.2)",
+              }}
+            >
+              {dosa.toLocaleString()}
+            </div>
+          )}
         </div>
 
-        {/* Scroll indicator */}
-        <div className="scroll-hint">
-          <span>Scroll</span>
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M5 8l5 5 5-5" />
-          </svg>
+        {/* ==================================================================
+            PIRING KANAN
+        ================================================================== */}
+
+        <div
+          data-drop-zone="tebusan"
+          onDragOver={
+            (e) => {
+              e.preventDefault();
+
+              e.dataTransfer.dropEffect =
+                "move";
+            }
+          }
+          onDrop={
+            handleDrop(
+              "tebusan"
+            )
+          }
+          style={{
+            ...zoneStyle(
+              "tebusan"
+            ),
+
+            transform:
+              `translateY(${rightPlateY}px)`,
+
+            transition:
+              PLATE_TRANSITION,
+          }}
+        >
+          <img
+            src={
+              NERACA_ASSETS.plateKanan
+            }
+            alt=""
+            style={{
+              position:
+                "absolute",
+
+              inset: 0,
+
+              width:
+                "100%",
+
+              height:
+                "100%",
+
+              objectFit:
+                "contain",
+
+              pointerEvents:
+                "none",
+
+              userSelect:
+                "none",
+
+              WebkitUserDrag:
+                "none",
+            }}
+            draggable="false"
+          />
+
+          <PlateBubbles
+            items={
+              tebusanItems
+            }
+            color="#22c55e"
+          />
+
+          {tebusan > 0 && (
+            <div
+              style={{
+                position:
+                  "absolute",
+
+                bottom:
+                  "4%",
+
+                left:
+                  "50%",
+
+                transform:
+                  "translateX(-50%)",
+
+                background:
+                  "rgba(5,60,20,0.88)",
+
+                backdropFilter:
+                  "blur(6px)",
+
+                borderRadius:
+                  999,
+
+                padding:
+                  "2px 10px",
+
+                fontSize:
+                  "clamp(8px, 0.85vw, 11px)",
+
+                fontWeight: 900,
+
+                color:
+                  "#86efac",
+
+                pointerEvents:
+                  "none",
+
+                whiteSpace:
+                  "nowrap",
+
+                zIndex: 5,
+
+                boxShadow:
+                  "0 2px 8px rgba(0,0,0,0.2)",
+              }}
+            >
+              {tebusan.toLocaleString()}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* ── Scale Modal ── */}
-      {showScale && (
-        <div className="scale-overlay" onClick={(e) => e.target === e.currentTarget && setShowScale(false)}>
-          <div className="scale-panel">
-            <h2>⚖️ Mizan — Timbangan Amal</h2>
-            <p className="subtitle">Pilih perbuatan di kedua sisi untuk melihat neraca hidupmu</p>
-            <button className="close-btn" onClick={() => setShowScale(false)}>✕</button>
+      {/* ====================================================================
+          TITIK TUMPU
+      ==================================================================== */}
 
-            {/* Visual balance */}
-            <div className="balance-visual">
-              {/* Left plate: sins */}
-              <div className="balance-plate-side" style={{ transform: `translateY(${tiltDeg > 0 ? tiltDeg * 2 : 0}px)` }}>
-                <p className="balance-label" style={{ color: "#ff7a5a" }}>Dosa</p>
-                <div className="balance-string" style={{ height: `${40 + (tiltDeg > 0 ? tiltDeg : 0)}px` }} />
-                <div className="balance-plate">{sinWeight > 0 ? `${sinWeight} berat` : "—"}</div>
-                <span className="balance-weight-text">{sinWeight}</span>
-              </div>
+      <div
+        style={{
+          position:
+            "absolute",
 
-              {/* Center pole + bar */}
-              <div className="balance-pole">
-                <div className="balance-top" />
-                <div
-                  className="balance-bar"
-                  style={{ transform: `rotate(${tiltDeg}deg)` }}
-                >
-                  <div className="balance-bar-line">
-                    <div className="balance-bar-center" />
-                  </div>
-                </div>
-              </div>
+          left:
+            "50%",
 
-              {/* Right plate: redemptions */}
-              <div className="balance-plate-side" style={{ transform: `translateY(${tiltDeg < 0 ? Math.abs(tiltDeg) * 2 : 0}px)` }}>
-                <p className="balance-label" style={{ color: "#7be89a" }}>Amal</p>
-                <div className="balance-string" style={{ height: `${40 + (tiltDeg < 0 ? Math.abs(tiltDeg) : 0)}px` }} />
-                <div className="balance-plate">{redemptionWeight > 0 ? `${redemptionWeight} berat` : "—"}</div>
-                <span className="balance-weight-text">{redemptionWeight}</span>
-              </div>
-            </div>
+          top:
+            "0%",
 
-            {/* Chips */}
-            <div className="scale-columns">
-              <div className="scale-col sins">
-                <h3>☠️ Dosa</h3>
-                <div className="chip-grid">
-                  {SIN_OPTIONS.map((item) => (
-                    <button
-                      key={item.id}
-                      className={`chip sin-chip${sins.includes(item.id) ? " active" : ""}`}
-                      onClick={() => toggle(sins, setSins, item.id)}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="scale-col redemptions">
-                <h3>🌿 Amal Kebaikan</h3>
-                <div className="chip-grid">
-                  {REDEMPTION_OPTIONS.map((item) => (
-                    <button
-                      key={item.id}
-                      className={`chip red-chip${redemptions.includes(item.id) ? " active" : ""}`}
-                      onClick={() => toggle(redemptions, setRedemptions, item.id)}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
+          width: 16,
+          height: 16,
 
-            {/* Verdict */}
-            {(sins.length > 0 || redemptions.length > 0) && (
-              <div className="verdict">{verdict}</div>
-            )}
+          transform:
+            "translate(-50%, -50%)",
 
-            <button
-              className="reset-btn"
-              onClick={() => { setSins([]); setRedemptions([]); }}
+          borderRadius:
+            "50%",
+
+          background:
+            "rgba(255,255,255,0.96)",
+
+          boxShadow:
+            "0 3px 10px rgba(0,0,0,0.25)",
+
+          zIndex: 40,
+
+          pointerEvents:
+            "none",
+        }}
+      />
+    </div>
+  );
+}
+
+// ============================================================================
+// MAIN HERO
+// ============================================================================
+
+export default function HeroParallax() {
+  const scrollY =
+    useScrollY();
+
+  // ==========================================================================
+  // ITEMS DALAM PIRING
+  // ==========================================================================
+
+  const [
+    dosaItems,
+    setDosaItems,
+  ] = useState([]);
+
+  const [
+    tebusanItems,
+    setTebusanItems,
+  ] = useState([]);
+
+  // ==========================================================================
+  // FLOATING ITEMS
+  // ==========================================================================
+
+  const [
+    availableDosa,
+    setAvailableDosa,
+  ] = useState(
+    DOSA_LIST
+  );
+
+  const [
+    availableTebusan,
+    setAvailableTebusan,
+  ] = useState(
+    TEBUSAN_LIST
+  );
+
+  // ==========================================================================
+  // DROP HIGHLIGHT
+  // ==========================================================================
+
+  const [
+    hoveredZone,
+    setHoveredZone,
+  ] = useState(null);
+
+  // ==========================================================================
+  // TOTAL DOSA
+  // ==========================================================================
+
+  const dosa =
+    useMemo(
+      () =>
+        dosaItems.reduce(
+          (sum, item) =>
+            sum + item.poin,
+          0
+        ),
+      [dosaItems]
+    );
+
+  // ==========================================================================
+  // TOTAL TEBUSAN
+  // ==========================================================================
+
+  const tebusan =
+    useMemo(
+      () =>
+        tebusanItems.reduce(
+          (sum, item) =>
+            sum + item.poin,
+          0
+        ),
+      [tebusanItems]
+    );
+
+  // ==========================================================================
+  // ADD CARD
+  // ==========================================================================
+
+  const handleAdd =
+    useCallback(
+      (
+        side,
+        item,
+        sourceSide
+      ) => {
+        const plateItem = {
+          ...item,
+
+          id:
+            `${Date.now()}-` +
+            `${Math.random()
+              .toString(36)
+              .slice(2)}`,
+        };
+
+        if (
+          side === "dosa"
+        ) {
+          setDosaItems(
+            (prev) => [
+              ...prev,
+              plateItem,
+            ]
+          );
+        } else {
+          setTebusanItems(
+            (prev) => [
+              ...prev,
+              plateItem,
+            ]
+          );
+        }
+
+        if (
+          sourceSide ===
+          "dosa"
+        ) {
+          setAvailableDosa(
+            (prev) =>
+              prev.filter(
+                (card) =>
+                  card.nama !==
+                  item.nama
+              )
+          );
+        }
+
+        if (
+          sourceSide ===
+          "tebusan"
+        ) {
+          setAvailableTebusan(
+            (prev) =>
+              prev.filter(
+                (card) =>
+                  card.nama !==
+                  item.nama
+              )
+          );
+        }
+      },
+      []
+    );
+
+  // ==========================================================================
+  // RESET
+  // ==========================================================================
+
+  const handleReset =
+    useCallback(() => {
+      setDosaItems([]);
+
+      setTebusanItems([]);
+
+      setAvailableDosa(
+        DOSA_LIST
+      );
+
+      setAvailableTebusan(
+        TEBUSAN_LIST
+      );
+    }, []);
+
+  // ==========================================================================
+  // PARALLAX
+  //
+  // Layer biasa tetap menggunakan speed masing-masing.
+  // Nilai positif = bergerak turun ketika scroll.
+  // ==========================================================================
+
+  const py =
+    useCallback(
+      (speed) =>
+        scrollY * speed,
+      [scrollY]
+    );
+
+  // ==========================================================================
+  // HERO TEXT OPACITY
+  //
+  // 0 scroll  -> opacity 1
+  // 50 scroll -> masih terlihat
+  // 150 scroll -> hilang
+  //
+  // Jadi teks muncul saat berada di posisi awal dan menghilang
+  // ketika user mulai scroll ke bawah.
+  // ==========================================================================
+
+  const textOpacity =
+    useMemo(
+      () =>
+        1 -
+        clamp(
+          scrollY / 150,
+          0,
+          1
+        ),
+      [scrollY]
+    );
+
+  // ==========================================================================
+  // HERO TEXT PARALLAX
+  //
+  // Teks berada di tengah atas neraca.
+  // Ketika scroll, teks ikut tertarik turun.
+  // ==========================================================================
+
+  const heroTextY =
+    scrollY * 0.25;
+
+  // ==========================================================================
+  // DRAG HIGHLIGHT
+  // ==========================================================================
+
+  useEffect(() => {
+    const onMove = (e) => {
+      setHoveredZone(
+        zoneFromPoint(
+          e.clientX,
+          e.clientY
+        )
+      );
+    };
+
+    const onUp = () => {
+      setHoveredZone(
+        null
+      );
+    };
+
+    window.addEventListener(
+      "dragover",
+      onMove
+    );
+
+    window.addEventListener(
+      "drop",
+      onUp
+    );
+
+    window.addEventListener(
+      "dragend",
+      onUp
+    );
+
+    return () => {
+      window.removeEventListener(
+        "dragover",
+        onMove
+      );
+
+      window.removeEventListener(
+        "drop",
+        onUp
+      );
+
+      window.removeEventListener(
+        "dragend",
+        onUp
+      );
+    };
+  }, []);
+
+  // ==========================================================================
+  // BALANCE
+  // ==========================================================================
+
+  const balance =
+    tebusan - dosa;
+
+  const total =
+    dosa + tebusan;
+
+  // ==========================================================================
+  // RENDER
+  // ==========================================================================
+
+  return (
+    <div
+      style={{
+        
+
+        width:
+          "100%",
+
+        height:
+          "100vh",
+
+        overflow:
+          "hidden",
+
+        fontFamily:
+          "'Segoe UI'," +
+          "system-ui," +
+          "-apple-system," +
+          "sans-serif",
+      }}
+    >
+      {/* ====================================================================
+          KEYFRAMES
+      ==================================================================== */}
+
+      <style>{`
+
+        @keyframes cloudL {
+          from {
+            transform:
+              translateX(-300px);
+          }
+
+          to {
+            transform:
+              translateX(110vw);
+          }
+        }
+
+        @keyframes cloudR {
+          from {
+            transform:
+              translateX(110vw);
+          }
+
+          to {
+            transform:
+              translateX(-300px);
+          }
+        }
+
+        @keyframes dropIn {
+          from {
+            opacity: 0;
+
+            transform:
+              scale(0.35)
+              translateY(-12px);
+          }
+
+          to {
+            opacity: 1;
+
+            transform:
+              scale(1)
+              translateY(0);
+          }
+        }
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+          -webkit-appearance: none;
+          margin: 0;
+        }
+
+        input[type=number] {
+          -moz-appearance: textfield;
+        }
+
+      `}</style>
+
+      {/* ====================================================================
+          SKY HAZE
+      ==================================================================== */}
+
+      <div
+        style={{
+          position:
+            "absolute",
+
+          inset: 0,
+
+          zIndex: 1,
+
+          pointerEvents:
+            "none",
+
+          background:
+            "linear-gradient(" +
+            "180deg," +
+            "rgba(180,248,215,0.4) 0%," +
+            "transparent 50%" +
+            ")",
+        }}
+      />
+
+      {/* ====================================================================
+          PARALLAX BACKGROUND
+      ==================================================================== */}
+
+      <ParallaxLayers
+        py={py}
+      />
+
+      {/* ====================================================================
+          NERACA
+      ==================================================================== */}
+
+      <Neraca
+        dosa={
+          dosa
+        }
+        tebusan={
+          tebusan
+        }
+        dosaItems={
+          dosaItems
+        }
+        tebusanItems={
+          tebusanItems
+        }
+        scrollY={
+          scrollY
+        }
+        hoveredZone={
+          hoveredZone
+        }
+        onDropAdd={
+          handleAdd
+        }
+      />
+
+      {/* ====================================================================
+          HERO TEXT
+          
+          POSISI:
+          - berada di tengah atas neraca
+          - terlihat ketika scrollY = 0
+          - menghilang ketika scroll
+          - ikut tertarik ke bawah dengan parallax
+          - bergerak bersama arah neraca
+      ==================================================================== */}
+
+      <div
+        style={{
+          position:
+            "absolute",
+
+          top:
+            "22%",
+
+          left:
+            "50%",
+
+          transform:
+            `translate(-50%, -50%) ` +
+            `translateY(${heroTextY}px)`,
+
+          width:
+            "88%",
+
+          maxWidth:
+            600,
+
+          zIndex:
+            35,
+
+          textAlign:
+            "center",
+
+          pointerEvents:
+            "none",
+
+          opacity:
+            textOpacity,
+
+          transition:
+            "opacity 0.12s linear",
+
+          willChange:
+            "transform, opacity",
+        }}
+      >
+        <h1
+          style={{
+            margin:
+              0,
+
+            color:
+              "#fff",
+
+            fontSize:
+              "clamp(28px,4.5vw,58px)",
+
+            lineHeight:
+              1.05,
+
+            fontWeight:
+              900,
+
+            letterSpacing:
+              "-0.9px",
+
+            textShadow:
+              "0 2px 8px rgba(0,0,0,0.22)," +
+              "0 12px 40px rgba(0,60,10,0.28)",
+          }}
+        >
+          Timbang setiap
+          <br />
+
+          <span
+            style={{
+              color:
+                "#dff86f",
+            }}
+          >
+            langkah hidupmu.
+          </span>
+        </h1>
+
+        <p
+          style={{
+            margin:
+              "11px 0 0",
+
+            fontSize:
+              "clamp(12px,1.5vw,15px)",
+
+            color:
+              "rgba(255,255,255,0.86)",
+
+            fontWeight:
+              500,
+
+            textShadow:
+              "0 1px 4px rgba(0,0,0,0.22)",
+          }}
+        >
+          Drag kartu ke neraca,
+          lalu lihat sisi yang
+          lebih berat turun.
+        </p>
+      </div>
+
+      {/* ====================================================================
+          FLOATING CARDS DOSA
+      ==================================================================== */}
+
+      <FloatingCardPanel
+        side="dosa"
+        items={
+          availableDosa
+        }
+      />
+
+      {/* ====================================================================
+          FLOATING CARDS TEBUSAN
+      ==================================================================== */}
+
+      <FloatingCardPanel
+        side="tebusan"
+        items={
+          availableTebusan
+        }
+      />
+
+      {/* ====================================================================
+          SALDO AMAL + RESET
+      ==================================================================== */}
+
+      <div
+        style={{
+          position:
+            "absolute",
+
+          left:
+            "50%",
+
+          bottom:
+            "2.5%",
+
+          transform:
+            "translateX(-50%)",
+
+          zIndex:
+            55,
+
+          display:
+            "flex",
+
+          flexDirection:
+            "column",
+
+          alignItems:
+            "center",
+
+          gap: 8,
+
+          pointerEvents:
+            "auto",
+        }}
+      >
+        {/* ==================================================================
+            SALDO
+        ================================================================== */}
+
+        {total > 0 && (
+          <div
+            style={{
+              background:
+                "rgba(255,255,255,0.18)",
+
+              backdropFilter:
+                "blur(14px)",
+
+              WebkitBackdropFilter:
+                "blur(14px)",
+
+              border:
+                "1px solid rgba(255,255,255,0.28)",
+
+              borderRadius:
+                999,
+
+              padding:
+                "5px 18px",
+
+              color:
+                "#fff",
+
+              fontSize: 13,
+
+              fontWeight: 700,
+
+              textShadow:
+                "0 1px 3px rgba(0,0,0,0.25)",
+
+              transition:
+                "opacity 0.3s",
+            }}
+          >
+            <span
+              style={{
+                color:
+                  balance >= 0
+                    ? "#86efac"
+                    : "#fca5a5",
+              }}
             >
-              Reset timbangan
-            </button>
+              {balance >= 0
+                ? "+"
+                : ""}
+
+              {balance.toLocaleString()}
+            </span>
+
+            {" "}
+
+            saldo amal
           </div>
-        </div>
-      )}
-    </>
+        )}
+
+        {/* ==================================================================
+            RESET
+        ================================================================== */}
+
+        <button
+          onClick={
+            handleReset
+          }
+          style={{
+            background:
+              "transparent",
+
+            border:
+              "none",
+
+            color:
+              "rgba(255,255,255,0.48)",
+
+            fontSize: 11,
+
+            cursor:
+              "pointer",
+
+            fontFamily:
+              "inherit",
+
+            padding:
+              "4px 8px",
+          }}
+        >
+          reset neraca
+        </button>
+      </div>
+      
+    </div>
   );
 }
