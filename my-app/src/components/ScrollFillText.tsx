@@ -86,7 +86,7 @@ const ScrollFillText: React.FC<ScrollFillTextProps> = ({
   return (
     <div
       ref={wrapperRef}
-      className={`relative ${className}`}
+      className={`relative ${className} bg-white`}
       style={{ height: `${totalHeight}vh` }}
     >
       <div
