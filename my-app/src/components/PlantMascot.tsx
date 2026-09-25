@@ -26,34 +26,20 @@ export type DockPosition =
 export interface SectionConfig {
   sectionId: string;
   dock: DockPosition;
+  /** Teks yang ditampilkan saat section ini aktif. Bisa array (dipilih random) atau string tunggal. */
+  messages?: string | string[];
 }
 
 export interface PlantMascotProps {
   sections: SectionConfig[];
-
-  /**
-   * Mascot canvas size.
-   */
   size?: number;
-
-  /**
-   * Distance from viewport edge.
-   */
   margin?: number;
-
-  /**
-   * Position transition duration.
-   */
   transitionMs?: number;
-
-  /**
-   * Mascot z-index.
-   */
   zIndex?: number;
 }
 
 // ============================================================================
-// TYPES
+// INTERNAL TYPES
 // ============================================================================
 
 interface Point {
@@ -71,25 +57,95 @@ interface MascotMotion {
   bodyScaleX: number;
   bodyScaleY: number;
   bodyTilt: number;
-
   stemBend: number;
-
   leftLeafRotation: number;
   rightLeafRotation: number;
-
   leftLeafLift: number;
   rightLeafLift: number;
-
   leftLeafScale: number;
   rightLeafScale: number;
-
   shadowScale: number;
 }
 
-type ExpressionName =
-  | "smile"
-  | "open"
-  | "o";
+type ExpressionName = "smile" | "open" | "o";
+
+// ============================================================================
+// SECTION CARD TYPES
+// ============================================================================
+
+interface CardState {
+  text: string;
+  key: number;
+  visible: boolean;
+  dock: DockPosition;
+  mascotX: number;
+  mascotY: number;
+  mascotSize: number;
+}
+
+interface PendingCard {
+  text: string;
+  dock: DockPosition;
+  mascotX: number;
+  mascotY: number;
+  sectionId: string;
+}
+
+// ============================================================================
+// DEFAULT MESSAGES per section
+// ============================================================================
+
+const DEFAULT_MESSAGES: string[][] = [
+  [
+    "Hei! Seneng banget kamu mampir ke sini 🌱",
+    "Wah, section pertama! Selamat datang ya~",
+    "Hai hai! Aku Sprout, temenin kamu scroll terus!",
+  ],
+  [
+    "Ooh, lagi baca bagian ini nih. Seru kan?",
+    "Hmm… isinya menarik ya. Aku juga baru tau!",
+    "Yuk lanjut, masih banyak yang bisa dieksplorasi~",
+  ],
+  [
+    "Udah sampe sini? Kamu rajin banget!",
+    "Section ini favoritku. Ssst, jangan bilang yang lain!",
+    "Wah, terus-terusan scroll nih. Hebat!",
+  ],
+  [
+    "Makin ke bawah, makin seru lho~",
+    "Aku ikut seneng kamu sampai section ini!",
+    "Sedikit lagi, jangan menyerah ya!",
+  ],
+  [
+    "Hampir selesai! Kamu keren banget tahan sampai sini.",
+    "Ciyee yang rajin banget scrollnya 🎉",
+    "Terima kasih udah mau baca semuanya~",
+  ],
+];
+
+function pickMessage(
+  section: SectionConfig,
+  sectionIndex: number,
+): string {
+  const pool = section.messages;
+
+  if (pool) {
+    if (typeof pool === "string") {
+      return pool;
+    }
+
+    if (Array.isArray(pool) && pool.length > 0) {
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+  }
+
+  const fallbackPool =
+    DEFAULT_MESSAGES[sectionIndex % DEFAULT_MESSAGES.length];
+
+  return fallbackPool[
+    Math.floor(Math.random() * fallbackPool.length)
+  ];
+}
 
 // ============================================================================
 // HELPERS
@@ -98,70 +154,46 @@ type ExpressionName =
 function clamp(
   value: number,
   min: number,
-  max: number
+  max: number,
 ) {
-  return Math.max(
-    min,
-    Math.min(max, value)
-  );
+  return Math.max(min, Math.min(max, value));
 }
 
 function lerp(
   current: number,
   target: number,
-  amount: number
+  amount: number,
 ) {
-  return (
-    current +
-    (target - current) * amount
-  );
+  return current + (target - current) * amount;
 }
 
 function smoothFactor(
   deltaMs: number,
-  durationMs: number
+  durationMs: number,
 ) {
   return (
     1 -
     Math.exp(
-      -deltaMs /
-        Math.max(
-          1,
-          durationMs
-        )
+      -deltaMs / Math.max(1, durationMs),
     )
   );
 }
 
-/**
- * Very smooth layered wave.
- *
- * Combining several slow sine waves makes the idle motion feel less like
- * "one loop repeating" while still remaining deterministic and smooth.
- */
 function smoothNoise(
   time: number,
   a: number,
   b: number,
   c: number,
-  phase = 0
+  phase = 0,
 ) {
   return (
+    Math.sin(time * a + phase) * 0.55 +
     Math.sin(
-      time * a +
-        phase
-    ) *
-      0.55 +
-    Math.sin(
-      time * b +
-        phase * 1.7 +
-        1.4
+      time * b + phase * 1.7 + 1.4,
     ) *
       0.30 +
     Math.sin(
-      time * c +
-        phase * 2.3 +
-        3.1
+      time * c + phase * 2.3 + 3.1,
     ) *
       0.15
   );
@@ -174,42 +206,27 @@ function smoothNoise(
 function getDockPosition(
   dock: DockPosition,
   size: number,
-  margin: number
+  margin: number,
 ): Point {
-  const viewportWidth =
-    window.innerWidth;
-
-  const viewportHeight =
-    window.innerHeight;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
 
   const safeMargin = Math.max(
     14,
     Math.min(
       margin,
-      Math.min(
-        viewportWidth,
-        viewportHeight
-      ) * 0.12
-    )
+      Math.min(vw, vh) * 0.12,
+    ),
   );
 
-  const maxX = Math.max(
-    0,
-    viewportWidth - size
-  );
+  const maxX = Math.max(0, vw - size);
+  const maxY = Math.max(0, vh - size);
 
-  const maxY = Math.max(
-    0,
-    viewportHeight - size
-  );
-
-  const [
-    vertical,
-    horizontal,
-  ] = dock.split("-") as [
-    "top" | "middle" | "bottom",
-    "left" | "center" | "right"
-  ];
+  const [vertical, horizontal] =
+    dock.split("-") as [
+      "top" | "middle" | "bottom",
+      "left" | "center" | "right",
+    ];
 
   let x = 0;
   let y = 0;
@@ -220,16 +237,11 @@ function getDockPosition(
       break;
 
     case "center":
-      x =
-        (viewportWidth - size) /
-        2;
+      x = (vw - size) / 2;
       break;
 
     case "right":
-      x =
-        viewportWidth -
-        size -
-        safeMargin;
+      x = vw - size - safeMargin;
       break;
   }
 
@@ -239,31 +251,467 @@ function getDockPosition(
       break;
 
     case "middle":
-      y =
-        (viewportHeight - size) /
-        2;
+      y = (vh - size) / 2;
       break;
 
     case "bottom":
-      y =
-        viewportHeight -
-        size -
-        safeMargin;
+      y = vh - size - safeMargin;
       break;
   }
 
   return {
-    x: clamp(
-      x,
-      0,
-      maxX
-    ),
-    y: clamp(
-      y,
-      0,
-      maxY
-    ),
+    x: clamp(x, 0, maxX),
+    y: clamp(y, 0, maxY),
   };
+}
+
+// ============================================================================
+// CARD POSITION
+// ============================================================================
+
+function getCardPosition(
+  dock: DockPosition,
+  mascotX: number,
+  mascotY: number,
+  mascotSize: number,
+  cardW: number,
+  cardH: number,
+): {
+  left: number;
+  top: number;
+  transformOrigin: string;
+} {
+  const vw = window.innerWidth;
+
+  const [vertical, horizontal] =
+    dock.split("-") as [
+      "top" | "middle" | "bottom",
+      "left" | "center" | "right",
+    ];
+
+  let left: number;
+  let toRight = true;
+
+  if (horizontal === "right") {
+    left = mascotX - cardW - 12;
+    toRight = false;
+  } else if (horizontal === "center") {
+    left = mascotX + mascotSize + 12;
+  } else {
+    left = mascotX + mascotSize + 12;
+  }
+
+  left = clamp(
+    left,
+    8,
+    vw - cardW - 8,
+  );
+
+  let top: number;
+
+  if (vertical === "top") {
+    top = mascotY;
+  } else if (vertical === "bottom") {
+    top =
+      mascotY +
+      mascotSize -
+      cardH;
+  } else {
+    top =
+      mascotY +
+      mascotSize / 2 -
+      cardH / 2;
+  }
+
+  top = clamp(
+    top,
+    8,
+    window.innerHeight - cardH - 8,
+  );
+
+  const transformOrigin = toRight
+    ? "left center"
+    : "right center";
+
+  return {
+    left,
+    top,
+    transformOrigin,
+  };
+}
+
+// ============================================================================
+// SPARKLE SVG
+// ============================================================================
+
+function SparkleIcon({
+  size = 14,
+  style,
+}: {
+  size?: number;
+  style?: React.CSSProperties;
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      style={style}
+      aria-hidden="true"
+    >
+      <path
+        d="M8 0 L9.2 6.8 L16 8 L9.2 9.2 L8 16 L6.8 9.2 L0 8 L6.8 6.8 Z"
+        fill="#F5C842"
+      />
+    </svg>
+  );
+}
+
+// ============================================================================
+// FLOATING SECTION CARD
+// ============================================================================
+
+function SectionCard({
+  card,
+  zIndex,
+}: {
+  card: CardState;
+  zIndex: number;
+}) {
+  const CARD_W = 220;
+  const CARD_H = 110;
+
+  const {
+    left,
+    top,
+    transformOrigin,
+  } = getCardPosition(
+    card.dock,
+    card.mascotX,
+    card.mascotY,
+    card.mascotSize,
+    CARD_W,
+    CARD_H,
+  );
+
+  return (
+    <>
+      <style>{`
+        @keyframes sc-in {
+          0%   {
+            opacity:0;
+            transform:scale(.72) translateY(10px);
+          }
+
+          55%  {
+            opacity:1;
+            transform:scale(1.04) translateY(-3px);
+          }
+
+          100% {
+            opacity:1;
+            transform:scale(1) translateY(0);
+          }
+        }
+
+        @keyframes sc-out {
+          0%   {
+            opacity:1;
+            transform:scale(1);
+          }
+
+          100% {
+            opacity:0;
+            transform:scale(.82) translateY(8px);
+          }
+        }
+
+        @keyframes sc-float {
+          0%,100% {
+            transform:rotate(-3.2deg) translateY(0px);
+          }
+
+          50% {
+            transform:rotate(-1.8deg) translateY(-5px);
+          }
+        }
+
+        @keyframes sc-caret {
+          0%,49% {
+            opacity:1;
+          }
+
+          50%,100% {
+            opacity:0;
+          }
+        }
+
+        @keyframes sc-sparkle {
+          0%,100% {
+            transform:scale(1) rotate(0deg);
+            opacity:1;
+          }
+
+          45% {
+            transform:scale(1.35) rotate(22deg);
+            opacity:.8;
+          }
+
+          70% {
+            transform:scale(.8) rotate(-12deg);
+            opacity:1;
+          }
+        }
+
+        @keyframes sc-dot-float {
+          0%,100% {
+            transform:translateY(0) scale(1);
+          }
+
+          50% {
+            transform:translateY(-3px) scale(1.08);
+          }
+        }
+      `}</style>
+
+      <div
+        key={card.key}
+        style={{
+          position: "fixed",
+          left,
+          top,
+          width: CARD_W,
+          zIndex: zIndex + 1,
+          pointerEvents: "none",
+          transformOrigin,
+          animation: card.visible
+            ? `sc-in .55s cubic-bezier(.16,1,.3,1) both`
+            : `sc-out .35s ease both`,
+        }}
+      >
+        <div
+          style={{
+            animation: card.visible
+              ? `sc-float 4.6s ease-in-out infinite`
+              : "none",
+            transformOrigin:
+              "center center",
+          }}
+        >
+          {/* Card back */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              inset: 0,
+              transform:
+                "translate(6px,6px)",
+              background: "#4e9b7c",
+              border: "2px solid #174f42",
+              borderRadius: 7,
+              zIndex: 0,
+            }}
+          />
+
+          {/* Card front */}
+          <div
+            style={{
+              position: "relative",
+              minHeight: CARD_H,
+              padding:
+                "13px 14px 11px",
+              background:
+                "linear-gradient(135deg,#fffef0 0%,#f4f3d7 100%)",
+              border: "2px solid #174f42",
+              borderRadius: 7,
+              boxSizing: "border-box",
+              overflow: "hidden",
+              boxShadow:
+                "0 4px 0 rgba(23,79,66,.09)",
+              zIndex: 1,
+            }}
+          >
+            {/* Corner glow */}
+            <div
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                width: 30,
+                height: 30,
+                borderRadius: "50%",
+                background:
+                  "rgba(91,180,139,.12)",
+                right: -12,
+                top: -12,
+                pointerEvents: "none",
+              }}
+            />
+
+            {/* Category pill */}
+            <div
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                padding: "3px 8px",
+                borderRadius: 999,
+                background: "#b9dfa9",
+                color: "#174f42",
+                fontSize: 8,
+                fontWeight: 900,
+                letterSpacing: 1,
+                textTransform:
+                  "uppercase",
+                marginBottom: 7,
+                fontFamily:
+                  "system-ui, sans-serif",
+              }}
+            >
+              🌱 Sprout says
+            </div>
+
+            {/* Text */}
+            <div
+              style={{
+                position: "relative",
+                zIndex: 2,
+                color: "#145648",
+                fontSize: 13,
+                lineHeight: 1.45,
+                fontWeight: 700,
+                letterSpacing: -0.1,
+                overflowWrap:
+                  "break-word",
+                fontFamily:
+                  "system-ui, -apple-system, sans-serif",
+              }}
+            >
+              {card.text}
+
+              <span
+                style={{
+                  display: "inline-block",
+                  width: 4,
+                  height: 12,
+                  marginLeft: 3,
+                  verticalAlign: -1,
+                  borderRadius: 999,
+                  background:
+                    "#174f42",
+                  animation:
+                    "sc-caret .9s steps(1) infinite",
+                }}
+                aria-hidden="true"
+              />
+            </div>
+          </div>
+
+          {/* Sparkles */}
+          <SparkleIcon
+            size={15}
+            style={{
+              position: "absolute",
+              top: -12,
+              right: -14,
+              animation:
+                "sc-sparkle 2.8s ease-in-out infinite",
+              zIndex: 20,
+            }}
+          />
+
+          <SparkleIcon
+            size={10}
+            style={{
+              position: "absolute",
+              bottom: 10,
+              left: -13,
+              opacity: 0.7,
+              animation:
+                "sc-sparkle 3.4s ease-in-out infinite .7s",
+              zIndex: 20,
+            }}
+          />
+
+          {/* Speech dots */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              left: card.dock.includes("right")
+                ? "auto"
+                : -18,
+              right: card.dock.includes("right")
+                ? -18
+                : "auto",
+              bottom: 18,
+              width: 22,
+              height: 32,
+              pointerEvents: "none",
+              zIndex: 15,
+            }}
+          >
+            <span
+              style={{
+                position: "absolute",
+                display: "block",
+                width: 11,
+                height: 11,
+                borderRadius: "50%",
+                background:
+                  "#f4f3d7",
+                border:
+                  "2px solid #174f42",
+                boxShadow:
+                  "1px 2px 0 rgba(23,79,66,.12)",
+                top: 0,
+                left: card.dock.includes(
+                  "right",
+                )
+                  ? "auto"
+                  : 4,
+                right: card.dock.includes(
+                  "right",
+                )
+                  ? 4
+                  : "auto",
+                animation:
+                  "sc-dot-float 2.7s ease-in-out infinite",
+              }}
+            />
+
+            <span
+              style={{
+                position: "absolute",
+                display: "block",
+                width: 7,
+                height: 7,
+                borderRadius: "50%",
+                background:
+                  "#f4f3d7",
+                border:
+                  "2px solid #174f42",
+                boxShadow:
+                  "1px 2px 0 rgba(23,79,66,.12)",
+                bottom: 0,
+                left: card.dock.includes(
+                  "right",
+                )
+                  ? "auto"
+                  : 0,
+                right: card.dock.includes(
+                  "right",
+                )
+                  ? 0
+                  : "auto",
+                animation:
+                  "sc-dot-float 2.7s ease-in-out infinite .18s",
+              }}
+            />
+          </div>
+        </div>
+      </div>
+    </>
+  );
 }
 
 // ============================================================================
@@ -276,50 +724,35 @@ function drawMascot(
   eye: Point,
   expression: Expression,
   blink: number,
-  motion: MascotMotion
+  motion: MascotMotion,
 ) {
   ctx.clearRect(
     0,
     0,
     canvasSize,
-    canvasSize
+    canvasSize,
   );
-
-  // ==========================================================================
-  // SAFE DRAWING AREA
-  // ==========================================================================
 
   const artworkSize =
     canvasSize * 0.84;
 
   const offset =
-    (canvasSize -
-      artworkSize) /
-    2;
+    (canvasSize - artworkSize) / 2;
 
   ctx.save();
 
   ctx.translate(
     offset,
-    offset
+    offset,
   );
 
   ctx.scale(
-    artworkSize /
-      canvasSize,
-    artworkSize /
-      canvasSize
+    artworkSize / canvasSize,
+    artworkSize / canvasSize,
   );
 
-  const s =
-    canvasSize;
-
-  const cx =
-    s / 2;
-
-  // ==========================================================================
-  // PALETTE
-  // ==========================================================================
+  const s = canvasSize;
+  const cx = s / 2;
 
   const COLORS = {
     light: "#A0E4AB",
@@ -331,16 +764,10 @@ function drawMascot(
     outline: "#234F40",
     eye: "#ffffff",
     white: "#F6FFF8",
-
     blush: "#FF9696",
     blushDark: "#F27676",
-
     tongue: "#EF7C83",
   };
-
-  // ==========================================================================
-  // BODY POSITION
-  // ==========================================================================
 
   const baseBodyY =
     s * 0.615;
@@ -349,15 +776,13 @@ function drawMascot(
     baseBodyY +
     motion.bodyBob;
 
-  // ==========================================================================
+  // --------------------------------------------------------------------------
   // SHADOW
-  // ==========================================================================
+  // --------------------------------------------------------------------------
 
   ctx.save();
 
-  ctx.globalAlpha =
-    0.10;
-
+  ctx.globalAlpha = 0.10;
   ctx.fillStyle =
     COLORS.deep;
 
@@ -365,29 +790,23 @@ function drawMascot(
 
   ctx.ellipse(
     cx,
-    bodyY +
-      s * 0.355,
-
-    s *
-      0.225 *
+    bodyY + s * 0.355,
+    s * 0.225 *
       motion.shadowScale,
-
-    s *
-      0.037 /
+    s * 0.037 /
       motion.shadowScale,
-
     0,
     0,
-    Math.PI * 2
+    Math.PI * 2,
   );
 
   ctx.fill();
 
   ctx.restore();
 
-  // ==========================================================================
+  // --------------------------------------------------------------------------
   // LEAF DRAWER
-  // ==========================================================================
+  // --------------------------------------------------------------------------
 
   const drawLeaf = ({
     baseX,
@@ -410,103 +829,84 @@ function drawMascot(
 
     ctx.translate(
       baseX,
-      baseY
+      baseY,
     );
 
-    ctx.rotate(
-      rotation
-    );
+    ctx.rotate(rotation);
 
     ctx.scale(
       scale,
-      scale
+      scale,
     );
 
     ctx.scale(
       flip,
-      1
+      1,
     );
 
-    // ------------------------------------------------------------------------
-    // Gradient
-    // ------------------------------------------------------------------------
-
-    const leafGradient =
+    const lg =
       ctx.createLinearGradient(
         0,
         0,
         length * 0.65,
-        -height
+        -height,
       );
 
-    leafGradient.addColorStop(
+    lg.addColorStop(
       0,
-      COLORS.dark
+      COLORS.dark,
     );
 
-    leafGradient.addColorStop(
+    lg.addColorStop(
       0.34,
-      COLORS.mid2
+      COLORS.mid2,
     );
 
-    leafGradient.addColorStop(
+    lg.addColorStop(
       0.70,
-      COLORS.mid
+      COLORS.mid,
     );
 
-    leafGradient.addColorStop(
+    lg.addColorStop(
       1,
-      COLORS.light
+      COLORS.light,
     );
-
-    // ------------------------------------------------------------------------
-    // Shape
-    // ------------------------------------------------------------------------
 
     ctx.beginPath();
 
-    ctx.moveTo(
-      0,
-      0
-    );
+    ctx.moveTo(0, 0);
 
     ctx.bezierCurveTo(
       length * 0.08,
       -height * 0.11,
-
       length * 0.55,
       -height * 0.08,
-
       length * 0.92,
-      -height * 0.66
+      -height * 0.66,
     );
 
     ctx.bezierCurveTo(
       length * 0.99,
       -height * 0.90,
-
       length * 0.65,
       -height * 1.02,
-
       length * 0.27,
-      -height * 0.92
+      -height * 0.92,
     );
 
     ctx.bezierCurveTo(
       length * 0.04,
       -height * 0.85,
-
       -length * 0.025,
       -height * 0.31,
-
       0,
-      0
+      0,
     );
 
     ctx.closePath();
 
     ctx.fillStyle =
-      leafGradient;
+      lg;
 
     ctx.fill();
 
@@ -516,53 +916,37 @@ function drawMascot(
     ctx.lineWidth =
       s * 0.030;
 
-    ctx.lineCap =
-      "round";
-
-    ctx.lineJoin =
-      "round";
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
 
     ctx.stroke();
 
-    // ------------------------------------------------------------------------
-    // Inner shadow
-    // ------------------------------------------------------------------------
-
     ctx.save();
 
-    ctx.globalAlpha =
-      0.18;
-
+    ctx.globalAlpha = 0.18;
     ctx.fillStyle =
       COLORS.deep;
 
     ctx.beginPath();
 
-    ctx.moveTo(
-      0,
-      0
-    );
+    ctx.moveTo(0, 0);
 
     ctx.bezierCurveTo(
       length * 0.26,
       -height * 0.15,
-
       length * 0.66,
       -height * 0.26,
-
       length * 0.90,
-      -height * 0.65
+      -height * 0.65,
     );
 
     ctx.bezierCurveTo(
       length * 0.65,
       -height * 0.43,
-
       length * 0.33,
       -height * 0.29,
-
       0,
-      0
+      0,
     );
 
     ctx.closePath();
@@ -570,10 +954,6 @@ function drawMascot(
     ctx.fill();
 
     ctx.restore();
-
-    // ------------------------------------------------------------------------
-    // Midrib
-    // ------------------------------------------------------------------------
 
     ctx.save();
 
@@ -586,34 +966,27 @@ function drawMascot(
     ctx.lineWidth =
       s * 0.011;
 
-    ctx.lineCap =
-      "round";
+    ctx.lineCap = "round";
 
     ctx.beginPath();
 
     ctx.moveTo(
       0,
-      0
+      0,
     );
 
     ctx.bezierCurveTo(
       length * 0.27,
       -height * 0.31,
-
       length * 0.55,
       -height * 0.62,
-
       length * 0.82,
-      -height * 0.86
+      -height * 0.86,
     );
 
     ctx.stroke();
 
     ctx.restore();
-
-    // ------------------------------------------------------------------------
-    // Highlight
-    // ------------------------------------------------------------------------
 
     ctx.save();
 
@@ -633,18 +1006,16 @@ function drawMascot(
 
     ctx.moveTo(
       length * 0.31,
-      -height * 0.60
+      -height * 0.60,
     );
 
     ctx.bezierCurveTo(
       length * 0.43,
       -height * 0.72,
-
       length * 0.58,
       -height * 0.80,
-
       length * 0.70,
-      -height * 0.78
+      -height * 0.78,
     );
 
     ctx.stroke();
@@ -654,32 +1025,25 @@ function drawMascot(
     ctx.restore();
   };
 
-  // ==========================================================================
+  // --------------------------------------------------------------------------
   // LEAVES
-  // ==========================================================================
+  // --------------------------------------------------------------------------
 
   drawLeaf({
     baseX:
       cx +
       motion.stemBend,
-
     baseY:
       s * 0.355 +
       motion.leftLeafLift,
-
     rotation:
       -0.115 +
       motion.leftLeafRotation,
-
     length:
       s * 0.335,
-
     height:
       s * 0.255,
-
-    flip:
-      -1,
-
+    flip: -1,
     scale:
       motion.leftLeafScale,
   });
@@ -688,192 +1052,137 @@ function drawMascot(
     baseX:
       cx +
       motion.stemBend,
-
     baseY:
       s * 0.355 +
       motion.rightLeafLift,
-
     rotation:
       0.095 +
       motion.rightLeafRotation,
-
     length:
       s * 0.315,
-
     height:
       s * 0.235,
-
-    flip:
-      1,
-
+    flip: 1,
     scale:
       motion.rightLeafScale,
   });
 
-  // ==========================================================================
+  // --------------------------------------------------------------------------
   // BODY
-  // ==========================================================================
+  // --------------------------------------------------------------------------
 
-  const bodyGradient =
+  const bg =
     ctx.createLinearGradient(
       cx,
-      bodyY -
-        s * 0.25,
+      bodyY - s * 0.25,
       cx,
-      bodyY +
-        s * 0.32
+      bodyY + s * 0.32,
     );
 
-  bodyGradient.addColorStop(
+  bg.addColorStop(
     0,
-    COLORS.light
+    COLORS.light,
   );
 
-  bodyGradient.addColorStop(
+  bg.addColorStop(
     0.30,
-    COLORS.light2
+    COLORS.light2,
   );
 
-  bodyGradient.addColorStop(
+  bg.addColorStop(
     0.62,
-    COLORS.mid
+    COLORS.mid,
   );
 
-  bodyGradient.addColorStop(
+  bg.addColorStop(
     0.85,
-    COLORS.mid2
+    COLORS.mid2,
   );
 
-  bodyGradient.addColorStop(
+  bg.addColorStop(
     1,
-    COLORS.dark
+    COLORS.dark,
   );
 
   ctx.save();
 
   ctx.translate(
     cx,
-    bodyY
+    bodyY,
   );
 
   ctx.rotate(
-    motion.bodyTilt
+    motion.bodyTilt,
   );
 
   ctx.scale(
     motion.bodyScaleX,
-    motion.bodyScaleY
+    motion.bodyScaleY,
   );
 
   ctx.translate(
     -cx,
-    -bodyY
+    -bodyY,
   );
-
-  // ------------------------------------------------------------------------
-  // Body shape
-  // ------------------------------------------------------------------------
 
   ctx.beginPath();
 
   ctx.moveTo(
     cx,
-    bodyY -
-      s * 0.225
+    bodyY - s * 0.225,
   );
 
   ctx.bezierCurveTo(
-    cx -
-      s * 0.14,
-    bodyY -
-      s * 0.215,
-
-    cx -
-      s * 0.28,
-    bodyY -
-      s * 0.145,
-
-    cx -
-      s * 0.34,
-    bodyY
+    cx - s * 0.14,
+    bodyY - s * 0.215,
+    cx - s * 0.28,
+    bodyY - s * 0.145,
+    cx - s * 0.34,
+    bodyY,
   );
 
   ctx.bezierCurveTo(
-    cx -
-      s * 0.39,
-    bodyY +
-      s * 0.12,
-
-    cx -
-      s * 0.32,
-    bodyY +
-      s * 0.255,
-
-    cx -
-      s * 0.215,
-    bodyY +
-      s * 0.305
+    cx - s * 0.39,
+    bodyY + s * 0.12,
+    cx - s * 0.32,
+    bodyY + s * 0.255,
+    cx - s * 0.215,
+    bodyY + s * 0.305,
   );
 
   ctx.bezierCurveTo(
-    cx -
-      s * 0.095,
-    bodyY +
-      s * 0.34,
-
-    cx +
-      s * 0.095,
-    bodyY +
-      s * 0.34,
-
-    cx +
-      s * 0.215,
-    bodyY +
-      s * 0.305
+    cx - s * 0.095,
+    bodyY + s * 0.34,
+    cx + s * 0.095,
+    bodyY + s * 0.34,
+    cx + s * 0.215,
+    bodyY + s * 0.305,
   );
 
   ctx.bezierCurveTo(
-    cx +
-      s * 0.32,
-    bodyY +
-      s * 0.255,
-
-    cx +
-      s * 0.39,
-    bodyY +
-      s * 0.12,
-
-    cx +
-      s * 0.34,
-    bodyY
+    cx + s * 0.32,
+    bodyY + s * 0.255,
+    cx + s * 0.39,
+    bodyY + s * 0.12,
+    cx + s * 0.34,
+    bodyY,
   );
 
   ctx.bezierCurveTo(
-    cx +
-      s * 0.28,
-    bodyY -
-      s * 0.145,
-
-    cx +
-      s * 0.14,
-    bodyY -
-      s * 0.215,
-
+    cx + s * 0.28,
+    bodyY - s * 0.145,
+    cx + s * 0.14,
+    bodyY - s * 0.215,
     cx,
-    bodyY -
-      s * 0.225
+    bodyY - s * 0.225,
   );
 
   ctx.closePath();
 
   ctx.fillStyle =
-    bodyGradient;
+    bg;
 
   ctx.fill();
-
-  // ------------------------------------------------------------------------
-  // Outline
-  // ------------------------------------------------------------------------
 
   ctx.strokeStyle =
     COLORS.outline;
@@ -881,78 +1190,61 @@ function drawMascot(
   ctx.lineWidth =
     s * 0.038;
 
-  ctx.lineJoin =
-    "round";
+  ctx.lineJoin = "round";
 
   ctx.stroke();
-
-  // ------------------------------------------------------------------------
-  // Body highlight
-  // ------------------------------------------------------------------------
 
   ctx.save();
 
   ctx.globalAlpha =
     0.24;
 
-  const highlight =
+  const hl =
     ctx.createRadialGradient(
-      cx -
-        s * 0.16,
-      bodyY -
-        s * 0.12,
+      cx - s * 0.16,
+      bodyY - s * 0.12,
       0,
-
-      cx -
-        s * 0.04,
-      bodyY -
-        s * 0.02,
-
-      s * 0.28
+      cx - s * 0.04,
+      bodyY - s * 0.02,
+      s * 0.28,
     );
 
-  highlight.addColorStop(
+  hl.addColorStop(
     0,
-    COLORS.white
+    COLORS.white,
   );
 
-  highlight.addColorStop(
+  hl.addColorStop(
     1,
-    "rgba(246,255,248,0)"
+    "rgba(246,255,248,0)",
   );
 
   ctx.fillStyle =
-    highlight;
+    hl;
 
   ctx.beginPath();
 
   ctx.ellipse(
-    cx -
-      s * 0.065,
-    bodyY -
-      s * 0.055,
-
+    cx - s * 0.065,
+    bodyY - s * 0.055,
     s * 0.23,
     s * 0.145,
-
     -0.35,
     0,
-    Math.PI * 2
+    Math.PI * 2,
   );
 
   ctx.fill();
 
   ctx.restore();
-
   ctx.restore();
 
-  // ==========================================================================
+  // --------------------------------------------------------------------------
   // STEM
-  // ==========================================================================
+  // --------------------------------------------------------------------------
 
   const stemBaseY =
-    bodyY -
-    s * 0.145;
+    bodyY - s * 0.145;
 
   ctx.save();
 
@@ -969,33 +1261,27 @@ function drawMascot(
 
   ctx.moveTo(
     cx,
-    stemBaseY
+    stemBaseY,
   );
 
   ctx.bezierCurveTo(
     cx +
       motion.stemBend *
-      0.35,
-
+        0.35,
     stemBaseY -
       s * 0.045,
-
     cx +
       motion.stemBend *
-      0.85,
-
+        0.85,
     s * 0.355 +
       s * 0.075,
-
     cx +
       motion.stemBend,
-
-    s * 0.355
+    s * 0.355,
   );
 
   ctx.stroke();
 
-  // Inner stem
   ctx.strokeStyle =
     COLORS.mid;
 
@@ -1006,41 +1292,35 @@ function drawMascot(
 
   ctx.moveTo(
     cx,
-    stemBaseY
+    stemBaseY,
   );
 
   ctx.bezierCurveTo(
     cx +
       motion.stemBend *
-      0.35,
-
+        0.35,
     stemBaseY -
       s * 0.045,
-
     cx +
       motion.stemBend *
-      0.85,
-
+        0.85,
     s * 0.355 +
       s * 0.075,
-
     cx +
       motion.stemBend,
-
-    s * 0.355
+    s * 0.355,
   );
 
   ctx.stroke();
 
   ctx.restore();
 
-  // ==========================================================================
+  // --------------------------------------------------------------------------
   // EYES
-  // ==========================================================================
+  // --------------------------------------------------------------------------
 
   const eyeY =
-    bodyY -
-    s * 0.027;
+    bodyY - s * 0.027;
 
   const eyeOffset =
     s * 0.112;
@@ -1051,179 +1331,154 @@ function drawMascot(
   const eyeRadiusY =
     s * 0.090;
 
-  const eyePositions = [
+  [
     cx - eyeOffset,
     cx + eyeOffset,
-  ];
+  ].forEach((eyeX) => {
+    ctx.save();
 
-  eyePositions.forEach(
-    (eyeX) => {
-      ctx.save();
+    ctx.translate(
+      eyeX,
+      eyeY,
+    );
 
-      ctx.translate(
-        eyeX,
-        eyeY
+    const eyeScaleY =
+      Math.max(
+        0.08,
+        1 - blink * 0.94,
       );
 
-      // ----------------------------------------------------------------------
-      // Blink
-      // ----------------------------------------------------------------------
+    ctx.scale(
+      1,
+      eyeScaleY,
+    );
 
-      const eyeScaleY =
-        Math.max(
-          0.08,
-          1 -
-            blink * 0.94
-        );
+    ctx.fillStyle =
+      COLORS.eye;
 
-      ctx.scale(
-        1,
-        eyeScaleY
-      );
+    ctx.beginPath();
 
-      // ----------------------------------------------------------------------
-      // Eye
-      // ----------------------------------------------------------------------
+    ctx.ellipse(
+      0,
+      0,
+      eyeRadiusX,
+      eyeRadiusY,
+      0,
+      0,
+      Math.PI * 2,
+    );
 
-      ctx.fillStyle =
-        COLORS.eye;
+    ctx.fill();
 
-      ctx.beginPath();
+    const px =
+      eye.x *
+      eyeRadiusX *
+      0.43;
 
-      ctx.ellipse(
-        0,
-        0,
-        eyeRadiusX,
-        eyeRadiusY,
-        0,
-        0,
-        Math.PI * 2
-      );
+    const py =
+      eye.y *
+      eyeRadiusY *
+      0.35;
 
-      ctx.fill();
+    ctx.fillStyle =
+      "#071B14";
 
-      // ----------------------------------------------------------------------
-      // Pupil
-      // ----------------------------------------------------------------------
+    ctx.beginPath();
 
-      const pupilX =
-        eye.x *
+    ctx.arc(
+      px,
+      py,
+      eyeRadiusX *
+        0.45,
+      0,
+      Math.PI * 2,
+    );
+
+    ctx.fill();
+
+    ctx.fillStyle =
+      "#FFFFFF";
+
+    ctx.beginPath();
+
+    ctx.arc(
+      px -
         eyeRadiusX *
-        0.43;
-
-      const pupilY =
-        eye.y *
+          0.29,
+      py -
         eyeRadiusY *
-        0.35;
+          0.31,
+      eyeRadiusX *
+        0.19,
+      0,
+      Math.PI * 2,
+    );
 
-      ctx.fillStyle =
-        "#071B14";
+    ctx.fill();
 
-      ctx.beginPath();
+    ctx.globalAlpha =
+      0.90;
 
-      ctx.arc(
-        pupilX,
-        pupilY,
-        eyeRadiusX * 0.45,
-        0,
-        Math.PI * 2
-      );
+    ctx.beginPath();
 
-      ctx.fill();
+    ctx.arc(
+      px +
+        eyeRadiusX *
+          0.25,
+      py +
+        eyeRadiusY *
+          0.18,
+      eyeRadiusX *
+        0.075,
+      0,
+      Math.PI * 2,
+    );
 
-      // ----------------------------------------------------------------------
-      // Big highlight
-      // ----------------------------------------------------------------------
+    ctx.fill();
 
-      ctx.fillStyle =
-        "#FFFFFF";
+    ctx.restore();
+  });
 
-      ctx.beginPath();
-
-      ctx.arc(
-        pupilX -
-          eyeRadiusX * 0.29,
-
-        pupilY -
-          eyeRadiusY * 0.31,
-
-        eyeRadiusX * 0.19,
-
-        0,
-        Math.PI * 2
-      );
-
-      ctx.fill();
-
-      // ----------------------------------------------------------------------
-      // Small highlight
-      // ----------------------------------------------------------------------
-
-      ctx.globalAlpha =
-        0.90;
-
-      ctx.beginPath();
-
-      ctx.arc(
-        pupilX +
-          eyeRadiusX * 0.25,
-
-        pupilY +
-          eyeRadiusY * 0.18,
-
-        eyeRadiusX * 0.075,
-
-        0,
-        Math.PI * 2
-      );
-
-      ctx.fill();
-
-      ctx.restore();
-    }
-  );
-
-  // ==========================================================================
+  // --------------------------------------------------------------------------
   // BLUSH
-  // ==========================================================================
+  // --------------------------------------------------------------------------
 
   const blushY =
-    bodyY +
-    s * 0.075;
+    bodyY + s * 0.075;
 
   const blushOffset =
     s * 0.235;
 
   const drawBlush = (
-    x: number
+    x: number,
   ) => {
     ctx.save();
 
-    const blushGradient =
+    const blushG =
       ctx.createRadialGradient(
         x,
         blushY,
         0,
         x,
         blushY,
-        s * 0.070
+        s * 0.070,
       );
 
-    blushGradient.addColorStop(
+    blushG.addColorStop(
       0,
-      COLORS.blush
+      COLORS.blush,
     );
 
-    blushGradient.addColorStop(
+    blushG.addColorStop(
       1,
-      COLORS.blushDark
+      COLORS.blushDark,
     );
 
     ctx.globalAlpha =
       0.88;
 
     ctx.fillStyle =
-      blushGradient;
+      blushG;
 
     ctx.beginPath();
 
@@ -1234,7 +1489,7 @@ function drawMascot(
       s * 0.040,
       0,
       0,
-      Math.PI * 2
+      Math.PI * 2,
     );
 
     ctx.fill();
@@ -1243,24 +1498,19 @@ function drawMascot(
   };
 
   drawBlush(
-    cx - blushOffset
+    cx - blushOffset,
   );
 
   drawBlush(
-    cx + blushOffset
+    cx + blushOffset,
   );
 
-  // ==========================================================================
+  // --------------------------------------------------------------------------
   // MOUTH
-  // ==========================================================================
+  // --------------------------------------------------------------------------
 
   const mouthY =
-    bodyY +
-    s * 0.102;
-
-  // --------------------------------------------------------------------------
-  // Smile
-  // --------------------------------------------------------------------------
+    bodyY + s * 0.102;
 
   ctx.save();
 
@@ -1272,7 +1522,7 @@ function drawMascot(
         expression.o *
           0.82,
       0,
-      1
+      1,
     );
 
   ctx.strokeStyle =
@@ -1290,31 +1540,21 @@ function drawMascot(
   ctx.beginPath();
 
   ctx.moveTo(
-    cx -
-      s * 0.048,
-
-    mouthY
+    cx - s * 0.048,
+    mouthY,
   );
 
   ctx.quadraticCurveTo(
     cx,
-
     mouthY +
       s * 0.055,
-
-    cx +
-      s * 0.048,
-
-    mouthY
+    cx + s * 0.048,
+    mouthY,
   );
 
   ctx.stroke();
 
   ctx.restore();
-
-  // --------------------------------------------------------------------------
-  // Open mouth
-  // --------------------------------------------------------------------------
 
   if (
     expression.open >
@@ -1332,23 +1572,19 @@ function drawMascot(
 
     ctx.ellipse(
       cx,
-
       mouthY +
         s * 0.018,
-
       s *
         (0.045 +
           expression.open *
             0.014),
-
       s *
         (0.038 +
           expression.open *
             0.026),
-
       0,
       0,
-      Math.PI * 2
+      Math.PI * 2,
     );
 
     ctx.fill();
@@ -1360,26 +1596,19 @@ function drawMascot(
 
     ctx.ellipse(
       cx,
-
       mouthY +
         s * 0.040,
-
       s * 0.026,
       s * 0.014,
-
       0,
       0,
-      Math.PI
+      Math.PI,
     );
 
     ctx.fill();
 
     ctx.restore();
   }
-
-  // --------------------------------------------------------------------------
-  // O mouth
-  // --------------------------------------------------------------------------
 
   if (
     expression.o >
@@ -1400,24 +1629,17 @@ function drawMascot(
 
     ctx.arc(
       cx,
-
       mouthY +
         s * 0.010,
-
       s * 0.025,
-
       0,
-      Math.PI * 2
+      Math.PI * 2,
     );
 
     ctx.stroke();
 
     ctx.restore();
   }
-
-  // ==========================================================================
-  // RESTORE SAFE AREA
-  // ==========================================================================
 
   ctx.restore();
 }
@@ -1428,28 +1650,20 @@ function drawMascot(
 
 export default function PlantMascot({
   sections,
-
   size = 150,
-
   margin = 20,
-
   transitionMs = 540,
-
   zIndex = 999,
 }: PlantMascotProps) {
   const canvasRef =
-    useRef<HTMLCanvasElement>(
-      null
-    );
+    useRef<HTMLCanvasElement>(null);
 
   const wrapperRef =
-    useRef<HTMLDivElement>(
-      null
-    );
+    useRef<HTMLDivElement>(null);
 
-  // ==========================================================================
-  // PORTAL
-  // ==========================================================================
+  // --------------------------------------------------------------------------
+  // PORTAL MOUNT
+  // --------------------------------------------------------------------------
 
   const [mounted, setMounted] =
     useState(false);
@@ -1458,9 +1672,9 @@ export default function PlantMascot({
     setMounted(true);
   }, []);
 
-  // ==========================================================================
+  // --------------------------------------------------------------------------
   // POSITION
-  // ==========================================================================
+  // --------------------------------------------------------------------------
 
   const currentPositionRef =
     useRef<Point>({
@@ -1477,16 +1691,16 @@ export default function PlantMascot({
   const positionInitializedRef =
     useRef(false);
 
-  // ==========================================================================
-  // SCROLL
-  // ==========================================================================
+  // --------------------------------------------------------------------------
+  // SECTION / SCROLL
+  // --------------------------------------------------------------------------
 
   const lastScrollYRef =
     useRef(
       typeof window !==
         "undefined"
         ? window.scrollY
-        : 0
+        : 0,
     );
 
   const scrollDirectionRef =
@@ -1494,12 +1708,46 @@ export default function PlantMascot({
 
   const lastActiveSectionRef =
     useRef<string | null>(
-      null
+      null,
     );
 
-  // ==========================================================================
+  // --------------------------------------------------------------------------
+  // MASCOT MOVEMENT SETTLING
+  //
+  // Card baru TIDAK akan langsung muncul.
+  // Kita tunggu sampai:
+  //
+  // 1. Jarak mascot ke target sangat kecil
+  // 2. Pergerakan frame-to-frame sangat kecil
+  // 3. Kondisi tersebut bertahan beberapa frame
+  // --------------------------------------------------------------------------
+
+  const pendingCardRef =
+    useRef<PendingCard | null>(
+      null,
+    );
+
+  const previousPositionRef =
+    useRef<Point>({
+      x: 0,
+      y: 0,
+    });
+
+  const settledFrameCountRef =
+    useRef(0);
+
+  const SETTLE_DISTANCE =
+    1.2;
+
+  const SETTLE_STEP_DISTANCE =
+    0.15;
+
+  const SETTLE_REQUIRED_FRAMES =
+    8;
+
+  // --------------------------------------------------------------------------
   // EYE
-  // ==========================================================================
+  // --------------------------------------------------------------------------
 
   const eyeRef =
     useRef<Point>({
@@ -1513,9 +1761,9 @@ export default function PlantMascot({
       y: 0,
     });
 
-  // ==========================================================================
+  // --------------------------------------------------------------------------
   // EXPRESSION
-  // ==========================================================================
+  // --------------------------------------------------------------------------
 
   const expressionRef =
     useRef<Expression>({
@@ -1530,15 +1778,15 @@ export default function PlantMascot({
     });
 
   const expressionTimerRef =
-    useRef<ReturnType<
-      typeof setTimeout
-    > | null>(
-      null
-    );
+    useRef<
+      ReturnType<
+        typeof setTimeout
+      > | null
+    >(null);
 
-  // ==========================================================================
+  // --------------------------------------------------------------------------
   // BLINK
-  // ==========================================================================
+  // --------------------------------------------------------------------------
 
   const blinkRef =
     useRef(0);
@@ -1558,11 +1806,27 @@ export default function PlantMascot({
             1800 +
             Math.random() *
               2600
-        : 4000
+        : 4000,
     );
 
+  // --------------------------------------------------------------------------
+  // CARD
+  // --------------------------------------------------------------------------
+
+  const [card, setCard] =
+    useState<CardState | null>(
+      null,
+    );
+
+  const cardHideTimerRef =
+    useRef<
+      ReturnType<
+        typeof setTimeout
+      > | null
+    >(null);
+
   // ==========================================================================
-  // CANVAS
+  // SETUP CANVAS
   // ==========================================================================
 
   const setupCanvas =
@@ -1570,34 +1834,27 @@ export default function PlantMascot({
       const canvas =
         canvasRef.current;
 
-      if (!canvas) {
-        return;
-      }
+      if (!canvas) return;
 
       const ctx =
-        canvas.getContext(
-          "2d"
-        );
+        canvas.getContext("2d");
 
-      if (!ctx) {
-        return;
-      }
+      if (!ctx) return;
 
-      const dpr =
-        Math.min(
-          window.devicePixelRatio ||
-            1,
-          2
-        );
+      const dpr = Math.min(
+        window.devicePixelRatio ||
+          1,
+        2,
+      );
 
       canvas.width =
         Math.round(
-          size * dpr
+          size * dpr,
         );
 
       canvas.height =
         Math.round(
-          size * dpr
+          size * dpr,
         );
 
       canvas.style.width =
@@ -1612,7 +1869,7 @@ export default function PlantMascot({
         0,
         dpr,
         0,
-        0
+        0,
       );
     }, [size]);
 
@@ -1624,13 +1881,13 @@ export default function PlantMascot({
     useCallback(
       (
         expression: ExpressionName,
-        resetAfter = 0
+        resetAfter = 0,
       ) => {
         if (
           expressionTimerRef.current
         ) {
           clearTimeout(
-            expressionTimerRef.current
+            expressionTimerRef.current,
           );
         }
 
@@ -1657,8 +1914,7 @@ export default function PlantMascot({
         }
 
         if (
-          expression ===
-          "o"
+          expression === "o"
         ) {
           expressionTargetRef.current =
             {
@@ -1667,9 +1923,7 @@ export default function PlantMascot({
             };
         }
 
-        if (
-          resetAfter > 0
-        ) {
+        if (resetAfter > 0) {
           expressionTimerRef.current =
             setTimeout(
               () => {
@@ -1679,15 +1933,96 @@ export default function PlantMascot({
                     o: 0,
                   };
               },
-              resetAfter
+              resetAfter,
             );
         }
       },
-      []
+      [],
     );
 
   // ==========================================================================
-  // MOUSE → EYES
+  // HIDE CARD IMMEDIATELY
+  //
+  // Saat mascot mulai pindah section, card lama langsung dihapus.
+  // Jadi tidak ada card yang "ngikut" saat mascot sedang bergeser.
+  // ==========================================================================
+
+  const hideCardImmediately =
+    useCallback(() => {
+      if (
+        cardHideTimerRef.current
+      ) {
+        clearTimeout(
+          cardHideTimerRef.current,
+        );
+
+        cardHideTimerRef.current =
+          null;
+      }
+
+      setCard(null);
+    }, []);
+
+  // ==========================================================================
+  // SHOW CARD
+  // ==========================================================================
+
+  const showCard =
+    useCallback(
+      (
+        text: string,
+        dock: DockPosition,
+        mascotX: number,
+        mascotY: number,
+      ) => {
+        if (
+          cardHideTimerRef.current
+        ) {
+          clearTimeout(
+            cardHideTimerRef.current,
+          );
+
+          cardHideTimerRef.current =
+            null;
+        }
+
+        setCard({
+          text,
+          key: Date.now(),
+          visible: true,
+          dock,
+          mascotX,
+          mascotY,
+          mascotSize: size,
+        });
+
+        // Auto hide 4.5 detik setelah CARD BENAR-BENAR tampil
+        cardHideTimerRef.current =
+          setTimeout(() => {
+            setCard(
+              (prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      visible:
+                        false,
+                    }
+                  : null,
+            );
+
+            cardHideTimerRef.current =
+              setTimeout(() => {
+                setCard(null);
+                cardHideTimerRef.current =
+                  null;
+              }, 400);
+          }, 4500);
+      },
+      [size],
+    );
+
+  // ==========================================================================
+  // MOUSE -> EYES
   // ==========================================================================
 
   useEffect(() => {
@@ -1696,9 +2031,7 @@ export default function PlantMascot({
         const canvas =
           canvasRef.current;
 
-        if (!canvas) {
-          return;
-        }
+        if (!canvas) return;
 
         const rect =
           canvas.getBoundingClientRect();
@@ -1711,27 +2044,23 @@ export default function PlantMascot({
           rect.top +
           rect.height / 2;
 
-        const dx =
-          event.clientX -
-          centerX;
-
-        const dy =
-          event.clientY -
-          centerY;
-
-        targetEyeRef.current = {
-          x: clamp(
-            dx / 220,
-            -1,
-            1
-          ),
-
-          y: clamp(
-            dy / 180,
-            -1,
-            1
-          ),
-        };
+        targetEyeRef.current =
+          {
+            x: clamp(
+              (event.clientX -
+                centerX) /
+                220,
+              -1,
+              1,
+            ),
+            y: clamp(
+              (event.clientY -
+                centerY) /
+                180,
+              -1,
+              1,
+            ),
+          };
       };
 
     window.addEventListener(
@@ -1739,13 +2068,13 @@ export default function PlantMascot({
       handleMouseMove,
       {
         passive: true,
-      }
+      },
     );
 
     return () => {
       window.removeEventListener(
         "mousemove",
-        handleMouseMove
+        handleMouseMove,
       );
     };
   }, []);
@@ -1762,7 +2091,7 @@ export default function PlantMascot({
         return;
       }
 
-      const viewportHeight =
+      const vh =
         window.innerHeight;
 
       const scrollY =
@@ -1785,49 +2114,50 @@ export default function PlantMascot({
       const direction =
         scrollDirectionRef.current;
 
-      // Activate the next section before
-      // the previous one completely disappears.
       const activationLine =
         direction === 1
-          ? viewportHeight * 0.72
-          : viewportHeight * 0.28;
+          ? vh * 0.72
+          : vh * 0.28;
 
-      const entries =
-        sections
-          .map(
-            (section) => {
-              const element =
-                document.querySelector(
-                  section.sectionId
-                );
+      const entries = sections
+        .map(
+          (
+            section,
+            idx,
+          ) => {
+            const element =
+              document.querySelector(
+                section.sectionId,
+              );
 
-              if (
-                !(
-                  element instanceof
-                  HTMLElement
-                )
-              ) {
-                return null;
-              }
-
-              return {
-                section,
-                element,
-                rect:
-                  element.getBoundingClientRect(),
-              };
+            if (
+              !(
+                element instanceof
+                HTMLElement
+              )
+            ) {
+              return null;
             }
-          )
-          .filter(
-            (
-              item
-            ): item is {
-              section: SectionConfig;
-              element: HTMLElement;
-              rect: DOMRect;
-            } =>
-              item !== null
-          );
+
+            return {
+              section,
+              idx,
+              element,
+              rect:
+                element.getBoundingClientRect(),
+            };
+          },
+        )
+        .filter(
+          (
+            item,
+          ): item is {
+            section: SectionConfig;
+            idx: number;
+            element: HTMLElement;
+            rect: DOMRect;
+          } => item !== null,
+        );
 
       if (
         entries.length === 0
@@ -1837,11 +2167,11 @@ export default function PlantMascot({
 
       const crossing =
         entries.filter(
-          (entry) =>
-            entry.rect.top <=
+          (e) =>
+            e.rect.top <=
               activationLine &&
-            entry.rect.bottom >=
-              activationLine
+            e.rect.bottom >=
+              activationLine,
         );
 
       let selected:
@@ -1855,68 +2185,57 @@ export default function PlantMascot({
           crossing.reduce(
             (
               nearest,
-              current
+              current,
             ) => {
-              const nearestDistance =
+              const nd =
                 Math.abs(
-                  (
-                    nearest.rect.top +
-                    nearest.rect.bottom
-                  ) /
+                  (nearest.rect.top +
+                    nearest.rect.bottom) /
                     2 -
-                    activationLine
+                    activationLine,
                 );
 
-              const currentDistance =
+              const cd =
                 Math.abs(
-                  (
-                    current.rect.top +
-                    current.rect.bottom
-                  ) /
+                  (current.rect.top +
+                    current.rect.bottom) /
                     2 -
-                    activationLine
+                    activationLine,
                 );
 
-              return currentDistance <
-                nearestDistance
+              return cd < nd
                 ? current
                 : nearest;
-            }
+            },
           );
       } else {
-        if (
+        selected =
           direction === 1
-        ) {
-          selected =
-            entries
-              .filter(
-                (entry) =>
-                  entry.rect.top <=
-                    activationLine &&
-                  entry.rect.bottom >
-                    0
-              )
-              .sort(
-                (a, b) =>
-                  b.rect.top -
-                  a.rect.top
-              )[0];
-        } else {
-          selected =
-            entries
-              .filter(
-                (entry) =>
-                  entry.rect.bottom >=
-                    activationLine &&
-                  entry.rect.top <
-                    viewportHeight
-              )
-              .sort(
-                (a, b) =>
-                  a.rect.bottom -
-                  b.rect.bottom
-              )[0];
-        }
+            ? entries
+                .filter(
+                  (e) =>
+                    e.rect.top <=
+                      activationLine &&
+                    e.rect.bottom >
+                      0,
+                )
+                .sort(
+                  (a, b) =>
+                    b.rect.top -
+                    a.rect.top,
+                )[0]
+            : entries
+                .filter(
+                  (e) =>
+                    e.rect.bottom >=
+                      activationLine &&
+                    e.rect.top < vh,
+                )
+                .sort(
+                  (a, b) =>
+                    a.rect.bottom -
+                    b.rect.bottom,
+                )[0];
       }
 
       if (!selected) {
@@ -1925,6 +2244,10 @@ export default function PlantMascot({
 
       const activeId =
         selected.section.sectionId;
+
+      // ----------------------------------------------------------------------
+      // Jika masih di section yang sama, jangan reset pending card.
+      // ----------------------------------------------------------------------
 
       if (
         lastActiveSectionRef.current ===
@@ -1940,11 +2263,15 @@ export default function PlantMascot({
         getDockPosition(
           selected.section.dock,
           size,
-          margin
+          margin,
         );
 
       targetPositionRef.current =
         nextPosition;
+
+      // ----------------------------------------------------------------------
+      // INITIAL POSITION
+      // ----------------------------------------------------------------------
 
       if (
         !positionInitializedRef.current
@@ -1954,13 +2281,56 @@ export default function PlantMascot({
             ...nextPosition,
           };
 
+        previousPositionRef.current =
+          {
+            ...nextPosition,
+          };
+
         positionInitializedRef.current =
           true;
       }
+
+      // ----------------------------------------------------------------------
+      // IMPORTANT:
+      // Jangan show card di sini.
+      //
+      // Simpan sebagai pending terlebih dahulu.
+      // Card baru akan muncul setelah mascot selesai bergerak.
+      // ----------------------------------------------------------------------
+
+      pendingCardRef.current = {
+        text: pickMessage(
+          selected.section,
+          selected.idx,
+        ),
+        dock:
+          selected.section.dock,
+        mascotX:
+          nextPosition.x,
+        mascotY:
+          nextPosition.y,
+        sectionId:
+          activeId,
+      };
+
+      // Reset status "sudah berhenti"
+      settledFrameCountRef.current =
+        0;
+
+      // Card lama langsung hilang saat mascot mulai pindah
+      hideCardImmediately();
+
+      // Ekspresi kejutan singkat
+      setExpression(
+        "o",
+        950,
+      );
     }, [
       sections,
       size,
       margin,
+      hideCardImmediately,
+      setExpression,
     ]);
 
   // ==========================================================================
@@ -1988,7 +2358,7 @@ export default function PlantMascot({
           () => {
             updateSection();
             ticking = false;
-          }
+          },
         );
       };
 
@@ -2003,23 +2373,23 @@ export default function PlantMascot({
       handleScroll,
       {
         passive: true,
-      }
+      },
     );
 
     window.addEventListener(
       "resize",
-      handleResize
+      handleResize,
     );
 
     return () => {
       window.removeEventListener(
         "scroll",
-        handleScroll
+        handleScroll,
       );
 
       window.removeEventListener(
         "resize",
-        handleResize
+        handleResize,
       );
     };
   }, [
@@ -2066,9 +2436,7 @@ export default function PlantMascot({
     }
 
     const ctx =
-      canvas.getContext(
-        "2d"
-      );
+      canvas.getContext("2d");
 
     if (!ctx) {
       return;
@@ -2077,7 +2445,6 @@ export default function PlantMascot({
     setupCanvas();
 
     let raf = 0;
-
     let previousTime =
       performance.now();
 
@@ -2085,25 +2452,23 @@ export default function PlantMascot({
       (now: number) => {
         const deltaMs =
           Math.min(
-            now -
-              previousTime,
-            32
+            now - previousTime,
+            32,
           );
 
-        previousTime =
-          now;
+        previousTime = now;
 
         const t =
           now * 0.001;
 
-        // ======================================================================
+        // ====================================================================
         // POSITION SPRING
-        // ======================================================================
+        // ====================================================================
 
         const positionSmooth =
           smoothFactor(
             deltaMs,
-            transitionMs
+            transitionMs,
           );
 
         const current =
@@ -2112,19 +2477,115 @@ export default function PlantMascot({
         const target =
           targetPositionRef.current;
 
+        // Simpan posisi sebelum frame
+        const beforeX =
+          current.x;
+
+        const beforeY =
+          current.y;
+
         current.x =
           lerp(
             current.x,
             target.x,
-            positionSmooth
+            positionSmooth,
           );
 
         current.y =
           lerp(
             current.y,
             target.y,
-            positionSmooth
+            positionSmooth,
           );
+
+        // ====================================================================
+        // MOVEMENT MEASUREMENT
+        // ====================================================================
+
+        const stepDistance =
+          Math.hypot(
+            current.x -
+              beforeX,
+            current.y -
+              beforeY,
+          );
+
+        const distanceToTarget =
+          Math.hypot(
+            target.x -
+              current.x,
+            target.y -
+              current.y,
+          );
+
+        // ====================================================================
+        // CHECK WHETHER MASCOT HAS REALLY STOPPED
+        // ====================================================================
+
+        const positionIsSettled =
+          distanceToTarget <=
+            SETTLE_DISTANCE &&
+          stepDistance <=
+            SETTLE_STEP_DISTANCE;
+
+        if (
+          positionIsSettled
+        ) {
+          settledFrameCountRef.current +=
+            1;
+        } else {
+          settledFrameCountRef.current =
+            0;
+        }
+
+        // ====================================================================
+        // SHOW PENDING CARD ONLY AFTER MASCOT STOPS
+        // ====================================================================
+
+        if (
+          pendingCardRef.current &&
+          settledFrameCountRef.current >=
+            SETTLE_REQUIRED_FRAMES
+        ) {
+          const pending =
+            pendingCardRef.current;
+
+          // Pastikan posisi benar-benar snap ke target
+          current.x =
+            target.x;
+
+          current.y =
+            target.y;
+
+          // Clear pending SEBELUM showCard
+          // supaya tidak ter-trigger lagi pada frame berikutnya.
+          pendingCardRef.current =
+            null;
+
+          settledFrameCountRef.current =
+            0;
+
+          showCard(
+            pending.text,
+            pending.dock,
+            target.x,
+            target.y,
+          );
+        }
+
+        // ====================================================================
+        // SAVE POSITION
+        // ====================================================================
+
+        previousPositionRef.current =
+          {
+            x: current.x,
+            y: current.y,
+          };
+
+        // ====================================================================
+        // TRAVEL TILT
+        // ====================================================================
 
         const movementX =
           target.x -
@@ -2135,79 +2596,75 @@ export default function PlantMascot({
             movementX *
               0.00055,
             -0.045,
-            0.045
+            0.045,
           );
 
-        // Very subtle idle tilt.
-        // Much slower than before.
         const idleTilt =
           smoothNoise(
             t,
             0.24,
             0.17,
             0.11,
-            0.5
-          ) *
-          0.006;
+            0.5,
+          ) * 0.006;
 
         wrapper.style.transform =
-          `translate3d(` +
-          `${current.x}px,` +
-          `${current.y}px,0) ` +
-          `rotate(` +
-          `${travelTilt + idleTilt}rad)`;
+          `translate3d(${current.x}px,${current.y}px,0) rotate(${travelTilt + idleTilt}rad)`;
 
-        // ======================================================================
+        // ====================================================================
         // EYE TRACKING
-        // ======================================================================
+        // ====================================================================
 
         const eyeSmooth =
           smoothFactor(
             deltaMs,
-            82
+            82,
           );
 
         eyeRef.current.x =
           lerp(
             eyeRef.current.x,
             targetEyeRef.current.x,
-            eyeSmooth
+            eyeSmooth,
           );
 
         eyeRef.current.y =
           lerp(
             eyeRef.current.y,
             targetEyeRef.current.y,
-            eyeSmooth
+            eyeSmooth,
           );
 
-        // ======================================================================
-        // EXPRESSIONS
-        // ======================================================================
+        // ====================================================================
+        // EXPRESSION
+        // ====================================================================
 
-        const expressionSmooth =
+        const expSmooth =
           smoothFactor(
             deltaMs,
-            115
+            115,
           );
 
         expressionRef.current.open =
           lerp(
-            expressionRef.current.open,
-            expressionTargetRef.current.open,
-            expressionSmooth
+            expressionRef.current
+              .open,
+            expressionTargetRef.current
+              .open,
+            expSmooth,
           );
 
         expressionRef.current.o =
           lerp(
             expressionRef.current.o,
-            expressionTargetRef.current.o,
-            expressionSmooth
+            expressionTargetRef.current
+              .o,
+            expSmooth,
           );
 
-        // ======================================================================
+        // ====================================================================
         // BLINK
-        // ======================================================================
+        // ====================================================================
 
         if (
           blinkStateRef.current ===
@@ -2224,15 +2681,12 @@ export default function PlantMascot({
           "closing"
         ) {
           blinkRef.current +=
-            deltaMs *
-            0.0085;
+            deltaMs * 0.0085;
 
           if (
-            blinkRef.current >=
-            1
+            blinkRef.current >= 1
           ) {
-            blinkRef.current =
-              1;
+            blinkRef.current = 1;
 
             blinkStateRef.current =
               "opening";
@@ -2244,15 +2698,12 @@ export default function PlantMascot({
           "opening"
         ) {
           blinkRef.current -=
-            deltaMs *
-            0.0105;
+            deltaMs * 0.0105;
 
           if (
-            blinkRef.current <=
-            0
+            blinkRef.current <= 0
           ) {
-            blinkRef.current =
-              0;
+            blinkRef.current = 0;
 
             blinkStateRef.current =
               "idle";
@@ -2265,11 +2716,9 @@ export default function PlantMascot({
           }
         }
 
-        // ======================================================================
-        // ORGANIC IDLE MOTION
-        //
-        // Much slower + lower amplitude.
-        // ======================================================================
+        // ====================================================================
+        // IDLE MOTION
+        // ====================================================================
 
         const bodyWave =
           smoothNoise(
@@ -2277,7 +2726,7 @@ export default function PlantMascot({
             0.66,
             0.38,
             0.21,
-            0.3
+            0.3,
           );
 
         const bodyFloat =
@@ -2286,7 +2735,7 @@ export default function PlantMascot({
             0.29,
             0.17,
             0.09,
-            1.8
+            1.8,
           );
 
         const leafLeftWave =
@@ -2295,7 +2744,7 @@ export default function PlantMascot({
             0.52,
             0.31,
             0.16,
-            0.7
+            0.7,
           );
 
         const leafRightWave =
@@ -2304,7 +2753,7 @@ export default function PlantMascot({
             0.47,
             0.28,
             0.14,
-            2.2
+            2.2,
           );
 
         const stemWave =
@@ -2313,83 +2762,72 @@ export default function PlantMascot({
             0.42,
             0.25,
             0.13,
-            1.2
+            1.2,
           );
 
-        // ======================================================================
-        // MOTION VALUES
-        // ======================================================================
-
-        const motion: MascotMotion = {
-          // Body floating.
-          bodyBob:
-            bodyFloat *
-            size *
-            0.0035,
-
-          // Extremely subtle breathing.
-          bodyScaleX:
-            1 +
-            bodyWave *
-              0.0045,
-
-          bodyScaleY:
-            1 -
-            bodyWave *
-              0.0055,
-
-          // Tiny body lean.
-          bodyTilt:
-            bodyWave *
-            0.008,
-
-          // Stem sways gently.
-          stemBend:
-            stemWave *
-            size *
-            0.010,
-
-          // Leaves move independently.
-          leftLeafRotation:
-            leafLeftWave *
-            0.022,
-
-          rightLeafRotation:
-            leafRightWave *
-            0.019,
-
-          // Slight vertical delay.
-          leftLeafLift:
-            leafLeftWave *
-            size *
-            0.0028,
-
-          rightLeafLift:
-            leafRightWave *
-            size *
-            0.0024,
-
-          // Tiny leaf breathing.
-          leftLeafScale:
-            1 +
-            leafLeftWave *
-              0.004,
-
-          rightLeafScale:
-            1 +
-            leafRightWave *
+        const motion: MascotMotion =
+          {
+            bodyBob:
+              bodyFloat *
+              size *
               0.0035,
 
-          // Shadow follows breathing.
-          shadowScale:
-            1 +
-            bodyWave *
-              0.025,
-        };
+            bodyScaleX:
+              1 +
+              bodyWave *
+                0.0045,
 
-        // ======================================================================
+            bodyScaleY:
+              1 -
+              bodyWave *
+                0.0055,
+
+            bodyTilt:
+              bodyWave *
+              0.008,
+
+            stemBend:
+              stemWave *
+              size *
+              0.010,
+
+            leftLeafRotation:
+              leafLeftWave *
+              0.022,
+
+            rightLeafRotation:
+              leafRightWave *
+              0.019,
+
+            leftLeafLift:
+              leafLeftWave *
+              size *
+              0.0028,
+
+            rightLeafLift:
+              leafRightWave *
+              size *
+              0.0024,
+
+            leftLeafScale:
+              1 +
+              leafLeftWave *
+                0.004,
+
+            rightLeafScale:
+              1 +
+              leafRightWave *
+                0.0035,
+
+            shadowScale:
+              1 +
+              bodyWave *
+                0.025,
+          };
+
+        // ====================================================================
         // DRAW
-        // ======================================================================
+        // ====================================================================
 
         drawMascot(
           ctx,
@@ -2397,30 +2835,29 @@ export default function PlantMascot({
           eyeRef.current,
           expressionRef.current,
           blinkRef.current,
-          motion
+          motion,
         );
 
         raf =
           requestAnimationFrame(
-            animate
+            animate,
           );
       };
 
     raf =
       requestAnimationFrame(
-        animate
+        animate,
       );
 
     return () => {
-      cancelAnimationFrame(
-        raf
-      );
+      cancelAnimationFrame(raf);
     };
   }, [
     mounted,
     size,
     transitionMs,
     setupCanvas,
+    showCard,
   ]);
 
   // ==========================================================================
@@ -2433,7 +2870,15 @@ export default function PlantMascot({
         expressionTimerRef.current
       ) {
         clearTimeout(
-          expressionTimerRef.current
+          expressionTimerRef.current,
+        );
+      }
+
+      if (
+        cardHideTimerRef.current
+      ) {
+        clearTimeout(
+          cardHideTimerRef.current,
         );
       }
     };
@@ -2448,113 +2893,101 @@ export default function PlantMascot({
   }
 
   // ==========================================================================
-  // MASCOT
+  // PORTAL CONTENT
   // ==========================================================================
 
   const mascot = (
-    <div
-      ref={wrapperRef}
-      onPointerEnter={() => {
-        setExpression("open");
-      }}
-      onPointerLeave={() => {
-        setExpression("smile");
-      }}
-      onClick={() => {
-        setExpression(
-          "o",
-          850
-        );
-      }}
-      role="img"
-      aria-label="Sprout mascot"
-      title="Hello! I'm Sprout 🌱"
-      style={{
-        position: "fixed",
-
-        top: 0,
-        left: 0,
-
-        width: size,
-        height: size,
-
-        zIndex: 999,
-
-        pointerEvents:
-          "auto",
-
-        cursor: "pointer",
-
-        overflow:
-          "visible",
-
-        padding: 0,
-        margin: 0,
-
-        border: "none",
-        outline: "none",
-
-        background:
-          "transparent",
-
-        boxSizing:
-          "border-box",
-
-        willChange:
-          "transform",
-
-        transformOrigin:
-          "50% 70%",
-
-        filter:
-          "drop-shadow(0 11px 20px rgba(35, 79, 64, 0.15))",
-
-        isolation:
-          "isolate",
-      }}
-    >
-      <canvas
-        ref={canvasRef}
+    <>
+      {/* Mascot canvas */}
+      <div
+        ref={wrapperRef}
+        onPointerEnter={() =>
+          setExpression(
+            "open",
+          )
+        }
+        onPointerLeave={() =>
+          setExpression(
+            "smile",
+          )
+        }
+        onClick={() =>
+          setExpression(
+            "o",
+            850,
+          )
+        }
+        role="img"
+        aria-label="Sprout mascot"
+        title="Hello! I'm Sprout 🌱"
         style={{
-          display: "block",
-
+          position: "fixed",
+          top: 0,
+          left: 0,
           width: size,
           height: size,
-
-          overflow:
-            "visible",
-
-          padding: 0,
-          margin: 0,
-
-          border: "none",
-          outline: "none",
-
-          background:
-            "transparent",
-
-          boxSizing:
-            "border-box",
-
-          userSelect:
-            "none",
-
-          WebkitUserSelect:
-            "none",
-
+          zIndex,
           pointerEvents:
             "auto",
+          cursor: "pointer",
+          overflow:
+            "visible",
+          padding: 0,
+          margin: 0,
+          border: "none",
+          outline: "none",
+          background:
+            "transparent",
+          boxSizing:
+            "border-box",
+          willChange:
+            "transform",
+          transformOrigin:
+            "50% 70%",
+          filter:
+            "drop-shadow(0 11px 20px rgba(35, 79, 64, 0.15))",
+          isolation:
+            "isolate",
         }}
-      />
-    </div>
-  );
+      >
+        <canvas
+          ref={canvasRef}
+          style={{
+            display: "block",
+            width: size,
+            height: size,
+            overflow:
+              "visible",
+            padding: 0,
+            margin: 0,
+            border: "none",
+            outline: "none",
+            background:
+              "transparent",
+            boxSizing:
+              "border-box",
+            userSelect:
+              "none",
+            WebkitUserSelect:
+              "none",
+            pointerEvents:
+              "auto",
+          }}
+        />
+      </div>
 
-  // ==========================================================================
-  // PORTAL
-  // ==========================================================================
+      {/* Floating section card */}
+      {card && (
+        <SectionCard
+          card={card}
+          zIndex={zIndex}
+        />
+      )}
+    </>
+  );
 
   return createPortal(
     mascot,
-    document.body
+    document.body,
   );
 }

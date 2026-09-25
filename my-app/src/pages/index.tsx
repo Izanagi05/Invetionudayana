@@ -156,7 +156,15 @@ export default function Index() {
         </div>
       </section>
       <BottomHero />
-      <PlantMascotUtama />
+      <div className="grid grid-cols-12">
+        <div className="col-span-6">
+          <PlantMascotUtama />
+        </div>
+        <div className="col-span-6">
+          p
+        </div>
+      </div>
+      
       <div className="tutor-section">
         <CashMindSteps />
       </div>
