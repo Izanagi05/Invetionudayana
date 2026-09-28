@@ -1,0 +1,71 @@
+
+        <section className="hero-section" id="features">
+          {/* Left column */}
+          <div className="hero-copy">
+            <div className="hero-eyebrow">
+              <span className="hero-eyebrow-line" />
+              <span className="hero-eyebrow-text">
+                ENVIRONMENTAL KARMA ENGINE — V.01
+              </span>
+            </div>
+
+            <h1 className="hero-headline text-headline-xl">
+              HOW <span className="accent">HEAVY</span>
+              <br />
+              IS YOUR
+              <br />
+              ENVIRONMENTAL
+              <br /> <span className="accent">KARMA?</span>
+            </h1>
+
+            <p className="hero-body">
+              Every choice leaves a weight. We track the environmental cost of
+              your daily habits — from showers to plastic bags — and put it on
+              the scale. Face your impact. Balance it.
+            </p>
+
+            <div className="flex flex-wrap gap-3 sm:gap-4">
+              <a href="/register" className="hero-cta btn-primary">
+                CONFESS YOUR SINS
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                >
+                  <path
+                    d="M2 7h10M8 3l4 4-4 4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </a>
+
+              <a href="#confess" className="hero-cta-bottom btn-secondary">
+                HOW IT WORKS
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                >
+                  <path
+                    d="M7 2v10M3 8l4 4 4-4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          {/* Right column — scale */}
+          <div className="hero-scale">
+            <BalanceScaleHero />
+          </div>
+        </section>
+<!-- Itu diatas hero yg bakal cocok di home screen -->

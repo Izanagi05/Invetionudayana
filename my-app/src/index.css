@@ -6,12 +6,14 @@
   src: url("./assets/fonts/stojam/STOJAM.ttf") format("truetype");
   font-weight: normal;
   font-style: normal;
+  font-display: swap;
 }
 @font-face {
   font-family: "Manrope";
   src: url("./assets/fonts/manrope/Manrope-Light.ttf") format("truetype");
   font-weight: 300;
   font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
@@ -19,6 +21,7 @@
   src: url("./assets/fonts/manrope/Manrope-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
@@ -26,6 +29,7 @@
   src: url("./assets/fonts/manrope/Manrope-Medium.ttf") format("truetype");
   font-weight: 500;
   font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
@@ -33,6 +37,7 @@
   src: url("./assets/fonts/manrope/Manrope-SemiBold.ttf") format("truetype");
   font-weight: 600;
   font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
@@ -40,6 +45,7 @@
   src: url("./assets/fonts/manrope/Manrope-Bold.ttf") format("truetype");
   font-weight: 700;
   font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
@@ -47,6 +53,7 @@
   src: url("./assets/fonts/manrope/Manrope-ExtraBold.ttf") format("truetype");
   font-weight: 800;
   font-style: normal;
+  font-display: swap;
 }
 
 
@@ -78,36 +85,46 @@ html {
 }
 
 :root {
-  /* Default to Dark Mode */
-  --bg-void: #080c0a;
-  --bg-surface: #0f1612;
-  --bg-elevated: #162018;
-  --green-glow: #1dff8c;
-  --green-csglow: #00c961;
-  --green-mid: #0dbf68;
-  --green-deep: #065c31;
-  --green-muted: #1a3d2b;
+  /* Default soft green mode */
+  --bg-void: #d2ebde;
+  --bg-surface: #f8f6ea;
+  --bg-elevated: #dcf2eb;
+  --green-glow: #4e9b7c;
+  --green-csglow: #4e9b7c;
+  --green-mid: #4e9b7c;
+  --green-deep: #34735a;
+  --green-muted: #82c3aa;
   --amber-sin: #f5a623;
   --amber-dim: #8a5a0a;
-  --text-primary: #e8f2ec;
-  --text-secondary: #7a9a86;
-  --text-muted: #3d5447;
-  --white-glass: rgba(255, 255, 255, 0.05);
-  --white-border: rgba(255, 255, 255, 0.08);
+  --text-primary: #203028;
+  --text-secondary: #385244;
+  --text-muted: #4a6857;
+  --white-glass: rgba(248, 246, 234, 0.7);
+  --white-border: rgba(78, 155, 124, 0.22);
+  --skeleton: #dcf2eb;
+  --border: rgba(78, 155, 124, 0.25);
+  --btn-border: rgba(78, 155, 124, 0.35);
+  --input: #f8f6ea;
+  --radius: 0.75rem;
 }
 
 .light {
-  --bg-void: #f0f7f3;
-  --bg-surface: #ffffff;
-  --bg-elevated: #f8faf9;
-  --green-glow: #0dbf68;
-  --green-deep: #065c31;
+  --bg-void: #d2ebde;
+  --bg-surface: #f8f6ea;
+  --bg-elevated: #dcf2eb;
+  --green-glow: #4e9b7c;
+  --green-deep: #34735a;
   --amber-sin: #d4880a;
-  --text-primary: #0a1f14;
-  --text-secondary: #3d6b52;
-  --text-muted: #6b8e7b;
-  --white-glass: rgba(0, 0, 0, 0.04);
-  --white-border: rgba(0, 0, 0, 0.08);
+  --text-primary: #203028;
+  --text-secondary: #385244;
+  --text-muted: #4a6857;
+  --white-glass: rgba(248, 246, 234, 0.75);
+  --white-border: rgba(78, 155, 124, 0.22);
+  --skeleton: #dcf2eb;
+  --border: rgba(78, 155, 124, 0.25);
+  --btn-border: rgba(78, 155, 124, 0.35);
+  --input: #f8f6ea;
+  --radius: 0.75rem;
 }
 
 html,
@@ -118,5 +135,49 @@ body,
   background-color: var(--bg-void);
   color: var(--text-primary);
   scroll-behavior: smooth;
+}
+
+.font-display {
+  font-family: "Stojam", sans-serif;
+}
+
+.font-body {
+  font-family: "Manrope", sans-serif;
+}
+
+/* ── Modern Animated Auth Keyframes & Utilities ── */
+@keyframes ripple {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+}
+
+@keyframes orbit {
+  0% {
+    transform: rotate(0deg) translateY(calc(var(--radius) * 1px)) rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg) translateY(calc(var(--radius) * 1px)) rotate(-360deg);
+  }
+}
+
+.animate-ripple {
+  animation: ripple 3s ease-in-out infinite;
+}
+
+.animate-orbit {
+  animation: orbit calc(var(--duration) * 1s) linear infinite;
+}
+
+.shadow-input {
+  box-shadow: 0px 2px 4px -1px rgba(32, 48, 40, 0.08), 0px 1px 0px 0px rgba(32, 48, 40, 0.04), 0px 0px 0px 1.5px rgba(78, 155, 124, 0.25);
+}
+
+.g-button {
+  border-radius: var(--radius);
+  border: 1.5px solid var(--btn-border);
 }
 

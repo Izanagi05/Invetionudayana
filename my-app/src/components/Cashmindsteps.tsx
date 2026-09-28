@@ -30,8 +30,8 @@ const C = {
   cream:      "rgb(248, 246, 234)",   // card background
   creamDark:  "rgb(238, 234, 212)",   // card bottom shadow
   ink:        "rgb(32, 48, 40)",      // main text
-  inkMid:     "rgb(85, 110, 96)",     // secondary text
-  inkLight:   "rgb(140, 165, 150)",   // muted text
+  inkMid:     "rgb(56, 82, 68)",      // secondary text (>7:1 contrast)
+  inkLight:   "rgb(68, 98, 83)",      // muted text (>5.7:1 contrast)
   border:     "rgb(78, 155, 124)",    // card border
   bg:         "rgb(210, 235, 222)",   // page / panel bg
 };
@@ -48,7 +48,7 @@ const card = (rotate = "0deg", extraStyle: React.CSSProperties = {}): React.CSSP
 });
 
 // ─── Label pill (BAD HABIT / GOOD DEED style) ─────────────────────────────────
-function Pill({ children, color = C.green }: { children: React.ReactNode; color?: string }) {
+function Pill({ children, color = C.greenDark }: { children: React.ReactNode; color?: string }) {
   return (
     <div style={{
       display: "inline-flex",
@@ -170,7 +170,7 @@ function ConfessVisual() {
 
             {/* Label */}
             <div style={{ marginBottom: 6 }}>
-              <Pill>BAD HABIT</Pill>
+              <Pill>KEBIASAAN BURUK</Pill>
             </div>
 
             {/* Title */}
@@ -197,7 +197,7 @@ function ConfessVisual() {
 
             {/* Drag hint */}
             <div style={{ fontSize: 9, color: C.inkLight, fontWeight: 700, marginTop: 4 }}>
-              drag to plate ↗
+              tarik ke piring ↗
             </div>
 
             {/* Emoji */}
@@ -209,7 +209,7 @@ function ConfessVisual() {
       </div>
 
       <div style={{ marginTop: 12, textAlign: "center", fontSize: 9, color: C.inkLight, fontWeight: 700, letterSpacing: "0.4px", opacity: visible ? 1 : 0, transition: "opacity 0.6s ease 800ms" }}>
-        drag ke timbangan ↓ atau ketik manual
+        tarik ke timbangan ↓ atau ketik manual
       </div>
     </div>
   );
@@ -231,7 +231,7 @@ function WeighVisual() {
   return (
     <div style={{ width: "100%", maxWidth: 340, display: "flex", flexDirection: "column", alignItems: "center", padding: 16 }}>
       {/* Label */}
-      <Pill>ENVIRONMENTAL KARMA</Pill>
+      <Pill>KARMA LINGKUNGAN</Pill>
 
       {/* Big number */}
       <div style={{
@@ -277,9 +277,9 @@ function WeighVisual() {
 
         {/* Status card */}
         <div style={{ ...card("1deg", { padding: "9px 12px", opacity: karma > 0 ? 1 : 0, transition: "opacity 0.5s ease 1s" }) }}>
-          <Pill color={karma > 60 ? "#c0392b" : C.green}>{karma > 60 ? "BAD HABIT" : "STILL OK"}</Pill>
+          <Pill color={karma > 60 ? "#c0392b" : C.green}>{karma > 60 ? "DOSA BESAR" : "MASIH AMAN"}</Pill>
           <div style={{ fontSize: 11, fontWeight: 900, color: karma > 60 ? "#c0392b" : C.green }}>
-            {karma > 60 ? "🌡️ Earth Is Watching" : karma > 30 ? "⚠️ Minor Offender" : "✦ Still Forgivable"}
+            {karma > 60 ? "🌡️ Bumi Mengawasimu" : karma > 30 ? "⚠️ Pelanggar Ringan" : "✦ Masih Diampuni"}
           </div>
           <div style={{ fontSize: 9, color: C.inkMid, marginTop: 3, lineHeight: 1.35 }}>
             {smoke ? '"Bumi mulai mempertimbangkan\nuntuk memblokirmu."' : "Menimbang..."}
@@ -293,11 +293,11 @@ function WeighVisual() {
 // ─── VISUAL 3: JUDGE ─────────────────────────────────────────────────────────
 
 const TIERS = [
-  { label: "Earth Angel",           range: "0–20",   active: false },
-  { label: "Still Forgivable",      range: "21–40",  active: false },
-  { label: "Minor Offender",        range: "41–60",  active: false },
-  { label: "Earth Is Watching",     range: "61–80",  active: true  },
-  { label: "Environmental Menace",  range: "81–100", active: false },
+  { label: "Malaikat Bumi",         range: "0–20",   active: false },
+  { label: "Masih Diampuni",        range: "21–40",  active: false },
+  { label: "Pelanggar Ringan",      range: "41–60",  active: false },
+  { label: "Bumi Mengawasimu",      range: "61–80",  active: true  },
+  { label: "Perusak Lingkungan",    range: "81–100", active: false },
 ];
 
 function JudgeVisual() {
@@ -313,7 +313,7 @@ function JudgeVisual() {
 
   return (
     <div style={{ width: "100%", maxWidth: 340, display: "flex", flexDirection: "column", alignItems: "center", padding: "12px 10px" }}>
-      <Pill>⚖️ KARMA HAS BEEN WEIGHED</Pill>
+      <Pill>⚖️ KARMA TELAH DITIMBANG</Pill>
 
       <div style={{ fontSize: 58, fontWeight: 950, color: "#d4881c", letterSpacing: "-2px", lineHeight: 1, marginBottom: 10 }}>
         {score}
@@ -357,7 +357,7 @@ function JudgeVisual() {
         <div style={{
           ...card("-1deg", { marginTop: 12, padding: "10px 14px", textAlign: "center", animation: "visualEnter 0.4s cubic-bezier(.16,1,.3,1) both" }),
         }}>
-          <Pill color="#d4881c">VERDICT</Pill>
+          <Pill color="#d4881c">VONIS</Pill>
           <div style={{ fontSize: 10, color: "#d4881c", fontWeight: 800, fontStyle: "italic", lineHeight: 1.5 }}>
             "Bumi sedang mempertimbangkan<br/>untuk memblokirmu."
           </div>
@@ -370,9 +370,9 @@ function JudgeVisual() {
 // ─── VISUAL 4: REDEEM ─────────────────────────────────────────────────────────
 
 const QUESTS = [
-  { icon: "🚶", title: "Earth Walker",  desc: "Jalan kaki 30 menit hari ini.",          diff: "MEDIUM" },
-  { icon: "🥤", title: "Plastic Detox", desc: "Hindari plastik sekali pakai 24 jam.",   diff: "EASY"   },
-  { icon: "💡", title: "Power Fasting", desc: "Kurangi listrik selama 2 jam.",           diff: "HARD"   },
+  { icon: "🚶", title: "Pejalan Bumi",  desc: "Jalan kaki 30 menit hari ini tanpa kendaraan.", diff: "SEDANG" },
+  { icon: "🥤", title: "Detoks Plastik", desc: "Hindari kemasan plastik sekali pakai 24 jam.",  diff: "MUDAH"   },
+  { icon: "💡", title: "Puasa Listrik", desc: "Matikan peralatan listrik tak terpakai 2 jam.",  diff: "SULIT"   },
 ];
 
 function RedeemVisual() {
@@ -387,74 +387,74 @@ function RedeemVisual() {
   }, []);
 
   const diffColor = (d: string) =>
-    d === "EASY" ? C.green : d === "MEDIUM" ? "#d4881c" : "#c0392b";
+    d === "MUDAH" ? C.green : d === "SEDANG" ? "#d4881c" : "#c0392b";
 
   return (
-    <div style={{ width: "100%", maxWidth: 340, display: "flex", flexDirection: "column", alignItems: "center", padding: "12px 10px" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
-        <Pill>🎰 REDEMPTION SPIN</Pill>
+    <div style={{ width: "100%", maxWidth: "100%", display: "flex", flexDirection: "column", alignItems: "center", padding: "8px 4px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+        <Pill>🎰 PUTAR PENEBUSAN</Pill>
         {spinning && (
           <div style={{ width: 8, height: 8, borderRadius: "50%", background: C.green, animation: "spinPulse 0.4s ease-in-out infinite alternate", boxShadow: `0 2px 6px ${C.green}55` }} />
         )}
       </div>
 
-      <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
+      <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 8 }}>
         {QUESTS.map((q, i) => (
           <div
             key={q.title}
             onClick={() => { if (revealed && chosen === null) setChosen(i); }}
             style={{
               ...card(
-                i === 0 ? "-1.5deg" : i === 2 ? "1.5deg" : "0deg",
+                i === 0 ? "-1deg" : i === 2 ? "1deg" : "0deg",
                 {
                   display: "flex",
                   alignItems: "center",
-                  gap: 12,
-                  padding: "12px 14px",
+                  gap: 10,
+                  padding: "10px 10px",
                   opacity: spinning ? 0.3 : revealed ? 1 : 0,
                   transform: revealed
                     ? chosen !== null && chosen !== i
                       ? "scale(0.94)"
-                      : `scale(1) rotate(${i === 0 ? "-1.5deg" : i === 2 ? "1.5deg" : "0deg"})`
+                      : `scale(1) rotate(${i === 0 ? "-1deg" : i === 2 ? "1deg" : "0deg"})`
                     : "translateY(15px) scale(0.88)",
                   transition: `all 0.5s cubic-bezier(.16,1,.3,1) ${i * 100}ms`,
                   cursor: revealed && chosen === null ? "pointer" : "default",
                   background: chosen === i ? C.greenPale : C.cream,
                   border: chosen === i ? `2.5px solid ${C.border}` : `2.5px solid ${C.border}`,
                   boxShadow: chosen === i
-                    ? `0 8px 0 ${C.greenDark}, 0 14px 26px rgba(32,48,40,0.18)`
-                    : `0 6px 0 ${C.greenDark}, 0 10px 22px rgba(32,48,40,0.14)`,
+                    ? `0 6px 0 ${C.greenDark}, 0 12px 20px rgba(32,48,40,0.16)`
+                    : `0 4px 0 ${C.greenDark}, 0 8px 16px rgba(32,48,40,0.12)`,
                 }
               ),
             }}
             onMouseEnter={e => {
               if (!revealed || chosen !== null) return;
-              e.currentTarget.style.transform = "translateY(-4px) scale(1.015) rotate(0deg)";
-              e.currentTarget.style.boxShadow = `0 10px 0 ${C.greenDark}, 0 18px 28px rgba(32,48,40,0.20)`;
+              e.currentTarget.style.transform = "translateY(-3px) scale(1.01) rotate(0deg)";
+              e.currentTarget.style.boxShadow = `0 8px 0 ${C.greenDark}, 0 14px 22px rgba(32,48,40,0.18)`;
             }}
             onMouseLeave={e => {
               if (!revealed || chosen !== null) return;
-              e.currentTarget.style.transform = `scale(1) rotate(${i === 0 ? "-1.5deg" : i === 2 ? "1.5deg" : "0deg"})`;
-              e.currentTarget.style.boxShadow = `0 6px 0 ${C.greenDark}, 0 10px 22px rgba(32,48,40,0.14)`;
+              e.currentTarget.style.transform = `scale(1) rotate(${i === 0 ? "-1deg" : i === 2 ? "1deg" : "0deg"})`;
+              e.currentTarget.style.boxShadow = `0 4px 0 ${C.greenDark}, 0 8px 16px rgba(32,48,40,0.12)`;
             }}
           >
             {/* Left stripe */}
             <div style={{ position: "absolute", left: 0, top: "18%", bottom: "18%", width: 4, borderRadius: "0 5px 5px 0", background: C.green }} />
 
             {/* Icon */}
-            <div style={{ width: 46, height: 46, flexShrink: 0, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", background: C.greenPale, border: `1.5px solid ${C.border}55`, boxShadow: `0 3px 0 ${C.greenDark}33` }}>
-              <div style={{ fontSize: 24 }}>{q.icon}</div>
+            <div style={{ width: 38, height: 38, flexShrink: 0, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", background: C.greenPale, border: `1.5px solid ${C.border}55`, boxShadow: `0 2px 0 ${C.greenDark}33` }}>
+              <div style={{ fontSize: 20 }}>{q.icon}</div>
             </div>
 
             {/* Text */}
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ marginBottom: 3 }}>
-                <Pill color={C.green}>GOOD DEED</Pill>
+              <div style={{ marginBottom: 2 }}>
+                <Pill color={C.green}>AKSI BAIK</Pill>
               </div>
-              <div style={{ fontSize: 14, fontWeight: 900, color: chosen === i ? C.green : C.ink, letterSpacing: "-0.2px" }}>
+              <div style={{ fontSize: 13, fontWeight: 900, color: chosen === i ? C.green : C.ink, letterSpacing: "-0.2px" }}>
                 {q.title.toUpperCase()}
               </div>
-              <div style={{ fontSize: 9, color: C.inkMid, marginTop: 3, lineHeight: 1.35 }}>{q.desc}</div>
+              <div style={{ fontSize: 9, color: C.inkMid, marginTop: 2, lineHeight: 1.35 }}>{q.desc}</div>
             </div>
 
             {/* Difficulty */}
@@ -495,30 +495,30 @@ function RedeemVisual() {
 const STEPS: Step[] = [
   {
     id: 1,
-    tag: "01 — CONFESS",
+    tag: "01 — PENGAKUAN",
     title: "Akui dosa lingkunganmu",
-    description: "Tulis sendiri atau pilih dari daftar dosa yang tersedia. Tidak ada penghakiman di sini — hanya kejujuran.",
+    description: "Tulis sendiri atau pilih dari daftar kebiasaan buruk yang tersedia. Tidak ada penghakiman di sini — hanya kejujuran.",
     visual: <ConfessVisual />,
   },
   {
     id: 2,
-    tag: "02 — WEIGH",
-    title: "Drag dosamu ke timbangan karma",
-    description: "Semakin banyak dosa yang ditambahkan, semakin berat timbangan, semakin gelap duniamu. Rasakan konsekuensinya secara visual.",
+    tag: "02 — PENIMBANGAN",
+    title: "Tarik dosamu ke timbangan karma",
+    description: "Semakin banyak dosa yang ditambahkan, semakin berat timbangan, semakin muram duniamu. Rasakan konsekuensinya secara visual.",
     visual: <WeighVisual />,
   },
   {
     id: 3,
-    tag: "03 — JUDGE",
+    tag: "03 — PENGHAKIMAN",
     title: "Hadapi hasil timbanganmu",
-    description: "Karma kamu sudah dihitung. Sistem akan menentukan seberapa parah kerusakanmu — dengan sedikit dark humor sebagai bonus.",
+    description: "Karma kamu sudah dihitung. Sistem akan menentukan seberapa parah kerusakanmu — dengan sedikit evaluasi yang jujur.",
     visual: <JudgeVisual />,
   },
   {
     id: 4,
-    tag: "04 — REDEEM",
-    title: "Spin, pilih, dan tebus dosamu",
-    description: "Tiga misi penebusan muncul secara acak. Pilih satu — tidak ada reroll. Selesaikan, upload bukti, dan biarkan pohonmu tumbuh.",
+    tag: "04 — PENEBUSAN",
+    title: "Putar, pilih, dan tebus dosamu",
+    description: "Tiga misi penebusan muncul secara acak. Pilih satu tanpa pengulangan. Selesaikan, unggah bukti, dan biarkan pohonmu tumbuh.",
     visual: <RedeemVisual />,
   },
 ];
@@ -575,7 +575,7 @@ export default function KarmaBumiSteps() {
   return (
     <div
       className="w-full font-sans"
-      style={{ background: C.bg, minHeight: "100vh", padding: "40px 20px" }}
+      style={{ background: C.bg, minHeight: "100vh", padding: "40px 10%" }}
     >
       <style>{`
         @keyframes visualEnter {
@@ -592,21 +592,21 @@ export default function KarmaBumiSteps() {
 
       {/* Header */}
       <div style={{ textAlign: "center", marginBottom: 48 }}>
-        <div style={{ display: "inline-flex", alignItems: "center", gap: 6, background: C.cream, border: `2px solid ${C.border}`, borderRadius: 999, padding: "6px 16px", marginBottom: 16, fontSize: 10, fontWeight: 900, letterSpacing: "1.5px", color: C.green, boxShadow: `0 4px 0 ${C.greenDark}` }}>
-          🌍 KARMA BUMI
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 6, background: C.cream, border: `2px solid ${C.border}`, borderRadius: 999, padding: "6px 16px", marginBottom: 16, fontSize: 12, fontWeight: 700, letterSpacing: "1.5px", color: C.green, boxShadow: `0 3px 0 ${C.greenDark}`, textTransform: "uppercase" }}>
+          🌍 CARA KERJA SISTEM
         </div>
-        <h2 style={{ fontSize: "clamp(22px, 4vw, 32px)", fontWeight: 950, color: C.ink, margin: 0, lineHeight: 1.2, letterSpacing: "-0.5px" }}>
-          The Eco-Confession Engine
+        <h2 className="font-display" style={{ fontSize: "clamp(28px, 4.5vw, 48px)", color: C.ink, margin: 0, lineHeight: 1.15, textTransform: "uppercase" }}>
+          SISTEM PENGAKUAN <span style={{ color: C.green }}>DOSA EKOLOGIS.</span>
         </h2>
-        <p style={{ marginTop: 8, fontSize: 13, color: C.inkMid, maxWidth: 420, marginInline: "auto" }}>
-          Akui dosamu. Timbang konsekuensinya. Hadapi penghakiman. Lalu tebus semuanya.
+        <p style={{ marginTop: 14, fontSize: 16, color: C.inkMid, maxWidth: 520, marginInline: "auto", lineHeight: 1.65, fontWeight: 500 }}>
+          Akui dosamu secara jujur. Biarkan timbangan mengukur beban ekologismu, dan tebus semuanya lewat aksi nyata.
         </p>
       </div>
 
-      <div className="mx-auto grid w-full max-w-[960px] grid-cols-1 items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(320px,1fr)] md:gap-10">
+      <div className="w-full grid grid-cols-1 md:grid-cols-[55fr_45fr] items-center gap-8 md:gap-12">
 
-        {/* ── Left: Step List ── */}
-        <div style={{ display: "flex", flexDirection: "column" }}>
+        {/* ── Left: Step List (55%) ── */}
+        <div className="w-full flex flex-col">
           {STEPS.map((step, index) => {
             const isActive = step.id === active;
             const isDone   = step.id < active;
@@ -647,12 +647,12 @@ export default function KarmaBumiSteps() {
                 {/* Content */}
                 <div style={{ flex: 1, paddingBottom: index < STEPS.length - 1 ? 28 : 0 }}>
                   {isActive ? (
-                    <div style={{ ...card("-0.5deg", { padding: 20, animation: "visualEnter .5s cubic-bezier(.16,1,.3,1) both" }) }}>
+                    <div style={{ ...card("-0.5deg", { padding: "18px 20px", animation: "visualEnter .5s cubic-bezier(.16,1,.3,1) both" }) }}>
                       <Pill>{step.tag}</Pill>
                       <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.3, color: C.ink, marginBottom: 8, letterSpacing: "-0.2px" }}>
                         {step.title}
                       </div>
-                      <div style={{ fontSize: 13, lineHeight: 1.6, color: C.inkMid }}>
+                      <div style={{ fontSize: 13.5, lineHeight: 1.6, color: C.inkMid }}>
                         {step.description}
                       </div>
                       <ProgressBar progress={progress} />
@@ -676,37 +676,49 @@ export default function KarmaBumiSteps() {
           })}
         </div>
 
-        {/* ── Right: Visual Card ── */}
-        <div style={{
-          position: "relative", minHeight: 420,
-          overflow: "hidden", borderRadius: 28,
-          border: `3px solid ${C.border}`,
-          background: C.greenPale,
-          boxShadow: `0 12px 0 ${C.greenDark}, 0 20px 40px rgba(32,48,40,0.18)`,
-          display: "flex", flexDirection: "column",
-        }}>
-          {/* Top stripe accent */}
-          <div style={{ position: "absolute", top: 0, left: "10%", right: "10%", height: 5, borderRadius: "0 0 10px 10px", background: `linear-gradient(90deg, ${C.green}, ${C.greenLight}, ${C.green})`, zIndex: 5 }} />
+        {/* ── Right: Visual Card (45%) ── */}
+        <div className="w-full flex justify-center md:justify-end">
+          <div style={{
+            position: "relative",
+            width: "100%",
+            minHeight: 500,
+            overflow: "hidden",
+            borderRadius: 28,
+            border: `3px solid ${C.border}`,
+            background: C.greenPale,
+            boxShadow: `0 12px 0 ${C.greenDark}, 0 20px 40px rgba(32,48,40,0.18)`,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+          }}>
+            {/* Top stripe accent */}
+            <div style={{ position: "absolute", top: 0, left: "10%", right: "10%", height: 5, borderRadius: "0 0 10px 10px", background: `linear-gradient(90deg, ${C.green}, ${C.greenLight}, ${C.green})`, zIndex: 5 }} />
 
-          {/* Background glow */}
-          <div style={{ position: "absolute", width: 200, height: 200, borderRadius: "50%", top: -100, right: -80, background: `${C.green}22`, filter: "blur(50px)", pointerEvents: "none" }} />
+            {/* Background glow */}
+            <div style={{ position: "absolute", width: 200, height: 200, borderRadius: "50%", top: -100, right: -80, background: `${C.green}22`, filter: "blur(50px)", pointerEvents: "none" }} />
 
-          {/* Visual */}
-          <div key={visualKey} style={{ position: "relative", flex: 1, zIndex: 2, display: "flex", alignItems: "center", justifyContent: "center", padding: 18, animation: "visualEnter .6s cubic-bezier(.16,1,.3,1) both" }}>
-            {activeStep.visual}
-          </div>
+            {/* Visual */}
+            <div key={visualKey} style={{ position: "relative", flex: 1, minHeight: 0, zIndex: 2, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px 8px", animation: "visualEnter .6s cubic-bezier(.16,1,.3,1) both" }}>
+              {activeStep.visual}
+            </div>
 
-          {/* Footer */}
-          <div style={{ position: "relative", zIndex: 2, background: C.cream, borderTop: `2px solid ${C.border}55`, padding: "14px 20px" }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-              <div>
-                <div style={{ fontSize: 14, fontWeight: 800, color: C.ink, letterSpacing: "-0.2px" }}>{activeStep.title}</div>
-                <div style={{ marginTop: 3, fontSize: 8, fontWeight: 900, letterSpacing: "1.2px", color: C.green }}>{activeStep.tag} — KARMA BUMI</div>
-              </div>
-              <div style={{ display: "flex", gap: 5 }}>
-                {STEPS.map(step => (
-                  <button key={step.id} onClick={() => handleClick(step.id)} style={{ width: step.id === active ? 18 : 6, height: 6, borderRadius: 99, border: "none", padding: 0, cursor: "pointer", background: step.id === active ? C.green : C.greenPale, border: `1.5px solid ${C.border}`, boxShadow: step.id === active ? `0 2px 0 ${C.greenDark}` : "none", transition: "all .35s cubic-bezier(.34,1.56,.64,1)" } as React.CSSProperties} />
-                ))}
+            {/* Footer */}
+            <div style={{ position: "relative", zIndex: 2, background: C.cream, borderTop: `2px solid ${C.border}55`, padding: "14px 20px", flexShrink: 0 }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+                <div>
+                  <div style={{ fontSize: 14, fontWeight: 800, color: C.ink, letterSpacing: "-0.2px" }}>{activeStep.title}</div>
+                  <div style={{ marginTop: 3, fontSize: 8, fontWeight: 900, letterSpacing: "1.2px", color: C.green }}>{activeStep.tag} — KARMA BUMI</div>
+                </div>
+                <div style={{ display: "flex", gap: 5 }}>
+                  {STEPS.map(step => (
+                    <button
+                      key={step.id}
+                      onClick={() => handleClick(step.id)}
+                      aria-label={`Buka langkah ${step.id}: ${step.title}`}
+                      style={{ width: step.id === active ? 18 : 6, height: 6, borderRadius: 99, border: "none", padding: 0, cursor: "pointer", background: step.id === active ? C.green : C.greenPale, border: `1.5px solid ${C.border}`, boxShadow: step.id === active ? `0 2px 0 ${C.greenDark}` : "none", transition: "all .35s cubic-bezier(.34,1.56,.64,1)" } as React.CSSProperties}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
           </div>

@@ -57,16 +57,16 @@ export default function HomeKarmaScale({
           </linearGradient>
 
           <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#0c2010" floodOpacity="0.25" />
+            <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#203028" floodOpacity="0.12" />
           </filter>
 
           <filter id="weightGlow" x="-30%" y="-30%" width="160%" height="160%">
-            <feDropShadow dx="0" dy="0" stdDeviation="8" floodColor="#f5a623" floodOpacity="0.6" />
+            <feDropShadow dx="0" dy="0" stdDeviation="8" floodColor="#f5a623" floodOpacity="0.5" />
           </filter>
         </defs>
 
         {/* Base Shadow */}
-        <ellipse cx="250" cy="445" rx="140" ry="18" fill="#142617" opacity="0.22" />
+        <ellipse cx="250" cy="445" rx="140" ry="18" fill="#203028" opacity="0.1" />
 
         {/* Central Stand / Pedestal */}
         <g filter="url(#softShadow)">

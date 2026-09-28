@@ -2,19 +2,9 @@ const avatars = ["A", "B", "C", "D", "E"];
 
 export default function Hero() {
   return (
-    <section className="relative min-h-screen w-full overflow-hidden bg-[#050c09] text-white">
-      {/* Ambient glow */}
-      <div className="pointer-events-none absolute left-1/2 top-[47%] h-[280px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#00ff91]/[0.045] blur-[110px]" />
-
-      {/* Top edge / navbar hint */}
-      <div className="pointer-events-none absolute left-0 right-0 top-0 h-[72px]">
-        <div className="absolute right-[17%] top-0 h-[15px] w-[96px] rounded-b-full border-x border-b border-[#00ff91]/40" />
-
-        <div className="absolute right-[3.3%] top-0 h-[15px] w-[190px] rounded-b-[22px] bg-[#16ff91]" />
-      </div>
-
+    <section className="relative w-full overflow-hidden bg-[#d2ebde] text-[#203028] pb-16">
       {/* HERO */}
-      <div className="relative z-10 flex min-h-screen flex-col items-center justify-center px-6 pt-2">
+      <div className="relative z-50 flex min-h-[80vh] flex-col items-center justify-center px-4">
         {/* Heading */}
         <div className="text-center">
           <h1
@@ -23,23 +13,24 @@ export default function Hero() {
               font-extrabold
               leading-[0.93]
               tracking-[-0.055em]
+              text-[#203028]
             "
           >
-            <span className="block text-[#edf4f0]">Sudah tahu dosamu?</span>
+            <span className="block">Sudah tahu dosamu?</span>
 
-            <span className="relative mt-[7px] block text-[#edf4f0]">
+            <span className="relative mt-[12px] block">
               Waktunya mengaku.
               {/* underline */}
               <span
                 className="
                   absolute
-                  -bottom-[4px]
+                  -bottom-[6px]
                   left-[1%]
                   right-[1%]
-                  h-[4px]
+                  h-[5px]
                   rounded-full
-                  bg-[#8dfab7]
-                  shadow-[0_0_10px_rgba(67,255,158,0.28)]
+                  bg-[#4e9b7c]
+                  shadow-[0_2px_8px_rgba(78,155,124,0.4)]
                 "
               />
             </span>
@@ -52,9 +43,9 @@ export default function Hero() {
             mt-[31px]
             text-center
             text-[clamp(15px,1.35vw,22px)]
-            font-medium
+            font-semibold
             tracking-[-0.02em]
-            text-[#708e7e]
+            text-[#385244]
           "
         >
           Gratis. Anonim. Tidak ada ceramah. Hanya karma.
@@ -63,30 +54,35 @@ export default function Hero() {
         {/* CTA */}
         <button
           type="button"
+          onClick={() => window.location.assign("/register")}
           className="
             group
             relative
-            mt-[53px]
+            mt-[42px]
             flex
-            h-[70px]
+            h-[68px]
             w-full
-            max-w-[376px]
+            max-w-[380px]
             items-center
             justify-center
             rounded-full
-            bg-[#18f58d]
+            bg-[#4e9b7c]
+            border-2
+            border-[#34735a]
             px-5
-            text-[17px]
-            font-semibold
+            text-[18px]
+            font-bold
             tracking-[-0.02em]
-            text-[#03120c]
-            shadow-[0_0_0_1px_rgba(255,255,255,0.05),0_0_32px_rgba(15,255,143,0.25)]
+            text-[#f8f6ea]
+            shadow-[0_6px_0_#34735a]
             transition-all
-            duration-300
+            duration-200
             hover:-translate-y-1
-            hover:bg-[#25fa96]
-            hover:shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_0_46px_rgba(15,255,143,0.4)]
-            active:translate-y-0
+            hover:bg-[#34735a]
+            hover:shadow-[0_8px_0_#203028]
+            active:translate-y-1
+            active:shadow-[0_2px_0_#203028]
+            cursor-pointer
           "
         >
           <span>Mulai Perjalanan Karmaku</span>
@@ -99,7 +95,7 @@ export default function Hero() {
               leading-none
               transition-transform
               duration-300
-              group-hover:translate-x-1
+              group-hover:translate-x-1.5
             "
           >
             →
@@ -107,7 +103,7 @@ export default function Hero() {
         </button>
 
         {/* Social proof */}
-        <div className="mt-[30px] flex flex-wrap items-center justify-center gap-y-3 px-2">
+        <div className="mt-[32px] flex flex-wrap items-center justify-center gap-3 px-2">
           {/* avatars */}
           <div className="flex items-center">
             {avatars.map((avatar, index) => (
@@ -115,26 +111,26 @@ export default function Hero() {
                 key={avatar}
                 className="
                   flex
-                  h-[33px]
-                  w-[33px]
+                  h-[34px]
+                  w-[34px]
                   items-center
                   justify-center
                   rounded-full
                   border-[2px]
-                  border-[#06110c]
-                  text-[13px]
+                  border-[#d2ebde]
+                  text-[12px]
                   font-bold
-                  text-[#13f187]
-                  shadow-[0_0_0_1px_rgba(0,255,130,0.08)]
+                  text-[#f8f6ea]
+                  shadow-sm
                 "
                 style={{
-                  marginLeft: index === 0 ? 0 : "-7px",
+                  marginLeft: index === 0 ? 0 : "-8px",
                   backgroundColor: [
-                    "#0e3925",
-                    "#174d2d",
-                    "#0d3a27",
-                    "#1e6336",
-                    "#13512b",
+                    "#34735a",
+                    "#4e9b7c",
+                    "#556e60",
+                    "#2d5a44",
+                    "#82c3aa",
                   ][index],
                   zIndex: avatars.length - index,
                 }}
@@ -146,50 +142,17 @@ export default function Hero() {
 
           <p
             className="
-              ml-0
               text-center
               text-[14px]
-              font-medium
+              font-bold
               tracking-[-0.02em]
-              text-[#2d493c]
+              text-[#385244]
             "
           >
-            Bergabung dengan 24.182 pendosa lain
+            Bergabung dengan 24.182 pendosa lingkungan lain
           </p>
         </div>
       </div>
-
-      {/* Help button */}
-      <button
-        aria-label="Bantuan"
-        className="
-          absolute
-          bottom-[-1px]
-          right-0
-          z-20
-          flex
-          h-[40px]
-          w-[55px]
-          items-center
-          justify-center
-          rounded-tl-[20px]
-          rounded-tr-none
-          rounded-br-none
-          rounded-bl-none
-          border
-          border-white/[0.12]
-          bg-[#171b19]
-          text-[25px]
-          font-light
-          text-white/[0.82]
-          shadow-[0_-2px_14px_rgba(0,0,0,0.3)]
-        "
-      >
-        ?
-      </button>
-
-      {/* Right edge accent */}
-      <div className="absolute bottom-0 right-0 top-[85%] w-[3px] bg-[#18f58d]/70" />
     </section>
   );
 }

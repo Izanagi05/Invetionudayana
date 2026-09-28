@@ -57,7 +57,7 @@ const LAYERS = [
     speed: 0.02,
     zIndex: 3,
     style: {
-      top: "7%",
+      top: "14%",
       left: 0,
       width: "clamp(120px, 12vw, 175px)",
       height: "auto",
@@ -72,7 +72,7 @@ const LAYERS = [
     speed: 0.02,
     zIndex: 3,
     style: {
-      top: "5%",
+      top: "18%",
       left: 0,
       width: "clamp(90px, 9vw, 130px)",
       height: "auto",
@@ -87,7 +87,7 @@ const LAYERS = [
     speed: 0.02,
     zIndex: 3,
     style: {
-      top: "15%",
+      top: "23%",
       left: 0,
       width: "clamp(130px, 13vw, 190px)",
       height: "auto",
@@ -299,47 +299,47 @@ const NERACA_ASSETS = {
 
 const DOSA_LIST = [
   {
-    nama: "Ghibah",
+    nama: "AC 24 Jam",
+    poin: 180,
+  },
+  {
+    nama: "Mandi 40 Menit",
     poin: 120,
   },
   {
-    nama: "Malas Shalat",
-    poin: 300,
+    nama: "Plastik Sekali Pakai",
+    poin: 90,
   },
   {
-    nama: "Bohong",
-    poin: 80,
-  },
-  {
-    nama: "Riya",
+    nama: "Buang Makanan",
     poin: 150,
   },
   {
-    nama: "Tamak",
-    poin: 90,
+    nama: "Lupa Matiin Lampu",
+    poin: 70,
   },
 ];
 
 const TEBUSAN_LIST = [
   {
-    nama: "Shalat Tahajud",
-    poin: 200,
-  },
-  {
-    nama: "Sedekah 50k",
+    nama: "Tanam 1 Bibit",
     poin: 250,
   },
   {
-    nama: "Puasa Senin",
-    poin: 180,
+    nama: "Bawa Tumbler",
+    poin: 100,
   },
   {
-    nama: "Baca Al-Quran",
+    nama: "Jalan Kaki 30 Menit",
+    poin: 140,
+  },
+  {
+    nama: "Pilah Sampah",
     poin: 160,
   },
   {
-    nama: "Istighfar 100x",
-    poin: 100,
+    nama: "Cabut Colokan Listrik",
+    poin: 80,
   },
 ];
 
@@ -360,26 +360,40 @@ function useScrollY() {
   const raf = useRef(null);
   const target = useRef(0);
   const current = useRef(0);
+  const isRunning = useRef(false);
 
   useEffect(() => {
+    const tick = () => {
+      const diff = target.current - current.current;
+      if (Math.abs(diff) > 0.1) {
+        current.current += diff * 0.08;
+        setScrollY(current.current);
+        raf.current = requestAnimationFrame(tick);
+      } else {
+        if (current.current !== target.current) {
+          current.current = target.current;
+          setScrollY(current.current);
+        }
+        isRunning.current = false;
+        raf.current = null;
+      }
+    };
+
     const onScroll = () => {
       target.current = window.scrollY || 0;
+      if (!isRunning.current) {
+        isRunning.current = true;
+        raf.current = requestAnimationFrame(tick);
+      }
     };
+
+    target.current = window.scrollY || 0;
+    current.current = target.current;
+    setScrollY(current.current);
 
     window.addEventListener("scroll", onScroll, {
       passive: true,
     });
-
-    const tick = () => {
-      current.current +=
-        (target.current - current.current) * 0.08;
-
-      setScrollY(current.current);
-
-      raf.current = requestAnimationFrame(tick);
-    };
-
-    raf.current = requestAnimationFrame(tick);
 
     return () => {
       window.removeEventListener("scroll", onScroll);
@@ -1011,7 +1025,7 @@ function FloatingCardPanel({
               onDragEnd={
                 onDragEnd
               }
-              title="Drag kartu ke piring"
+              title="Tarik kartu ke piring"
               style={{
                 position:
                   "absolute",
@@ -1187,8 +1201,8 @@ function FloatingCardPanel({
                   }}
                 >
                   {isDosa
-                    ? "BAD HABIT"
-                    : "GOOD DEED"}
+                    ? "KEBIASAAN BURUK"
+                    : "AKSI BAIK"}
                 </div>
 
                 <div
@@ -1271,7 +1285,7 @@ function FloatingCardPanel({
                       "0.2px",
                   }}
                 >
-                  drag to plate ↗
+                  tarik ke piring ↗
                 </div>
               </div>
             </div>
@@ -1616,7 +1630,7 @@ function Neraca({
           "100%",
 
         height:
-          "clamp(250px, 31vw, 360px)",
+          "clamp(285px, 34vw, 400px)",
 
         zIndex: 26,
 
@@ -2482,7 +2496,7 @@ export default function HeroParallax() {
             "absolute",
 
           top:
-            "22%",
+            "clamp(180px, 26vh, 250px)",
 
           left:
             "50%",
@@ -2537,8 +2551,8 @@ export default function HeroParallax() {
               "-0.9px",
 
             textShadow:
-              "0 2px 8px rgba(0,0,0,0.22)," +
-              "0 12px 40px rgba(0,60,10,0.28)",
+              "0 2px 10px rgba(10,40,25,0.45)," +
+              "0 12px 35px rgba(10,50,25,0.35)",
           }}
         >
           Timbang setiap
@@ -2563,45 +2577,42 @@ export default function HeroParallax() {
               "clamp(12px,1.5vw,15px)",
 
             color:
-              "rgba(255,255,255,0.86)",
+              "rgba(255,255,255,0.95)",
 
             fontWeight:
               500,
 
             textShadow:
-              "0 1px 4px rgba(0,0,0,0.22)",
+              "0 1px 6px rgba(10,40,25,0.45)",
           }}
         >
-          Drag kartu ke neraca,
+          Tarik kartu ke neraca,
           lalu lihat sisi yang
           lebih berat turun.
         </p>
       </div>
 
       {/* ====================================================================
-          FLOATING CARDS DOSA
+          FLOATING CARDS (Hanya Desktop agar tidak menutupi teks & timbangan di Mobile/Tablet)
       ==================================================================== */}
 
-      <FloatingCardPanel
-        side="dosa"
-        items={
-          availableDosa
-        }
-      />
+      <div className="hidden lg:block">
+        <FloatingCardPanel
+          side="dosa"
+          items={
+            availableDosa
+          }
+        />
+        <FloatingCardPanel
+          side="tebusan"
+          items={
+            availableTebusan
+          }
+        />
+      </div>
 
       {/* ====================================================================
-          FLOATING CARDS TEBUSAN
-      ==================================================================== */}
-
-      <FloatingCardPanel
-        side="tebusan"
-        items={
-          availableTebusan
-        }
-      />
-
-      {/* ====================================================================
-          SALDO AMAL + RESET
+          SALDO KARMA + RESET
       ==================================================================== */}
 
       <div
@@ -2613,7 +2624,7 @@ export default function HeroParallax() {
             "50%",
 
           bottom:
-            "2.5%",
+            "clamp(24px, 4.5vh, 48px)",
 
           transform:
             "translateX(-50%)",
@@ -2692,7 +2703,7 @@ export default function HeroParallax() {
 
             {" "}
 
-            saldo amal
+            saldo karma
           </div>
         )}
 
@@ -2706,15 +2717,26 @@ export default function HeroParallax() {
           }
           style={{
             background:
-              "transparent",
+              "rgba(248,246,234,0.85)",
+
+            backdropFilter:
+              "blur(8px)",
+
+            WebkitBackdropFilter:
+              "blur(8px)",
 
             border:
-              "none",
+              "1.5px solid rgba(78,155,124,0.35)",
+
+            borderRadius:
+              999,
 
             color:
-              "rgba(255,255,255,0.48)",
+              "#203028",
 
             fontSize: 11,
+
+            fontWeight: 700,
 
             cursor:
               "pointer",
@@ -2723,10 +2745,24 @@ export default function HeroParallax() {
               "inherit",
 
             padding:
-              "4px 8px",
+              "5px 14px",
+
+            boxShadow:
+              "0 2px 8px rgba(32,48,40,0.14)",
+
+            display:
+              "inline-flex",
+
+            alignItems:
+              "center",
+
+            gap: 5,
+
+            transition:
+              "all 0.2s ease",
           }}
         >
-          reset neraca
+          <span style={{ fontSize: 13, lineHeight: 1 }}>↺</span> atur ulang neraca
         </button>
       </div>
       

@@ -105,8 +105,10 @@ export default function GlobalMotion() {
       autoRaf: true,
       smoothWheel: true,
     });
+    (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
 
     return () => {
+      delete (window as unknown as { __lenis?: Lenis }).__lenis;
       lenis.destroy();
     };
   }, []);

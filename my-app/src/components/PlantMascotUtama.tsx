@@ -698,7 +698,7 @@ export default function PlantMascot({
               <img
                 key={`dir-${row}-${column}`}
                 src={getDirSrc(row, column)}
-                alt={active ? "Plant Mascot" : ""}
+                alt={active ? "Maskot Sprout Karma Bumi" : ""}
                 draggable={false}
                 style={{
                   position: "absolute",

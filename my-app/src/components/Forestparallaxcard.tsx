@@ -731,7 +731,7 @@ export default function ForestParallaxCard() {
 
       {/* Hint */}
       <p style={styles.hint}>
-        Move your cursor over the scene
+        Gerakkan kursor untuk menjelajahi hutan
       </p>
 
     </div>
@@ -781,7 +781,8 @@ const styles: Record<string, React.CSSProperties> = {
     position: "relative",
 
     width:
-      "clamp(360px, 62vw, 680px)",
+      "clamp(270px, 86vw, 640px)",
+    maxWidth: "100%",
 
     aspectRatio: "1 / 1",
 
@@ -863,47 +864,25 @@ const styles: Record<string, React.CSSProperties> = {
   },
 
   titleText: {
-    background:
-      "rgba(255,255,255,0.82)",
-
-    backdropFilter:
-      "blur(8px)",
-
-    WebkitBackdropFilter:
-      "blur(8px)",
-
+    background: "#f8f6ea",
+    border: "2px solid #4e9b7c",
+    backdropFilter: "blur(8px)",
+    WebkitBackdropFilter: "blur(8px)",
     borderRadius: "999px",
-
-    padding:
-      "7px 22px",
-
-    fontSize:
-      "clamp(13px, 2vw, 16px)",
-
-    fontWeight: 700,
-
-    letterSpacing:
-      "0.04em",
-
-    color:
-      "#2d5a1b",
-
-    boxShadow:
-      "0 10px 30px rgba(0,0,0,.12)",
+    padding: "7px 22px",
+    fontSize: "clamp(13px, 2vw, 16px)",
+    fontWeight: 800,
+    letterSpacing: "0.04em",
+    color: "#34735a",
+    boxShadow: "0 4px 0 #34735a, 0 10px 24px rgba(32,48,40,.12)",
   },
 
   hint: {
     marginTop: "10px",
-
     fontSize: "13px",
-
-    color: "#72a65c",
-
-    opacity: 0.65,
-
-    letterSpacing:
-      "0.04em",
-
+    fontWeight: 600,
+    color: "#385244",
+    letterSpacing: "0.04em",
     pointerEvents: "none",
   },
 };

@@ -1667,9 +1667,17 @@ export default function PlantMascot({
 
   const [mounted, setMounted] =
     useState(false);
+  const [isDesktop, setIsDesktop] =
+    useState(true);
 
   useEffect(() => {
     setMounted(true);
+    const checkDesktop = () => {
+      setIsDesktop(window.innerWidth >= 1024);
+    };
+    checkDesktop();
+    window.addEventListener("resize", checkDesktop);
+    return () => window.removeEventListener("resize", checkDesktop);
   }, []);
 
   // --------------------------------------------------------------------------
@@ -2985,6 +2993,10 @@ export default function PlantMascot({
       )}
     </>
   );
+
+  if (!mounted || !isDesktop) {
+    return null;
+  }
 
   return createPortal(
     mascot,
