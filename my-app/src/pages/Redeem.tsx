@@ -23,6 +23,7 @@ import { getConfessions } from "../lib/confessions";
 import {
   completeRedemption,
   getRedeemableConfessions,
+  getRedemptionActionsForCategory,
   getRedemptions,
   getSpinCount,
   MAX_REDEMPTION_SPINS,
@@ -86,6 +87,10 @@ export default function Redeem() {
   const treeProgress = useMemo(() => {
     return getTreeProgress(redeemedHistory);
   }, [redeemedHistory]);
+
+  const currentCategoryActions = useMemo(() => {
+    return getRedemptionActionsForCategory(currentConfession?.categoryId);
+  }, [currentConfession?.categoryId]);
 
   const handleResult = (action: RedemptionAction) => {
     setIsWheelSpinning(false);
@@ -191,7 +196,7 @@ export default function Redeem() {
         <header className="mb-10">
           <div className="flex flex-wrap items-center gap-3 mb-3">
             <div className="inline-flex items-center gap-2 rounded-full border-2 border-[var(--green-glow)] bg-[#f8f6ea] px-4 py-1.5 text-xs font-black tracking-wider text-[var(--green-deep)] shadow-[0_3px_0_var(--green-deep)]">
-              🌱 RUANG PENEBUSAN / REDEEM ROOM
+              🌱 RUANG PENEBUSAN
             </div>
             <span className="text-xs font-mono font-bold tracking-wider text-[#385244] uppercase">
               / TAHAP 02: AKSI EKOLOGIS
@@ -235,7 +240,7 @@ export default function Redeem() {
                   </div>
                   <div>
                     <span className="text-[10px] font-mono font-bold text-[#556e60] uppercase block">
-                      AKSI TERSLESAIKAN (ROOTED)
+                      AKSI TERSELESAIKAN (BERAKAR)
                     </span>
                     <strong className="text-base font-black text-[#2e6b52]">
                       {redeemedHistory.length} Aksi Selesai
@@ -325,7 +330,7 @@ export default function Redeem() {
                 <RedemptionWheel
                   ref={wheelRef}
                   key={currentConfession?.id ?? "empty-wheel"}
-                  actions={REDEMPTION_ACTIONS}
+                  actions={currentCategoryActions}
                   onResult={handleResult}
                   initialSpinCount={currentSpinCount}
                   maxSpins={MAX_REDEMPTION_SPINS}
@@ -476,7 +481,7 @@ export default function Redeem() {
                 </h3>
               </div>
               <span className="text-xs font-mono font-bold text-[#34735a] bg-[#dcf2eb] px-3 py-1.5 rounded-full border border-[#4e9b7c]/25">
-                {redeemedHistory.length} AKSI TERSLESAIKAN
+                {redeemedHistory.length} AKSI TERSELESAIKAN
               </span>
             </div>
 

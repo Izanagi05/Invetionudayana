@@ -81,7 +81,10 @@ html {
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
- 
+  --color-primary: #34735a;
+  --color-primary-foreground: #f8f6ea;
+  --color-foreground: #203028;
+  --color-background: #f8f6ea;
 }
 
 :root {

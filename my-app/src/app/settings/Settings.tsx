@@ -123,7 +123,7 @@ export default function Settings() {
         <header className="mb-10">
           <div className="flex flex-wrap items-center gap-3 mb-3">
             <div className="inline-flex items-center gap-2 rounded-full border-2 border-[var(--green-glow)] bg-[#f8f6ea] px-4 py-1.5 text-xs font-black tracking-wider text-[var(--green-deep)] shadow-[0_3px_0_var(--green-deep)]">
-              ⚙️ RUANG KENDALI / PRIVATE CONTROL ROOM
+              ⚙️ RUANG KENDALI / PENGATURAN PRIBADI
             </div>
             <span className="text-xs font-mono font-bold tracking-wider text-[#385244] uppercase">
               / TAHAP 07: PENGATURAN SISTEM

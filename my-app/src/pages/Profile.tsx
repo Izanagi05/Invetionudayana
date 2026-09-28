@@ -124,7 +124,7 @@ export default function Profile() {
 
                   <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#dcf2eb] text-[#2e6b52] border border-[#4e9b7c]/40 uppercase">
                     <TreePine size={13} />
-                    LEVEL {completedTrees.length + 1} GUARDIAN
+                    TINGKAT {completedTrees.length + 1} PENJAGA BUMI
                   </span>
                 </div>
 
@@ -189,7 +189,7 @@ export default function Profile() {
               <div className="text-2xl sm:text-3xl font-display text-[#15803d]">
                 {userRedemptions.length}{" "}
                 <span className="text-xs font-mono text-[#556e60] font-normal">
-                  quest
+                  aksi
                 </span>
               </div>
               <p className="text-[11px] font-mono text-[#556e60] mt-0.5">
@@ -255,7 +255,7 @@ export default function Profile() {
                   </h3>
                 </div>
                 <p className="text-xs sm:text-sm text-[#385244] font-medium leading-relaxed mb-6">
-                  Selesaikan {REDEMPTIONS_PER_TREE} aksi redemption untuk
+                  Selesaikan {REDEMPTIONS_PER_TREE} aksi penebusan untuk
                   menumbuhkan 1 pohon lestari yang sempurna menjadi hutan virtualmu.
                 </p>
 
@@ -263,7 +263,7 @@ export default function Profile() {
                 <div className="bg-white/80 border-2 border-[#4e9b7c]/30 rounded-2xl p-4 sm:p-5 mb-6">
                   <div className="flex items-center justify-between text-xs font-mono mb-2">
                     <span className="text-[#34735a] font-black uppercase tracking-wider">
-                      STAGE {currentTreeProgress.stage} DARI 5
+                      TAHAP {currentTreeProgress.stage} DARI 5
                     </span>
                     <span className="text-[#2e6b52] font-black">
                       {currentTreeProgress.progress} / {REDEMPTIONS_PER_TREE} AKSI (
@@ -326,7 +326,7 @@ export default function Profile() {
                       </div>
                       <div>
                         <h4 className="font-bold text-sm text-[#203028] group-hover:text-[#4e9b7c] transition-colors leading-tight">
-                          Tebus Karma &amp; Putar Wheel
+                          Tebus Dosa &amp; Putar Roda
                         </h4>
                         <p className="text-[11px] text-[#556e60] mt-0.5">
                           Jalankan aksi pemulihan ekologis

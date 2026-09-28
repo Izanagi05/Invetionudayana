@@ -5,6 +5,7 @@ import ConfessionResult from "../components/ConfessionResult";
 import {
   CONFESSION_CATEGORIES,
   createConfession,
+  detectCategoryFromText,
   type Confession,
 } from "../lib/confessions";
 import { getCurrentUser } from "../lib/auth";
@@ -30,18 +31,18 @@ export default function Confess() {
       <AppNav username={user.username} />
       <div className="confess-content">
         <a className="confess-back" href="/home">
-          <ArrowLeft size={14} /> BACK TO OVERVIEW
+          <ArrowLeft size={14} /> KEMBALI KE BERANDA
         </a>
         <div className="confess-layout">
           <section className="confess-intro" aria-labelledby="confess-title">
             <div className="app-kicker">
-              <span /> CONFESSION ROOM / INPUT 01
+              <span /> RUANG PENGAKUAN / INPUT 01
             </div>
-            <p className="app-index">KARMA ENGINE / 02</p>
+            <p className="app-index">MESIN KARMA / 02</p>
             <h1 id="confess-title">
-              NAME THE
+              SEBUTKAN
               <br />
-              <span>WEIGHT.</span>
+              <span>BEBANMU.</span>
             </h1>
             <p className="app-welcome-copy">
               Tidak ada pengadilan di sini. Cukup satu pilihan jujur untuk
@@ -50,8 +51,8 @@ export default function Confess() {
             <div className="confess-scale-mark" aria-hidden="true">
               <Scale size={32} />
               <div>
-                <span>THE SCALE IS LISTENING</span>
-                <strong>NO LECTURES / JUST KARMA</strong>
+                <span>TIMBANGAN MENDENGAR</span>
+                <strong>TANPA PENGHAKIMAN / HANYA KARMA</strong>
               </div>
             </div>
           </section>
@@ -84,6 +85,23 @@ function ConfessionForm({ username, onSubmit }: ConfessionFormProps) {
   const [selectedId, setSelectedId] = useState("");
   const [customText, setCustomText] = useState("");
   const [error, setError] = useState("");
+  const [autoDetectedName, setAutoDetectedName] = useState<string | null>(null);
+
+  const handleCustomTextChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const text = event.target.value;
+    setCustomText(text);
+    setError("");
+
+    if (text.trim().length >= 3) {
+      const detected = detectCategoryFromText(text);
+      if (detected) {
+        setSelectedId(detected.id);
+        setAutoDetectedName(detected.name);
+        return;
+      }
+    }
+    setAutoDetectedName(null);
+  };
 
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -116,11 +134,11 @@ function ConfessionForm({ username, onSubmit }: ConfessionFormProps) {
   return (
     <form className="confess-form" onSubmit={submit}>
       <div className="confess-form-head">
-        <span>SELECT YOUR SUSPECT</span>
+        <span>PILIH KATEGORI DOSA</span>
         <span>01 / 03</span>
       </div>
       <fieldset>
-        <legend>WHAT KIND OF SIN ARE WE TALKING ABOUT?</legend>
+        <legend>DOSA LINGKUNGAN APA YANG KAMU LAKUKAN?</legend>
         <div className="category-grid">
           {CONFESSION_CATEGORIES.map((category, index) => (
             <label
@@ -134,6 +152,7 @@ function ConfessionForm({ username, onSubmit }: ConfessionFormProps) {
                 checked={selectedId === category.id}
                 onChange={() => {
                   setSelectedId(category.id);
+                  setAutoDetectedName(null);
                   setError("");
                 }}
               />
@@ -151,7 +170,7 @@ function ConfessionForm({ username, onSubmit }: ConfessionFormProps) {
       </fieldset>
       <div className="custom-confession">
         <label htmlFor="custom-confession">
-          <span>OR WRITE YOUR OWN CONFESSION</span>
+          <span>ATAU TULIS PENGAKUANMU SENDIRI</span>
           <small>
             {customText.length}/{MAX_CUSTOM_LENGTH}
           </small>
@@ -161,11 +180,13 @@ function ConfessionForm({ username, onSubmit }: ConfessionFormProps) {
           value={customText}
           maxLength={MAX_CUSTOM_LENGTH}
           placeholder="Aku mengaku bahwa..."
-          onChange={(event) => {
-            setCustomText(event.target.value);
-            setError("");
-          }}
+          onChange={handleCustomTextChange}
         />
+        {autoDetectedName && (
+          <p style={{ color: "#34735a", fontWeight: 700, fontSize: "0.8rem", margin: "4px 0" }}>
+            ✨ Kategori terdeteksi dari kata kunci: <strong>{autoDetectedName}</strong>
+          </p>
+        )}
         <p>Opsional. Pilihan kategori tetap menentukan bobot Karma Debt.</p>
       </div>
       {error && (
@@ -174,12 +195,11 @@ function ConfessionForm({ username, onSubmit }: ConfessionFormProps) {
         </p>
       )}
       <button className="confess-submit" type="submit">
-        <span>SUBMIT CONFESSION</span>
+        <span>KIRIM PENGAKUAN</span>
         <ArrowRight size={16} />
       </button>
       <p className="confess-privacy">
-        <Feather size={13} /> Saved privately in this browser. No one else is
-        watching.
+        <Feather size={13} /> Tersimpan secara privat di peramban ini. Tidak ada yang menghakimi.
       </p>
     </form>
   );

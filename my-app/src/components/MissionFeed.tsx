@@ -278,7 +278,7 @@ function AchievementCard({ item, index }: { item: Achievement; index: number }) 
 
 function ScrollColumn({
   items,
-  speed = 40,
+  speed = 14,
   reversed = false,
 }: {
   items: Achievement[];
@@ -322,6 +322,8 @@ function ScrollColumn({
       style={{ overflow: "hidden", flex: 1, minWidth: 0 }}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
+      onTouchStart={() => setPaused(true)}
+      onTouchEnd={() => setPaused(false)}
     >
       <div ref={colRef} style={{ willChange: "transform" }}>
         {doubled.map((item, i) => (
@@ -452,13 +454,13 @@ export default function MissionFeed() {
           }}
         >
           <div className="h-full overflow-hidden flex flex-col">
-            <ScrollColumn items={col1} speed={38} reversed={false} />
+            <ScrollColumn items={col1} speed={14} reversed={false} />
           </div>
           <div className="hidden md:flex h-full overflow-hidden flex-col">
-            <ScrollColumn items={col2} speed={50} reversed={true} />
+            <ScrollColumn items={col2} speed={18} reversed={true} />
           </div>
           <div className="hidden lg:flex h-full overflow-hidden flex-col">
-            <ScrollColumn items={col3} speed={43} reversed={false} />
+            <ScrollColumn items={col3} speed={15} reversed={false} />
           </div>
         </div>
       </div>

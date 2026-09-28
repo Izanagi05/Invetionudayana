@@ -24,6 +24,7 @@ import { getCurrentUser } from "../lib/auth";
 import {
   CONFESSION_CATEGORIES,
   createConfession,
+  detectCategoryFromText,
   getConfessions,
   type Confession,
 } from "../lib/confessions";
@@ -55,7 +56,7 @@ const DUMMY_COMMUNITY_CONFESSIONS: WallConfession[] = [
     id: "dummy-ac-seharian",
     username: "nightjar_eco",
     categoryId: "energy",
-    categoryLabel: "ENERGY GOBLIN",
+    categoryLabel: "DOSA ENERGI",
     confession:
       "Aku membiarkan AC menyala semalaman padahal cuaca sudah hujan dingin, karena selimut terasa terlalu nyaman.",
     karmaDebt: 30,
@@ -70,7 +71,7 @@ const DUMMY_COMMUNITY_CONFESSIONS: WallConfession[] = [
     id: "dummy-kantong-plastik",
     username: "moss_walker",
     categoryId: "plastic",
-    categoryLabel: "PLASTIC HABIT",
+    categoryLabel: "DOSA SAMPAH",
     confession:
       "Aku mengambil tiga kantong kresek di minimarket untuk belanjaan yang sebenarnya cukup digenggam satu tangan.",
     karmaDebt: 8,
@@ -85,7 +86,7 @@ const DUMMY_COMMUNITY_CONFESSIONS: WallConfession[] = [
     id: "dummy-nasi-kulkas",
     username: "riverstone_99",
     categoryId: "food",
-    categoryLabel: "FOOD WASTE",
+    categoryLabel: "DOSA MAKANAN",
     confession:
       "Sisa nasi di kotak makan masih kusimpan di kulkas selama tiga minggu karena malas mencucinya.",
     karmaDebt: 20,
@@ -100,7 +101,7 @@ const DUMMY_COMMUNITY_CONFESSIONS: WallConfession[] = [
     id: "dummy-mobil-minimarket",
     username: "sunpatch_auto",
     categoryId: "transport",
-    categoryLabel: "CAR COMFORT",
+    categoryLabel: "DOSA TRANSPORTASI",
     confession:
       "Aku menyalakan mesin mobil hanya untuk membeli kopi ke minimarket yang jaraknya 200 meter dari pagar rumah.",
     karmaDebt: 25,
@@ -114,8 +115,8 @@ const DUMMY_COMMUNITY_CONFESSIONS: WallConfession[] = [
   {
     id: "dummy-sedotan-boba",
     username: "bubble_tea_addict",
-    categoryId: "plastic",
-    categoryLabel: "PLASTIC HABIT",
+    categoryId: "waste",
+    categoryLabel: "DOSA SAMPAH",
     confession:
       "Beli minuman boba tiga hari berturut-turut dan selalu minta sedotan plastik tebal baru setiap transaksi.",
     karmaDebt: 15,
@@ -129,15 +130,60 @@ const DUMMY_COMMUNITY_CONFESSIONS: WallConfession[] = [
   {
     id: "dummy-shower-lama",
     username: "singing_shower",
-    categoryId: "energy",
-    categoryLabel: "WATER WASTE",
+    categoryId: "water",
+    categoryLabel: "DOSA AIR",
     confession:
       "Mandi air panas 35 menit sambil melamun seolah sedang syuting video klip di bawah air terjun.",
     karmaDebt: 22,
     impactPercent: 60,
     level: "HIGH",
-    joke: "Vokalis hebat, tapi meteran air bersih dan tabung gas pemanasmu sedang menangis.",
+    joke: "Vokalis hebat, tapi meteran air bersih dan tabung pemanasmu sedang menangis.",
     createdAt: new Date("2026-09-08T06:50:00.000Z").toISOString(),
+    redeemed: false,
+    isMock: true,
+  },
+  {
+    id: "dummy-flash-sale",
+    username: "cart_hoarder",
+    categoryId: "consumption",
+    categoryLabel: "DOSA KONSUMSI",
+    confession:
+      "Checkout 4 baju diskon di toko online karena promo midnight sale, sampai sekarang belum pernah dipakai sama sekali.",
+    karmaDebt: 22,
+    impactPercent: 62,
+    level: "HIGH",
+    joke: "Keranjang belanjamu penuh kepuasan sesaat, tapi lemarimu sesak napas.",
+    createdAt: new Date("2026-09-10T14:20:00.000Z").toISOString(),
+    redeemed: false,
+    isMock: true,
+  },
+  {
+    id: "dummy-cloud-spam",
+    username: "digital_clutter",
+    categoryId: "digital",
+    categoryLabel: "DOSA DIGITAL",
+    confession:
+      "Menimbun lebih dari 4.000 email promosi dan puluhan video rekaman lama tak terpakai di cloud drive.",
+    karmaDebt: 15,
+    impactPercent: 45,
+    level: "MEDIUM",
+    joke: "Data center di benua seberang bekerja lembur hanya untuk menyimpan email diskon tahun 2022.",
+    createdAt: new Date("2026-09-12T09:10:00.000Z").toISOString(),
+    redeemed: false,
+    isMock: true,
+  },
+  {
+    id: "dummy-tanaman-layu",
+    username: "forgetful_gardener",
+    categoryId: "nature",
+    categoryLabel: "DOSA ALAM",
+    confession:
+      "Beli tanaman sukulen dan monstera cantik buat estetika meja kerja, tapi lupa disiram dua minggu sampai daunnya menguning kering.",
+    karmaDebt: 20,
+    impactPercent: 55,
+    level: "MEDIUM",
+    joke: "Tanamanmu di meja sudah mulai menulis surat wasiat minta pertolongan darurat.",
+    createdAt: new Date("2026-09-14T16:45:00.000Z").toISOString(),
     redeemed: false,
     isMock: true,
   },
@@ -158,6 +204,22 @@ export default function Home() {
     CONFESSION_CATEGORIES[0],
   );
   const [customText, setCustomText] = useState("");
+  const [autoDetectedCategory, setAutoDetectedCategory] = useState<string | null>(null);
+
+  const handleCustomTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const text = e.target.value;
+    setCustomText(text);
+
+    if (text.trim().length >= 3) {
+      const detected = detectCategoryFromText(text);
+      if (detected) {
+        setSelectedCategory(detected);
+        setAutoDetectedCategory(detected.name);
+        return;
+      }
+    }
+    setAutoDetectedCategory(null);
+  };
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [newResultModal, setNewResultModal] = useState<Confession | null>(null);
   const [selectedWallConfession, setSelectedWallConfession] =
@@ -333,7 +395,10 @@ export default function Home() {
                             ? "bg-[#4e9b7c] text-white border-2 border-[#34735a] shadow-[0_3px_0_#2b5c49] cursor-pointer"
                             : "bg-[#dcf2eb] text-[#203028] border-2 border-[#4e9b7c]/25 hover:border-[#4e9b7c] hover:bg-[#d5ede4] cursor-pointer"
                       }`}
-                      onClick={() => setSelectedCategory(cat)}
+                      onClick={() => {
+                        setSelectedCategory(cat);
+                        setAutoDetectedCategory(null);
+                      }}
                     >
                       <span>{cat.label}</span>
                       <small className="opacity-80">+{cat.karmaDebt}</small>
@@ -341,6 +406,14 @@ export default function Home() {
                   );
                 })}
               </div>
+
+              {/* Auto-detected Keyword Indicator */}
+              {autoDetectedCategory && (
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#dcf2eb] border border-[#4e9b7c]/40 text-[11px] font-bold text-[#34735a] self-start transition-all">
+                  <Sparkles size={12} className="text-[#4e9b7c] animate-pulse" />
+                  <span>Kategori terdeteksi dari kata kunci: <strong className="text-[#203028]">{autoDetectedCategory}</strong></span>
+                </div>
+              )}
 
               {/* Confession Textarea */}
               <div className="flex flex-col gap-3">
@@ -352,7 +425,7 @@ export default function Home() {
                   }`}
                   value={customText}
                   disabled={isSubmitting || isMaxKarma}
-                  onChange={(e) => setCustomText(e.target.value)}
+                  onChange={handleCustomTextChange}
                   placeholder={
                     isMaxKarma
                       ? "Timbangan penuh (100 PTS). Selesaikan aksi penebusan untuk membuka kembali form pengakuan."
@@ -796,7 +869,7 @@ export default function Home() {
                       size={14}
                       fill={isReacted ? "currentColor" : "none"}
                     />
-                    <span>{isReacted ? "Terasa" : "Relate"}</span>
+                    <span>{isReacted ? "Terasa" : "Sepaham"}</span>
                   </button>
 
                   <span className="inline-flex items-center gap-1 text-xs text-[#556e60] font-medium">
@@ -871,8 +944,8 @@ export default function Home() {
           },
         ]}
         navLinks={[
-          { label: "Overview", href: "/home" },
-          { label: "Tebus Karma", href: "/redeem" },
+          { label: "Beranda", href: "/home" },
+          { label: "Tebus Dosa", href: "/redeem" },
           { label: "Pohon Virtual", href: "/tree" },
           { label: "Riwayat", href: "/history" },
           { label: "Pengaturan", href: "/settings" },

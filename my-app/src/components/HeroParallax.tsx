@@ -2223,6 +2223,16 @@ export default function HeroParallax() {
       );
     }, []);
 
+  const handleScrollDown = useCallback(() => {
+    const nextSection =
+      document.getElementById("tentang") || document.querySelector("section");
+    if (nextSection) {
+      nextSection.scrollIntoView({ behavior: "smooth" });
+    } else {
+      window.scrollTo({ top: window.innerHeight * 0.9, behavior: "smooth" });
+    }
+  }, []);
+
   // ==========================================================================
   // PARALLAX
   //
@@ -2586,9 +2596,12 @@ export default function HeroParallax() {
               "0 1px 6px rgba(10,40,25,0.45)",
           }}
         >
-          Tarik kartu ke neraca,
-          lalu lihat sisi yang
-          lebih berat turun.
+          <span className="hidden lg:inline">
+            Tarik kartu ke neraca, lalu lihat sisi yang lebih berat turun.
+          </span>
+          <span className="inline lg:hidden">
+            Refleksikan dampak ekologismu dan pulihkan keseimbangan bumi.
+          </span>
         </p>
       </div>
 
@@ -2711,10 +2724,15 @@ export default function HeroParallax() {
             RESET
         ================================================================== */}
 
+        {/* ==================================================================
+            RESET BUTTON (DESKTOP)
+        ================================================================== */}
+
         <button
           onClick={
             handleReset
           }
+          className="hidden lg:inline-flex"
           style={{
             background:
               "rgba(248,246,234,0.85)",
@@ -2750,9 +2768,6 @@ export default function HeroParallax() {
             boxShadow:
               "0 2px 8px rgba(32,48,40,0.14)",
 
-            display:
-              "inline-flex",
-
             alignItems:
               "center",
 
@@ -2763,6 +2778,24 @@ export default function HeroParallax() {
           }}
         >
           <span style={{ fontSize: 13, lineHeight: 1 }}>↺</span> atur ulang neraca
+        </button>
+
+        {/* ==================================================================
+            SCROLL DOWN INDICATOR / CTA (MOBILE / TABLET RESPONSIVE)
+        ================================================================== */}
+
+        <button
+          type="button"
+          onClick={
+            handleScrollDown
+          }
+          className="inline-flex lg:hidden items-center gap-2 px-4 py-2 rounded-full border border-[#4e9b7c]/40 bg-[#f8f6ea]/95 backdrop-blur-md shadow-[0_3px_12px_rgba(32,48,40,0.2)] text-[#203028] text-xs font-bold transition-all active:scale-95 cursor-pointer"
+          aria-label="Gulir ke bawah untuk mulai menjelajah"
+        >
+          <span>Gulir ke bawah</span>
+          <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#34735a] text-white text-[10px] animate-bounce">
+            ↓
+          </span>
         </button>
       </div>
       

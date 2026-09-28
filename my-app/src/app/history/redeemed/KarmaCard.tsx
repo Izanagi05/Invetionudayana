@@ -64,7 +64,7 @@ export default function KarmaCard({
       {/* Top Header */}
       <div className="flex items-center justify-between text-xs font-mono font-bold text-[#34735a]">
         <span className="flex items-center gap-1.5">
-          <Leaf size={14} className="text-[#4e9b7c]" /> KARMA BUMI CARD
+          <Leaf size={14} className="text-[#4e9b7c]" /> KARTU KARMA BUMI
         </span>
         <span className="bg-white/80 px-2.5 py-0.5 rounded-full border border-[#4e9b7c]/20">
           AKSI #{String(achievementNumber).padStart(2, "0")} / {String(achievementTotal).padStart(2, "0")}

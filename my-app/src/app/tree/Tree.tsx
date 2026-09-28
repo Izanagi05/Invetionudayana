@@ -31,11 +31,11 @@ import TreeVisual from "./TreeVisual";
 import "../../style/home.css";
 
 const STAGE_LABELS_ID: Record<TreeStage, string> = {
-  seed: "Benih (Seed)",
-  sprout: "Tunas Muda (Sprout)",
-  growing: "Bertumbuh (Growing)",
-  mature: "Pohon Rindang (Mature)",
-  bloom: "Mekar Sempurna (Bloom)",
+  seed: "Benih",
+  sprout: "Tunas Muda",
+  growing: "Bertumbuh",
+  mature: "Pohon Rindang",
+  bloom: "Mekar Sempurna",
 };
 
 const TREE_SPECIES_NAMES = [
@@ -111,7 +111,7 @@ export default function Tree() {
         <header className="mb-10">
           <div className="flex flex-wrap items-center gap-3 mb-3">
             <div className="inline-flex items-center gap-2 rounded-full border-2 border-[var(--green-glow)] bg-[#f8f6ea] px-4 py-1.5 text-xs font-black tracking-wider text-[var(--green-deep)] shadow-[0_3px_0_var(--green-deep)]">
-              🌳 LIVING ARCHIVE / TAHAP 03
+              🌳 ARSIP HIDUP / TAHAP 03
             </div>
             <span className="text-xs font-mono font-bold tracking-wider text-[#385244] uppercase">
               / SISTEM PERTUMBUHAN POHON V.01
@@ -140,7 +140,7 @@ export default function Tree() {
                   </div>
                   <div>
                     <span className="text-[10px] font-mono font-bold text-[#556e60] uppercase block">
-                      POHON SELESAI (ACHIEVEMENTS)
+                      POHON SELESAI (PENCAPAIAN)
                     </span>
                     <strong className="text-base font-black text-[#203028]">
                       {completedTrees.length} Pohon Lestari
@@ -156,7 +156,7 @@ export default function Tree() {
                   </div>
                   <div>
                     <span className="text-[10px] font-mono font-bold text-[#556e60] uppercase block">
-                      AKSI DITANAM (ROOTED DEEDS)
+                      AKSI DITANAM (AKSI BERAKAR)
                     </span>
                     <strong className="text-base font-black text-[#2e6b52]">
                       {progress.redeemedCount} Aksi Tertanam
@@ -233,7 +233,7 @@ export default function Tree() {
                   className="py-3.5 px-6 rounded-2xl bg-[#4e9b7c] hover:bg-[#3d8568] text-white font-bold text-xs sm:text-sm tracking-wider uppercase border-2 border-[#34735a] shadow-[0_4px_0_#2b5c49] active:translate-y-0.5 active:shadow-[0_2px_0_#2b5c49] flex items-center gap-2 transition-all cursor-pointer"
                 >
                   <Sparkles size={16} />
-                  <span>TEBUS DOSA DI REDEEM</span>
+                  <span>TEBUS DOSA SEKARANG</span>
                 </a>
                 <a
                   href="/history/redeemed"
@@ -370,14 +370,14 @@ export default function Tree() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-[#4e9b7c]/20">
             <div>
               <span className="text-[10px] font-mono font-bold tracking-widest text-[#34735a] uppercase block">
-                PLOT HUTAN KEHIDUPAN (THE LIVING FOREST)
+                PLOT HUTAN KEHIDUPAN
               </span>
               <h3 className="font-display text-2xl text-[#203028]">
                 EKOSISTEM YANG TERUS BERTUMBUH
               </h3>
             </div>
             <span className="text-xs font-mono font-bold text-[#385244] bg-white/80 px-3.5 py-1.5 rounded-full border border-[#4e9b7c]/20 self-start sm:self-auto">
-              TOTAL DEEDS: {progress.redeemedCount} AKSI
+              TOTAL AKSI: {progress.redeemedCount} TERTANAM
             </span>
           </div>
 
@@ -440,7 +440,7 @@ export default function Tree() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-[#4e9b7c]/20">
             <div>
               <span className="text-[10px] font-mono font-bold tracking-widest text-[#34735a] uppercase block">
-                KOLEKSI POHON SELESAI (ACHIEVEMENTS)
+                KOLEKSI POHON SELESAI (PENCAPAIAN)
               </span>
               <h3
                 id="tree-achievements-title"
@@ -480,7 +480,7 @@ export default function Tree() {
                 href="/redeem"
                 className="py-3 px-6 rounded-2xl bg-[#4e9b7c] hover:bg-[#3d8568] text-white font-bold text-xs tracking-wider uppercase border-2 border-[#34735a] shadow-[0_3px_0_#2b5c49] transition-all cursor-pointer"
               >
-                MULAI MENEBUS DI REDEEM →
+                MULAI TEBUS DOSA →
               </a>
             </div>
           )}

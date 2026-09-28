@@ -84,15 +84,15 @@ export default function Tentang() {
 
       <div className="app-content" style={{ paddingBottom: '6rem', paddingTop: '2rem', position: 'relative', zIndex: 1 }}>
         <a className="confess-back" href="/" style={{ display: 'inline-flex', marginBottom: '2rem', color: 'var(--text-secondary)' }}>
-          <ArrowLeft size={14} /> BACK TO HOME
+          <ArrowLeft size={14} /> KEMBALI KE BERANDA
         </a>
 
         <section className="app-welcome" id="overview" aria-labelledby="tentang-title" style={{ padding: 0, border: 'none', background: 'transparent', marginBottom: '5rem', width: '100%' }}>
           <div style={{ width: '100%' }}>
             <div className="app-kicker" style={{ color: 'var(--green-glow)' }}>
-              <span style={{ backgroundColor: 'var(--green-glow)' }} /> KARMA BUMI: THE ECO CONFESSION ENGINE
+              <span style={{ backgroundColor: 'var(--green-glow)' }} /> KARMA BUMI: MESIN PENGAKUAN DOSA EKOLOGIS
             </div>
-            <p className="app-index" style={{ color: 'var(--amber-sin)' }}>GOING GREEN THROUGH SMART DIGITAL SOLUTIONS</p>
+            <p className="app-index" style={{ color: 'var(--amber-sin)' }}>AKSI NYATA HIJAU LEWAT SOLUSI DIGITAL CERDAS</p>
             <h1 id="tentang-title" style={{ width: '100%', color: 'var(--text-primary)' }}>
               SIAPA KAMI &<br />
               <span className="accent" style={{ color: 'var(--green-glow)' }}>MENGAPA KAMI ADA.</span>

@@ -20,20 +20,40 @@ const CATEGORY_REAL_IMPACT: Record<
     secondary: "±2,8 kg CO₂ siklus air",
     ecoFact: "Cukup untuk memenuhi kebutuhan minum 1 orang selama 7 bulan.",
   },
-  food: {
-    primary: "±1,4 kg limbah organik",
-    secondary: "±3,5 kg gas metana ekuivalen",
-    ecoFact: "Limbah makanan melepaskan metana yang 25× lebih kuat merusak ozon dibanding CO₂.",
+  waste: {
+    primary: "±12 kemasan/kantong sampah",
+    secondary: "500 tahun proses terurai",
+    ecoFact: "Plastik & limbah anorganik terfragmentasi menjadi mikroplastik yang meracuni tanah dan laut.",
   },
   plastic: {
     primary: "±12 kantong/botol plastik",
     secondary: "500 tahun proses terurai",
     ecoFact: "Plastik terfragmentasi menjadi mikroplastik yang masuk ke rantai makanan laut.",
   },
+  food: {
+    primary: "±1,4 kg limbah organik",
+    secondary: "±3,5 kg gas metana ekuivalen",
+    ecoFact: "Limbah makanan membusuk di TPA dan melepaskan metana yang 25× lebih kuat merusak ozon dibanding CO₂.",
+  },
   transport: {
     primary: "±24 kg emisi karbon CO₂",
     secondary: "±9 L konsumsi bensin fosil",
     ecoFact: "Jarak dekat dengan kendaraan bermesin pembakaran membakar bahan bakar paling tidak efisien.",
+  },
+  consumption: {
+    primary: "±32 kg jejak manufaktur produk",
+    secondary: "±150 L air proses produksi",
+    ecoFact: "Satu helai baju baru membutuhkan ribuan liter air dan menghasilkan limbah tekstil beracun.",
+  },
+  digital: {
+    primary: "±1,8 kWh konsumsi data center",
+    secondary: "±850 gram emisi karbon cloud",
+    ecoFact: "Penyimpanan data cloud global menyumbang jejak karbon setara dengan seluruh industri penerbangan komersial.",
+  },
+  nature: {
+    primary: "±1 m² degradasi area hijau",
+    secondary: "Hilangnya daya serap oksigen",
+    ecoFact: "Satu pohon dewasa mampu menyerap hingga 22 kg CO₂ per tahun dan menyediakan oksigen untuk 2 orang.",
   },
 };
 

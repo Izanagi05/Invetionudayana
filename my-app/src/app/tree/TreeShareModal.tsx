@@ -172,7 +172,7 @@ export default function TreeShareModal({
                     : "KARTU PROGRES POHON VIRTUAL"}
                 </span>
                 <strong className="text-xs font-mono font-black text-[#203028]">
-                  KARMA BUMI / LIVING ARCHIVE
+                  KARMA BUMI / ARSIP HIDUP
                 </strong>
               </div>
             </div>

@@ -97,8 +97,8 @@ export default function History({ initialTab = "unredeemed" }: HistoryProps) {
           <div className="flex flex-wrap items-center gap-3 mb-3">
             <div className="inline-flex items-center gap-2 rounded-full border-2 border-[var(--green-glow)] bg-[#f8f6ea] px-4 py-1.5 text-xs font-black tracking-wider text-[var(--green-deep)] shadow-[0_3px_0_var(--green-deep)]">
               {activeTab === "unredeemed"
-                ? "📜 ARSIP KARMA / UNREDEEMED TRACES"
-                : "📜 ARSIP AKSI LESTARI / REDEEMED ARCHIVE"}
+                ? "📜 ARSIP KARMA AKTIF"
+                : "📜 ARSIP AKSI LESTARI"}
             </div>
             <span className="text-xs font-mono font-bold tracking-wider text-[#385244] uppercase">
               {activeTab === "unredeemed"
@@ -184,7 +184,7 @@ export default function History({ initialTab = "unredeemed" }: HistoryProps) {
                   </div>
                   <div>
                     <span className="text-[10px] font-mono font-bold text-[#556e60] uppercase block">
-                      AKSI TELAH TERTANAM (ROOTED)
+                      AKSI TELAH TERTANAM (BERAKAR)
                     </span>
                     <strong className="text-base font-black text-[#2e6b52]">
                       {redemptions.length} Aksi (-{totalRecovered} PTS)
@@ -350,15 +350,15 @@ export default function History({ initialTab = "unredeemed" }: HistoryProps) {
                     AKAR PERTAMA MENUNGGUMU 🌱
                   </h2>
                   <p className="text-sm text-[#385244] leading-relaxed max-w-md mb-8 font-medium">
-                    Belum ada pengakuan dosa yang selesai ditebus. Kunjungi halaman
-                    Redeem untuk memutar roda takdir dan melakukan aksi pemulihan pertamamu.
+                    Belum ada pengakuan dosa yang selesai ditebus. Kunjungi menu
+                    Tebus Dosa untuk memutar roda takdir dan melakukan aksi pemulihan pertamamu.
                   </p>
                   <div className="flex flex-wrap gap-4 justify-center">
                     <a
                       href="/redeem"
                       className="py-3.5 px-6 rounded-2xl bg-[#4e9b7c] hover:bg-[#3d8568] text-white font-bold text-xs sm:text-sm tracking-wider uppercase border-2 border-[#34735a] shadow-[0_4px_0_#2b5c49] active:translate-y-0.5 active:shadow-[0_2px_0_#2b5c49] transition-all"
                     >
-                      MULAI MENEBUS DI REDEEM
+                      MULAI TEBUS DOSA
                     </a>
                     <button
                       type="button"

@@ -17,23 +17,23 @@ export default function ConfessionResult({
       role="status"
     >
       <div className="result-stamp">
-        <Check size={14} /> CONFESSION LOGGED
+        <Check size={14} /> PENGAKUAN TERCATAT
       </div>
-      <p className="result-label">THE SCALE HAS HEARD YOU</p>
+      <p className="result-label">TIMBANGAN TELAH MENDENGARMU</p>
       <h2 id="confession-result-title">{confession.confession}</h2>
       <div className="result-metrics">
         <div>
-          <span>KARMA DEBT</span>
+          <span>BEBAN KARMA</span>
           <strong>+{confession.karmaDebt}</strong>
         </div>
         <div>
-          <span>IMPACT</span>
+          <span>DAMPAK</span>
           <strong>{confession.impactPercent}%</strong>
         </div>
         <div>
-          <span>LEVEL</span>
+          <span>TINGKAT</span>
           <strong className={`level-${confession.level.toLowerCase()}`}>
-            {confession.level}
+            {confession.level === "HIGH" ? "TINGGI" : confession.level === "MEDIUM" ? "SEDANG" : "RENDAH"}
           </strong>
         </div>
       </div>
@@ -51,7 +51,7 @@ export default function ConfessionResult({
           </span>
         </a>
         <button className="result-reset" type="button" onClick={onReset}>
-          <RotateCcw size={14} /> CONFESS ANOTHER
+          <RotateCcw size={14} /> AKUI DOSA LAIN
         </button>
       </div>
     </section>

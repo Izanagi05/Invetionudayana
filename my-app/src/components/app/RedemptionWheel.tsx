@@ -2,28 +2,39 @@ import { useState, useEffect, useImperativeHandle, forwardRef } from "react";
 import { RotateCw, Sparkles, Compass } from "lucide-react";
 import type { RedemptionAction } from "../../lib/redemptions";
 
-export const ACTION_3D_ICONS: Record<string, { src: string; name: string }> = {
-  "energy-reset": {
-    src: "/3d-assets/icon_energy.jpg",
-    name: "Hemat Energi",
-  },
-  "walk-it-out": {
-    src: "/3d-assets/icon_walk.jpg",
-    name: "Jalan Kaki / Sepeda",
-  },
-  "clean-plate": {
-    src: "/3d-assets/icon_plate.jpg",
-    name: "Habiskan Makanan",
-  },
-  "refill-mode": {
-    src: "/3d-assets/icon_bottle.jpg",
-    name: "Botol / Wadah",
-  },
-  "water-aware": {
-    src: "/3d-assets/icon_water.jpg",
-    name: "Hemat Air",
-  },
+export const CATEGORY_3D_ICONS: Record<string, { src: string; name: string }> = {
+  water: { src: "/3d-assets/icon_water.jpg", name: "Dosa Air" },
+  energy: { src: "/3d-assets/icon_energy.jpg", name: "Dosa Energi" },
+  waste: { src: "/3d-assets/icon_bottle.jpg", name: "Dosa Sampah" },
+  plastic: { src: "/3d-assets/icon_bottle.jpg", name: "Dosa Sampah" },
+  transport: { src: "/3d-assets/icon_walk.jpg", name: "Dosa Transportasi" },
+  food: { src: "/3d-assets/icon_plate.jpg", name: "Dosa Makanan" },
+  consumption: { src: "/3d-assets/icon_consumption.jpg", name: "Dosa Konsumsi" },
+  digital: { src: "/3d-assets/icon_digital.jpg", name: "Dosa Digital" },
+  nature: { src: "/3d-assets/icon_nature.jpg", name: "Dosa Alam" },
 };
+
+export const ACTION_3D_ICONS: Record<string, { src: string; name: string }> = {
+  ...CATEGORY_3D_ICONS,
+  "energy-reset": { src: "/3d-assets/icon_energy.jpg", name: "Hemat Energi" },
+  "walk-it-out": { src: "/3d-assets/icon_walk.jpg", name: "Jalan Kaki / Sepeda" },
+  "clean-plate": { src: "/3d-assets/icon_plate.jpg", name: "Habiskan Makanan" },
+  "refill-mode": { src: "/3d-assets/icon_bottle.jpg", name: "Botol / Wadah" },
+  "water-aware": { src: "/3d-assets/icon_water.jpg", name: "Hemat Air" },
+};
+
+export function getActionIconMeta(action: RedemptionAction): { src: string; name: string } {
+  if (action.iconUrl) {
+    return { src: action.iconUrl, name: action.label };
+  }
+  return (
+    ACTION_3D_ICONS[action.id] ||
+    CATEGORY_3D_ICONS[action.categoryId] || {
+      src: "/3d-assets/icon_water.jpg",
+      name: action.label,
+    }
+  );
+}
 
 export interface RedemptionWheelHandle {
   spin: () => void;
@@ -87,6 +98,26 @@ export const RedemptionWheel = forwardRef<
     isSpinning,
   }));
 
+  const numActions = Math.max(actions.length, 1);
+  const slice = 360 / numActions;
+  const conicGradient =
+    actions.length > 0
+      ? `conic-gradient(from 0deg, ${actions
+          .map((act, i) => {
+            const start = (i * slice).toFixed(2);
+            const end = ((i + 1) * slice).toFixed(2);
+            const color =
+              act.color ||
+              (i % 3 === 0
+                ? "#4e9b7c"
+                : i % 3 === 1
+                  ? "#f8f6ea"
+                  : "#34735a");
+            return `${color} ${start}deg ${end}deg`;
+          })
+          .join(", ")})`
+      : "conic-gradient(from 0deg, #4e9b7c 0deg 360deg)";
+
   return (
     <section
       className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/40 rounded-3xl p-6 sm:p-8 shadow-[0_6px_0_#34735a] flex flex-col justify-between"
@@ -135,19 +166,15 @@ export const RedemptionWheel = forwardRef<
           style={{
             transform: `rotate(${rotation}deg)`,
             transition: "transform 1.6s cubic-bezier(0.16, 1, 0.3, 1)",
-            background:
-              "conic-gradient(from 0deg, #4e9b7c 0deg 72deg, #f8f6ea 72deg 144deg, #34735a 144deg 216deg, #dcf2eb 216deg 288deg, #f5a623 288deg 360deg)",
+            background: conicGradient,
           }}
           aria-label="Roda Aksi Penebusan"
           role="img"
         >
           {/* Ikon 3D Tiap Segmen */}
           {actions.map((action, index) => {
-            const angle = index * (360 / actions.length) + 36;
-            const iconMeta = ACTION_3D_ICONS[action.id] || {
-              src: "/3d-assets/icon_energy.jpg",
-              name: action.label,
-            };
+            const angle = index * slice + slice / 2;
+            const iconMeta = getActionIconMeta(action);
             return (
               <div
                 key={action.id}
@@ -207,22 +234,19 @@ export const RedemptionWheel = forwardRef<
                 : spinsRemaining === 0
                   ? "SISA PUTARAN HABIS (0/3)"
                   : hasActiveQuest
-                    ? `PUTAR ULANG QUEST (SISA ${spinsRemaining}X)`
+                    ? `PUTAR ULANG MISI (SISA ${spinsRemaining}X)`
                     : "PUTAR RODA PENEBUSAN"}
           </span>
         </button>
 
         {/* ── 3D Icons Quick Legend ───────────────────────── */}
-        <div className="grid grid-cols-5 gap-1.5 pt-2 border-t border-[#4e9b7c]/20">
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-2 border-t border-[#4e9b7c]/20">
           {actions.map((act) => {
-            const iconMeta = ACTION_3D_ICONS[act.id] || {
-              src: "/3d-assets/icon_energy.jpg",
-              name: act.label,
-            };
+            const iconMeta = getActionIconMeta(act);
             return (
               <div
                 key={act.id}
-                className="flex flex-col items-center gap-1 p-1 rounded-xl bg-white/70 border border-[#4e9b7c]/25 text-center transition-all hover:bg-white hover:border-[#4e9b7c]"
+                className="flex-1 min-w-[64px] max-w-[84px] flex flex-col items-center gap-1 p-1.5 rounded-xl bg-white/70 border border-[#4e9b7c]/25 text-center transition-all hover:bg-white hover:border-[#4e9b7c]"
                 title={`${act.label}: ${act.detail}`}
               >
                 <img
@@ -230,7 +254,7 @@ export const RedemptionWheel = forwardRef<
                   alt={act.label}
                   className="w-6 h-6 sm:w-7 sm:h-7 rounded-full object-cover border border-[#4e9b7c]/30 shadow-xs"
                 />
-                <span className="text-[9px] font-bold text-[#34735a] leading-none">
+                <span className="text-[9px] font-bold text-[#34735a] leading-tight truncate w-full">
                   +{act.karmaRecovered}p
                 </span>
               </div>

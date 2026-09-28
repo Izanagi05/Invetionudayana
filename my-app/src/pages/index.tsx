@@ -7,6 +7,7 @@ import PlantMascot from "../components/PlantMascot";
 import PlantMascotUtama from "../components/PlantMascotUtama";
 import { AnimatedFooter } from "../components/ui/AnimatedFooter";
 import { CircularTestimonials } from "../components/ui/CircularTestimonials";
+import SlideActionButton from "../components/ui/slide-action-button";
 import { X, Globe, GitBranch, Mail } from "lucide-react";
 
 const CashMindSteps = lazy(() => import("../components/Cashmindsteps"));
@@ -22,12 +23,69 @@ export default function Index() {
           margin={24}
           transitionMs={750}
           sections={[
-            { sectionId: "#hero", dock: "bottom-right" },
-            { sectionId: "#tentang", dock: "bottom-left" },
-            { sectionId: "#mascot", dock: "middle-right" },
-            { sectionId: "#cara-kerja", dock: "bottom-right" },
-            { sectionId: "#komunitas", dock: "bottom-left" },
-            { sectionId: "#footer", dock: "bottom-left" },
+            {
+              sectionId: "#hero",
+              dock: "bottom-right",
+              messages: [
+                "Hai! Aku Sprout 🌱 Coba geser kartu ke neraca buat timbang kebiasaanmu!",
+                "Penasaran seberapa berat dosamu? Yuk timbang dulu di neraca!",
+                "Setiap pilihan kecilmu punya bobot karma bagi bumi lho~",
+              ],
+            },
+            {
+              sectionId: "#tentang",
+              dock: "bottom-left",
+              messages: [
+                "Tenang aja, di sini aman kok. Kami nggak bakal menghakimi dosamu 🌿",
+                "Mengakui kesalahan ekologis itu awal yang baik buat memulihkan bumi!",
+                "Bumi butuh kejujuran kita, bukan kesempurnaan semata 🌱",
+              ],
+            },
+            {
+              sectionId: "#mascot",
+              dock: "middle-right",
+              messages: [
+                "Nah, ini dia aku! Sprout yang bakal jagain pohon virtualmu 🌿",
+                "Ayo klik atau sapa aku! Aku bakal terus nemenin perjalananmu 🌱",
+                "Kenalan juga sama tim hebat di balik Karma Bumi di bawah ini ya!",
+              ],
+            },
+            {
+              sectionId: "#cara-kerja",
+              dock: "bottom-right",
+              messages: [
+                "Simpel banget kok: Akui dosamu, putar roda takdir, lalu selesaikan aksinya!",
+                "Roda takdir bakal pilihin misi pemulihan yang paling pas buat kamu 🌱",
+                "Setiap bukti aksi nyata bakal langsung bikin pohonmu makin subur!",
+              ],
+            },
+            {
+              sectionId: "#komunitas",
+              dock: "bottom-left",
+              messages: [
+                "Keren banget! Ribuan teman pejuang bumi udah nebus dosanya hari ini 🔥",
+                "Lihat deh aksi nyata mereka. Giliran kamu buat bikin dampak positif!",
+                "Bersama-sama, aksi kecil kita jadi gerakan besar buat bumi 🌱",
+              ],
+            },
+            {
+              sectionId: "#cta",
+              dock: "bottom-left",
+              messages: [
+                "Tunggu apa lagi? Geser tombolnya dan mulai pengakuan pertamamu! 🚀",
+                "Satu geseran kecil untukmu, satu nafas segar untuk bumi 🌱",
+                "Pohon virtualmu udah nggak sabar pengen tumbuh mekar bareng kamu!",
+              ],
+            },
+            {
+              sectionId: "#footer",
+              dock: "bottom-left",
+              messages: [
+                "Sampai ketemu di portal pengakuan! Jangan lupa rawat bumi ya 🌱",
+                "Terima kasih udah peduli sama bumi hari ini! Salam lestari 🌿",
+                "Ingat selalu prinsip kita: Akui, Tebus, dan Rawat. Sampai jumpa!",
+              ],
+            },
           ]}
         />
         <Navbar />
@@ -224,6 +282,78 @@ export default function Index() {
           <Suspense fallback={<div className="h-96 w-full flex items-center justify-center text-sm font-semibold text-[#385244]">Memuat Aktivitas Komunitas...</div>}>
             <MissionFeed />
           </Suspense>
+        </section>
+
+        {/* ── Section CTA (Call to Action) ─────────────────────────────────── */}
+        <section
+          id="cta"
+          aria-label="Mulai Pengakuan Dosa Ekologis"
+          className="w-full py-10 sm:py-16 md:py-24 scroll-mt-20 md:scroll-mt-24"
+        >
+          <div className="w-[92%] sm:w-[88%] md:w-[80%] mx-auto">
+            <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl md:rounded-[36px] border-2 sm:border-[3px] border-[#34735a] bg-gradient-to-br from-[#f8f6ea] via-[#eaf5ef] to-[#dcf2eb] p-6 sm:p-10 md:p-14 lg:p-16 shadow-[0_6px_0_#34735a] sm:shadow-[0_10px_0_#34735a] text-center flex flex-col items-center justify-center">
+              {/* Background Glows */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-24 left-1/4 w-[320px] sm:w-[500px] h-[220px] sm:h-[300px] rounded-full bg-[#4e9b7c]/15 blur-[60px] sm:blur-[80px]"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-24 right-1/4 w-[280px] sm:w-[420px] h-[200px] sm:h-[260px] rounded-full bg-[#34735a]/10 blur-[50px] sm:blur-[70px]"
+              />
+
+              {/* Top Badge */}
+              <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-[#4e9b7c]/40 bg-white/90 px-3.5 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-bold tracking-wider text-[#34735a] uppercase mb-4 sm:mb-6 shadow-xs">
+                <span>🌱</span>
+                <span>LANGKAH AWAL PEMULIHAN BUMI</span>
+              </div>
+
+              {/* Heading */}
+              <h2 className="font-display text-[22px] sm:text-3xl md:text-4xl lg:text-5xl text-[#203028] max-w-3xl leading-[1.25] sm:leading-tight mb-3 sm:mb-4 px-1 uppercase tracking-tight">
+                SIAP MENGAKUI DOSA &amp;<br className="hidden sm:inline" /> MEMULIHKAN ALAM?
+              </h2>
+
+              {/* Subheading */}
+              <p className="max-w-2xl text-xs sm:text-sm md:text-base text-[#385244] font-medium leading-relaxed mb-6 sm:mb-8 px-1">
+                Setiap kebiasaan kecil punya dampak besar bagi bumi. Geser tombol di bawah untuk memulai refleksi ekologismu, tebus dosamu, dan saksikan pohon virtualmu tumbuh mekar.
+              </p>
+
+              {/* Interactive Slide Action Button */}
+              <div className="w-full flex flex-col items-center gap-3 sm:gap-4">
+                <SlideActionButton
+                  completeLabel="Membuka Pintu Pengakuan... 🌱"
+                  threshold={0.75}
+                  resetDelay={2000}
+                  onComplete={() => {
+                    setTimeout(() => {
+                      window.location.assign("/login");
+                    }, 500);
+                  }}
+                  className="w-full max-w-[310px] sm:max-w-md h-14 sm:h-16 bg-[#34735a]/10 border-2 border-[#34735a] shadow-[0_3px_0_#34735a] sm:shadow-[0_4px_0_#34735a] text-[#203028]"
+                  fillClassName="bg-[#4e9b7c]"
+                  thumbClassName="bg-[#34735a] text-[#f8f6ea] hover:bg-[#203028] shadow-[0_2px_6px_rgba(0,0,0,0.2)]"
+                >
+                  <span className="font-bold text-xs sm:text-sm tracking-wide text-[#203028]">
+                    <span className="sm:hidden">Geser untuk Mulai →</span>
+                    <span className="hidden sm:inline">Geser untuk Mulai Mengaku →</span>
+                  </span>
+                </SlideActionButton>
+
+                {/* Sub-note Badges */}
+                <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-[10.5px] sm:text-xs font-mono font-bold text-[#34735a] mt-1 sm:mt-2">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-white/85 border border-[#4e9b7c]/30 shadow-2xs">
+                    ✦ 100% Anonim
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-white/85 border border-[#4e9b7c]/30 shadow-2xs">
+                    ✦ <span className="hidden sm:inline">Berbasis </span>Aksi Nyata
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-white/85 border border-[#4e9b7c]/30 shadow-2xs">
+                    ✦ Pohon <span className="hidden sm:inline">Tumbuh </span>Nyata
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
 
       </div>

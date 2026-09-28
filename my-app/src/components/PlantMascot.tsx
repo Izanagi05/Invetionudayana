@@ -2919,12 +2919,38 @@ export default function PlantMascot({
             "smile",
           )
         }
-        onClick={() =>
+        onClick={() => {
           setExpression(
             "o",
             850,
-          )
-        }
+          );
+          const activeId =
+            lastActiveSectionRef.current;
+          const activeIdx =
+            sections.findIndex(
+              (s) =>
+                s.sectionId ===
+                activeId,
+            );
+          const activeSection =
+            activeIdx >= 0
+              ? sections[activeIdx]
+              : sections[0];
+          if (activeSection) {
+            showCard(
+              pickMessage(
+                activeSection,
+                Math.max(
+                  0,
+                  activeIdx,
+                ),
+              ),
+              activeSection.dock,
+              currentPositionRef.current.x,
+              currentPositionRef.current.y,
+            );
+          }
+        }}
         role="img"
         aria-label="Sprout mascot"
         title="Hello! I'm Sprout 🌱"

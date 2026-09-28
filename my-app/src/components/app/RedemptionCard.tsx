@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { Confession } from "../../lib/confessions";
 import type { RedemptionAction } from "../../lib/redemptions";
+import { getActionIconMeta } from "./RedemptionWheel";
 
 export type RedemptionFlow =
   | "proof"
@@ -48,6 +49,7 @@ export default function RedemptionCard({
 }: RedemptionCardProps) {
   const isChecking = flow === "checking";
   const isFinished = flow === "verified" || flow === "completed";
+  const iconMeta = getActionIconMeta(action);
 
   return (
     <section
@@ -97,17 +99,7 @@ export default function RedemptionCard({
           <div className="flex items-start gap-3.5">
             <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden border-2 border-[#34735a] bg-white shadow-[0_3px_0_#34735a] shrink-0 p-0.5">
               <img
-                src={
-                  action.id === "energy-reset"
-                    ? "/3d-assets/icon_energy.jpg"
-                    : action.id === "walk-it-out"
-                      ? "/3d-assets/icon_walk.jpg"
-                      : action.id === "clean-plate"
-                        ? "/3d-assets/icon_plate.jpg"
-                        : action.id === "refill-mode"
-                          ? "/3d-assets/icon_bottle.jpg"
-                          : "/3d-assets/icon_water.jpg"
-                }
+                src={iconMeta.src}
                 alt={action.label}
                 className="w-full h-full object-cover rounded-xl"
               />
@@ -311,7 +303,7 @@ export default function RedemptionCard({
               <p className="text-xs text-[#166534] font-medium mt-0.5">
                 {flow === "verified"
                   ? "Menghubungkan aksi ke akar pohon virtualmu..."
-                  : "Aksimu telah memperkuat pohon virtual di halaman Tree. Terima kasih telah merawat bumi!"}
+                  : "Aksimu telah memperkuat pohon virtual di halaman Pohon. Terima kasih telah merawat bumi!"}
               </p>
             </div>
           </div>

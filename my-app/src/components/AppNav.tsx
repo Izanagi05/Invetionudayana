@@ -84,7 +84,7 @@ export default function AppNav({ username }: AppNavProps) {
 
   const links = [
     {
-      label: "Overview",
+      label: "Beranda",
       href: "/home",
       active:
         !isRedeemPage &&
@@ -94,10 +94,10 @@ export default function AppNav({ username }: AppNavProps) {
         !isSettingsPage &&
         !isProfilePage,
     },
-    { label: "Redeem", href: "/redeem", active: isRedeemPage },
-    { label: "Tree", href: "/tree", active: isTreePage },
+    { label: "Tebus Dosa", href: "/redeem", active: isRedeemPage },
+    { label: "Pohon", href: "/tree", active: isTreePage },
     {
-      label: "History",
+      label: "Riwayat",
       href: "/history",
       active: isHistoryPage,
     },
@@ -231,7 +231,7 @@ export default function AppNav({ username }: AppNavProps) {
                         </div>
                       </div>
                       <div className="mt-2 pt-1.5 border-t border-[#4e9b7c]/15 flex items-center justify-between text-[10px] font-mono">
-                        <span className="text-[#4a6857]">ROLE:</span>
+                        <span className="text-[#4a6857]">PERAN:</span>
                         <span className="font-bold text-[#34735a] bg-[#dcf2eb] px-1.5 py-0.5 rounded">
                           🌱 Peziarah Bumi
                         </span>
@@ -277,7 +277,7 @@ export default function AppNav({ username }: AppNavProps) {
                       className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-[#e11d48] hover:bg-[#fee2e2] transition-colors w-full text-left cursor-pointer"
                     >
                       <LogOut className="h-4 w-4 text-[#e11d48]" />
-                      <span>Keluar (Logout)</span>
+                      <span>Keluar</span>
                     </button>
                   </motion.div>
                 )}
