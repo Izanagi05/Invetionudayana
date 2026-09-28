@@ -143,7 +143,7 @@ export default function Notifications() {
       {/* ──────────────────────────────────────────────────────────────────
           HERO & CONCEPT SECTION
           ────────────────────────────────────────────────────────────────── */}
-      <main className="relative z-10 pt-28 pb-16 md:pt-36 md:pb-24 w-[90%] max-w-5xl mx-auto">
+      <main className="relative z-10 pt-28 pb-16 md:pt-36 md:pb-24 w-[80%] mx-auto">
         {/* Tombol Kembali ke Home */}
         <div className="mb-6">
           <a

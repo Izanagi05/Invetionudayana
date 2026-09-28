@@ -15,6 +15,7 @@ import {
   Quote,
   Share2
 } from "lucide-react";
+import { AnimatedFooter } from "../components/ui/AnimatedFooter";
 
 export default function Tentang() {
   const teamMembers = [
@@ -453,6 +454,7 @@ export default function Tentang() {
 
         </div>
       </div>
+      <AnimatedFooter />
     </main>
   );
 }

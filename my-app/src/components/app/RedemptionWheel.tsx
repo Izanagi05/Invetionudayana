@@ -1,27 +1,67 @@
-import { useState } from "react";
+import { useState, useEffect, useImperativeHandle, forwardRef } from "react";
 import { RotateCw, Sparkles, Compass } from "lucide-react";
 import type { RedemptionAction } from "../../lib/redemptions";
 
-interface RedemptionWheelProps {
+export const ACTION_3D_ICONS: Record<string, { src: string; name: string }> = {
+  "energy-reset": {
+    src: "/3d-assets/icon_energy.jpg",
+    name: "Hemat Energi",
+  },
+  "walk-it-out": {
+    src: "/3d-assets/icon_walk.jpg",
+    name: "Jalan Kaki / Sepeda",
+  },
+  "clean-plate": {
+    src: "/3d-assets/icon_plate.jpg",
+    name: "Habiskan Makanan",
+  },
+  "refill-mode": {
+    src: "/3d-assets/icon_bottle.jpg",
+    name: "Botol / Wadah",
+  },
+  "water-aware": {
+    src: "/3d-assets/icon_water.jpg",
+    name: "Hemat Air",
+  },
+};
+
+export interface RedemptionWheelHandle {
+  spin: () => void;
+  isSpinning: boolean;
+}
+
+export interface RedemptionWheelProps {
   actions: RedemptionAction[];
   onResult: (action: RedemptionAction) => void;
   initialSpinCount?: number;
   maxSpins?: number;
   onSpin?: () => void;
   isLocked?: boolean;
+  hasActiveQuest?: boolean;
 }
 
-export default function RedemptionWheel({
-  actions,
-  onResult,
-  initialSpinCount = 0,
-  maxSpins = 3,
-  onSpin,
-  isLocked = false,
-}: RedemptionWheelProps) {
+export const RedemptionWheel = forwardRef<
+  RedemptionWheelHandle,
+  RedemptionWheelProps
+>(function RedemptionWheel(
+  {
+    actions,
+    onResult,
+    initialSpinCount = 0,
+    maxSpins = 3,
+    onSpin,
+    isLocked = false,
+    hasActiveQuest = false,
+  },
+  ref
+) {
   const [isSpinning, setIsSpinning] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [spinCount, setSpinCount] = useState(initialSpinCount);
+
+  useEffect(() => {
+    setSpinCount(initialSpinCount);
+  }, [initialSpinCount]);
 
   const spinsRemaining = Math.max(maxSpins - spinCount, 0);
 
@@ -41,6 +81,11 @@ export default function RedemptionWheel({
       onResult(actions[winnerIndex]);
     }, 1600);
   };
+
+  useImperativeHandle(ref, () => ({
+    spin,
+    isSpinning,
+  }));
 
   return (
     <section
@@ -86,7 +131,7 @@ export default function RedemptionWheel({
 
         {/* Piringan Roda Interaktif */}
         <div
-          className="relative w-full h-full rounded-full border-4 border-[#34735a] shadow-[0_8px_24px_rgba(52,115,90,0.18)] overflow-hidden"
+          className="relative w-full h-full rounded-full border-4 border-[#34735a] shadow-[0_8px_24px_rgba(52,115,90,0.18)] overflow-hidden [--slice-r:84px] sm:[--slice-r:98px]"
           style={{
             transform: `rotate(${rotation}deg)`,
             transition: "transform 1.6s cubic-bezier(0.16, 1, 0.3, 1)",
@@ -96,25 +141,30 @@ export default function RedemptionWheel({
           aria-label="Roda Aksi Penebusan"
           role="img"
         >
-          {/* Label Nomor Tiap Segmen */}
+          {/* Ikon 3D Tiap Segmen */}
           {actions.map((action, index) => {
             const angle = index * (360 / actions.length) + 36;
+            const iconMeta = ACTION_3D_ICONS[action.id] || {
+              src: "/3d-assets/icon_energy.jpg",
+              name: action.label,
+            };
             return (
-              <span
+              <div
                 key={action.id}
-                className="absolute top-3 left-1/2 -translate-x-1/2 w-8 text-center font-display font-black text-sm tracking-wider"
+                className="absolute top-1/2 left-1/2 pointer-events-none select-none"
                 style={{
-                  transformOrigin: "center 136px",
-                  transform: `rotate(${angle}deg)`,
-                  color: index === 1 || index === 3 ? "#203028" : "#ffffff",
-                  textShadow:
-                    index === 1 || index === 3
-                      ? "none"
-                      : "0 1px 3px rgba(0,0,0,0.4)",
+                  transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(calc(-1 * var(--slice-r, 84px)))`,
                 }}
               >
-                0{index + 1}
-              </span>
+                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 border-white/95 shadow-[0_3px_8px_rgba(0,0,0,0.35)] overflow-hidden bg-white/95 p-0.5">
+                  <img
+                    src={iconMeta.src}
+                    alt={iconMeta.name}
+                    className="w-full h-full object-cover rounded-full"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
             );
           })}
         </div>
@@ -153,13 +203,43 @@ export default function RedemptionWheel({
             {isSpinning
               ? "MEMBACA BEBAN ALAM..."
               : isLocked
-                ? "SELESAIKAN MISI SAAT INI"
+                ? "AI SEDANG MEMERIKSA..."
                 : spinsRemaining === 0
-                  ? "SISA PUTARAN HABIS"
-                  : "PUTAR RODA PENEBUSAN"}
+                  ? "SISA PUTARAN HABIS (0/3)"
+                  : hasActiveQuest
+                    ? `PUTAR ULANG QUEST (SISA ${spinsRemaining}X)`
+                    : "PUTAR RODA PENEBUSAN"}
           </span>
         </button>
+
+        {/* ── 3D Icons Quick Legend ───────────────────────── */}
+        <div className="grid grid-cols-5 gap-1.5 pt-2 border-t border-[#4e9b7c]/20">
+          {actions.map((act) => {
+            const iconMeta = ACTION_3D_ICONS[act.id] || {
+              src: "/3d-assets/icon_energy.jpg",
+              name: act.label,
+            };
+            return (
+              <div
+                key={act.id}
+                className="flex flex-col items-center gap-1 p-1 rounded-xl bg-white/70 border border-[#4e9b7c]/25 text-center transition-all hover:bg-white hover:border-[#4e9b7c]"
+                title={`${act.label}: ${act.detail}`}
+              >
+                <img
+                  src={iconMeta.src}
+                  alt={act.label}
+                  className="w-6 h-6 sm:w-7 sm:h-7 rounded-full object-cover border border-[#4e9b7c]/30 shadow-xs"
+                />
+                <span className="text-[9px] font-bold text-[#34735a] leading-none">
+                  +{act.karmaRecovered}p
+                </span>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
-}
+});
+
+export default RedemptionWheel;

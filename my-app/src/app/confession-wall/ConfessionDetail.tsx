@@ -30,12 +30,12 @@ export default function ConfessionDetail({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-sm overflow-y-auto overscroll-contain animate-in fade-in"
       role="presentation"
       onClick={onClose}
     >
       <section
-        className="bg-[#f8f6ea] border-2 border-[#34735a] rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-[0_8px_0_#34735a] relative max-h-[90vh] overflow-y-auto font-body text-[#203028]"
+        className="bg-[#f8f6ea] border-2 border-[#34735a] rounded-3xl p-5 sm:p-8 max-w-lg w-full shadow-[0_8px_0_#34735a] relative max-h-[calc(100dvh-2rem)] max-h-[calc(100vh-2rem)] overflow-y-auto overscroll-contain font-body text-[#203028] m-auto"
         role="dialog"
         aria-modal="true"
         aria-labelledby="wall-detail-title"

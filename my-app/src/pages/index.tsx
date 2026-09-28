@@ -87,7 +87,7 @@ export default function Index() {
             />
 
             {/* About Section: We Don't Judge (Clean editorial showcase on Cream canvas) */}
-            <div className="about-section pt-14 pb-16 md:py-24 w-[80%] mx-auto">
+            <div className="about-section py-8 sm:py-12 md:py-20 w-[92%] sm:w-[88%] md:w-[80%] mx-auto">
               <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-12 md:gap-8">
                 <div className="col-span-1 min-w-0 md:col-span-6 flex justify-center">
                   <Forestparallaxcard />
@@ -139,10 +139,10 @@ export default function Index() {
           className="w-full flex flex-col"
         >
           {/* ── Bagian atas: Sprout intro ── */}
-          <div className="py-16 md:py-28 flex items-center">
-            <div className="w-[80%] mx-auto grid grid-cols-1 md:grid-cols-12 items-center gap-8 md:gap-12">
+          <div className="py-8 sm:py-12 md:py-20 flex items-center">
+            <div className="w-[92%] sm:w-[88%] md:w-[80%] mx-auto grid grid-cols-1 md:grid-cols-12 items-center gap-6 md:gap-12">
               <div className="md:col-span-5 flex justify-center">
-                <div className="w-[280px] sm:w-[340px] md:w-[400px] max-w-full">
+                <div className="w-[240px] sm:w-[320px] md:w-[400px] max-w-full">
                   <PlantMascotUtama spriteWidth={400} />
                 </div>
               </div>
@@ -161,12 +161,12 @@ export default function Index() {
           </div>
 
           {/* ── Divider ── */}
-          <div className="w-[80%] mx-auto">
+          <div className="w-[92%] sm:w-[88%] md:w-[80%] mx-auto">
             <div className="h-px bg-[var(--green-glow)]/20 rounded-full" />
           </div>
 
           {/* ── Bagian bawah: Tim Karma Bumi ── */}
-          <div className="py-16 md:py-24 w-[80%] mx-auto flex flex-col items-center">
+          <div className="py-8 sm:py-12 md:py-20 w-[92%] sm:w-[88%] md:w-[80%] mx-auto flex flex-col items-center">
             {/* Header */}
             <div className="text-center mb-10 md:mb-14">
               <div className="inline-flex items-center gap-2 rounded-full border-2 border-[#4e9b7c] bg-[#f8f6ea] px-4 py-1.5 text-xs font-bold tracking-wider text-[#34735a] shadow-[0_3px_0_#34735a] mb-4 uppercase">
@@ -213,14 +213,14 @@ export default function Index() {
         </section>
 
         {/* Section Tutor */}
-        <section id="cara-kerja" aria-label="Cara Kerja Karma Bumi" className="w-full py-[60px] scroll-mt-20 md:scroll-mt-24">
+        <section id="cara-kerja" aria-label="Cara Kerja Karma Bumi" className="w-full py-8 sm:py-12 md:py-[60px] scroll-mt-20 md:scroll-mt-24">
           <Suspense fallback={<div className="h-96 w-full flex items-center justify-center text-sm font-semibold text-[#385244]">Memuat Cara Kerja...</div>}>
             <CashMindSteps />
           </Suspense>
         </section>
 
         {/* Section Mission */}
-        <section id="komunitas" aria-label="Pencapaian Komunitas" className="w-full py-[60px] scroll-mt-20 md:scroll-mt-24">
+        <section id="komunitas" aria-label="Pencapaian Komunitas" className="w-full py-8 sm:py-12 md:py-[60px] scroll-mt-20 md:scroll-mt-24">
           <Suspense fallback={<div className="h-96 w-full flex items-center justify-center text-sm font-semibold text-[#385244]">Memuat Aktivitas Komunitas...</div>}>
             <MissionFeed />
           </Suspense>

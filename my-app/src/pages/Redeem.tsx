@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import {
   ArrowLeft,
   Check,
@@ -14,7 +14,9 @@ import AppNav from "../components/AppNav";
 import RedemptionCard, {
   type RedemptionFlow,
 } from "../components/app/RedemptionCard";
-import RedemptionWheel from "../components/app/RedemptionWheel";
+import RedemptionWheel, {
+  type RedemptionWheelHandle,
+} from "../components/app/RedemptionWheel";
 import { AnimatedFooter } from "../components/ui/AnimatedFooter";
 import { getCurrentUser } from "../lib/auth";
 import { getConfessions } from "../lib/confessions";
@@ -50,6 +52,8 @@ export default function Redeem() {
   const [completedRedemption, setCompletedRedemption] =
     useState<Redemption | null>(null);
   const [, setRefreshKey] = useState(0);
+  const [isWheelSpinning, setIsWheelSpinning] = useState(false);
+  const wheelRef = useRef<RedemptionWheelHandle>(null);
 
   // Redirect ke login jika belum login
   useEffect(() => {
@@ -84,11 +88,20 @@ export default function Redeem() {
   }, [redeemedHistory]);
 
   const handleResult = (action: RedemptionAction) => {
+    setIsWheelSpinning(false);
     setSelectedAction(action);
     setCompletedRedemption(null);
     setProofFile(null);
     setCheckingProgress(0);
     setFlow("proof");
+  };
+
+  const handleReSpin = () => {
+    if (flow === "checking" || flow === "verified") return;
+    if (currentSpinCount >= MAX_REDEMPTION_SPINS) return;
+    setProofFile(null);
+    setCheckingProgress(0);
+    wheelRef.current?.spin();
   };
 
   const completeVerifiedRedemption = () => {
@@ -310,14 +323,20 @@ export default function Redeem() {
               {/* Kolom Kiri: Roda Penebusan (Left Grid — Spin) */}
               <div className="lg:col-span-6 flex flex-col">
                 <RedemptionWheel
+                  ref={wheelRef}
                   key={currentConfession?.id ?? "empty-wheel"}
                   actions={REDEMPTION_ACTIONS}
                   onResult={handleResult}
                   initialSpinCount={currentSpinCount}
                   maxSpins={MAX_REDEMPTION_SPINS}
-                  isLocked={flow !== "idle" && flow !== "completed"}
+                  isLocked={flow === "checking" || flow === "verified"}
+                  hasActiveQuest={Boolean(selectedAction)}
                   onSpin={() => {
-                    if (currentConfession) recordSpin(currentConfession.id);
+                    setIsWheelSpinning(true);
+                    if (currentConfession) {
+                      recordSpin(currentConfession.id);
+                      setRefreshKey((key) => key + 1);
+                    }
                   }}
                 />
               </div>
@@ -334,6 +353,9 @@ export default function Redeem() {
                     onProofSelect={setProofFile}
                     onSubmitProof={handleSubmitProof}
                     onTryAgain={handleTryAgain}
+                    onReSpin={handleReSpin}
+                    spinsRemaining={Math.max(MAX_REDEMPTION_SPINS - currentSpinCount, 0)}
+                    isSpinning={isWheelSpinning}
                   />
                 ) : (
                   /* Kartu Panduan Sebelum Memutar Roda */

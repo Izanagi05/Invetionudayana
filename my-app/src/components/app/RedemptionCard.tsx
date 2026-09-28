@@ -7,6 +7,7 @@ import {
   Sparkles,
   Upload,
   ArrowRight,
+  RotateCw,
 } from "lucide-react";
 import type { Confession } from "../../lib/confessions";
 import type { RedemptionAction } from "../../lib/redemptions";
@@ -27,6 +28,9 @@ interface RedemptionCardProps {
   onProofSelect: (file: File | null) => void;
   onSubmitProof: () => void;
   onTryAgain: () => void;
+  onReSpin?: () => void;
+  spinsRemaining?: number;
+  isSpinning?: boolean;
 }
 
 export default function RedemptionCard({
@@ -38,6 +42,9 @@ export default function RedemptionCard({
   onProofSelect,
   onSubmitProof,
   onTryAgain,
+  onReSpin,
+  spinsRemaining = 0,
+  isSpinning = false,
 }: RedemptionCardProps) {
   const isChecking = flow === "checking";
   const isFinished = flow === "verified" || flow === "completed";
@@ -83,20 +90,41 @@ export default function RedemptionCard({
         </div>
 
         {/* ── Kotak Aksi Utama (The Earth Suggests) ───────────────── */}
-        <div className="bg-[#f0faf4] border-2 border-[#4e9b7c]/40 rounded-2xl p-4 sm:p-5 flex flex-col gap-2 mb-4">
+        <div className="bg-[#f0faf4] border-2 border-[#4e9b7c]/40 rounded-2xl p-4 sm:p-5 flex flex-col gap-2.5 mb-4">
           <span className="text-[10px] font-mono font-bold tracking-widest text-[#34735a] uppercase">
             BUMI MENYARANKAN:
           </span>
-          <h2
-            id="redemption-card-title"
-            className="font-display text-xl sm:text-2xl text-[#203028] leading-snug"
-          >
-            {action.label}
-          </h2>
-          <p className="text-xs sm:text-sm text-[#385244] font-medium leading-relaxed">
-            {action.detail}
-          </p>
-          <div className="mt-1 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/80 border border-[#4e9b7c]/25 text-xs text-[#203028] font-semibold">
+          <div className="flex items-start gap-3.5">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden border-2 border-[#34735a] bg-white shadow-[0_3px_0_#34735a] shrink-0 p-0.5">
+              <img
+                src={
+                  action.id === "energy-reset"
+                    ? "/3d-assets/icon_energy.jpg"
+                    : action.id === "walk-it-out"
+                      ? "/3d-assets/icon_walk.jpg"
+                      : action.id === "clean-plate"
+                        ? "/3d-assets/icon_plate.jpg"
+                        : action.id === "refill-mode"
+                          ? "/3d-assets/icon_bottle.jpg"
+                          : "/3d-assets/icon_water.jpg"
+                }
+                alt={action.label}
+                className="w-full h-full object-cover rounded-xl"
+              />
+            </div>
+            <div className="flex-1 min-w-0">
+              <h2
+                id="redemption-card-title"
+                className="font-display text-lg sm:text-2xl text-[#203028] leading-snug"
+              >
+                {action.label}
+              </h2>
+              <p className="text-xs sm:text-sm text-[#385244] font-medium leading-relaxed mt-1">
+                {action.detail}
+              </p>
+            </div>
+          </div>
+          <div className="mt-1 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/80 border border-[#4e9b7c]/25 text-xs text-[#203028] font-semibold self-start">
             <Sparkles size={13} className="text-[#f5a623]" />
             <span>{action.impact}</span>
           </div>
@@ -117,6 +145,47 @@ export default function RedemptionCard({
           </div>
         </div>
       </div>
+
+      {/* ── Kontrol Kesempatan Spin Ulang (Sesuai PRD: Kuota 3x Putaran) ── */}
+      {flow === "proof" && (
+        <div className="mb-4 p-3.5 rounded-2xl bg-white/80 border border-[#4e9b7c]/30 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-[#dcf2eb] border border-[#4e9b7c]/30 flex items-center justify-center text-[#34735a] shrink-0">
+              <RotateCw size={14} className={isSpinning ? "animate-spin" : ""} />
+            </div>
+            <div>
+              <span className="text-[10px] font-mono font-bold text-[#34735a] uppercase tracking-wider block">
+                KESEMPATAN PUTAR ULANG
+              </span>
+              <p className="text-xs text-[#556e60] font-medium">
+                {spinsRemaining > 0
+                  ? `Kurang cocok? Masih ada sisa ${spinsRemaining}x putaran`
+                  : "Kuota 3x putaran untuk dosa ini sudah habis"}
+              </p>
+            </div>
+          </div>
+
+          {spinsRemaining > 0 && onReSpin ? (
+            <button
+              type="button"
+              onClick={onReSpin}
+              disabled={isSpinning}
+              className={`w-full sm:w-auto px-4 py-2.5 rounded-xl font-bold text-xs tracking-wider uppercase border-2 flex items-center justify-center gap-1.5 transition-all whitespace-nowrap ${
+                isSpinning
+                  ? "bg-[#e2e8f0] text-[#94a3b8] border-[#cbd5e1] cursor-not-allowed"
+                  : "bg-[#f8f6ea] hover:bg-[#dcf2eb] text-[#34735a] border-[#34735a] shadow-[0_2px_0_#34735a] active:translate-y-0.5 active:shadow-none cursor-pointer"
+              }`}
+            >
+              <RotateCw size={13} className={isSpinning ? "animate-spin" : ""} />
+              <span>SPIN ULANG ({spinsRemaining}X)</span>
+            </button>
+          ) : (
+            <span className="text-[10px] font-mono font-bold text-[#94a3b8] px-2.5 py-1 rounded-lg bg-gray-100 border border-gray-200 uppercase whitespace-nowrap">
+              KUOTA HABIS (0/3)
+            </span>
+          )}
+        </div>
+      )}
 
       {/* ── Form Upload Bukti / Status AI ───────────────────────── */}
       <div>

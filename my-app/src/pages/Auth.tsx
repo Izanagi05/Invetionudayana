@@ -140,10 +140,11 @@ export default function Auth({ mode: initialMode }: AuthProps) {
 
         <a
           href="/"
-          className="inline-flex items-center gap-2 rounded-full border border-[#4e9b7c]/30 bg-[#f8f6ea]/90 px-4 py-2 text-xs font-bold text-[#385244] shadow-[0_2px_0_#34735a] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#f8f6ea] hover:text-[#203028]"
+          className="inline-flex items-center justify-center w-10 h-10 rounded-full border-2 border-[#4e9b7c]/40 bg-[#f8f6ea] text-[#203028] shadow-[0_3px_0_#34735a] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#dcf2eb] hover:border-[#34735a] active:translate-y-0.5 active:shadow-[0_1px_0_#34735a] cursor-pointer"
+          aria-label="Kembali ke Beranda"
+          title="Kembali ke Beranda"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Kembali ke Beranda</span>
+          <ArrowLeft className="h-5 w-5 text-[#203028]" />
         </a>
       </header>
 

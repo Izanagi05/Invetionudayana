@@ -17,9 +17,14 @@ export default function AuthShell({ mode, children }: AuthShellProps) {
           <Scale size={16} strokeWidth={1.5} />
           <span>KARMA BUMI</span>
         </a>
-        <a className="auth-back" href="/">
-          <ArrowLeft size={14} />
-          <span>BACK TO THE ENGINE</span>
+        <a
+          className="auth-back"
+          href="/"
+          aria-label="Kembali ke Beranda"
+          title="Kembali ke Beranda"
+          style={{ padding: "8px 12px", width: "36px", height: "36px", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "9999px" }}
+        >
+          <ArrowLeft size={16} />
         </a>
       </header>
 

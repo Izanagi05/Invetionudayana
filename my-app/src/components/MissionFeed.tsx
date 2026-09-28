@@ -342,11 +342,10 @@ export default function MissionFeed() {
 
   return (
     <div
+      className="w-full py-8 sm:py-12 md:py-16 px-4 sm:px-6 md:px-[10%]"
       style={{
-        width: "100%",
         fontFamily: "var(--font-body, system-ui, sans-serif)",
         background: "#d2ebde",
-        padding: "64px 10% 80px",
       }}
     >
       {/* Header */}

@@ -4,6 +4,7 @@ import {
   Check,
   Crown,
   Leaf,
+  Share2,
   Sparkles,
   Sprout,
   TreePine,
@@ -15,6 +16,7 @@ import { AnimatedFooter } from "../../components/ui/AnimatedFooter";
 import { getCurrentUser } from "../../lib/auth";
 import { getRedemptions } from "../../lib/redemptions";
 import TreeAchievement from "./TreeAchievement";
+import TreeShareModal, { type TreeShareData } from "./TreeShareModal";
 import {
   getTreeHistory,
   getRecentTreeGrowth,
@@ -59,6 +61,7 @@ export default function Tree() {
   const [isGrowthAnimating, setIsGrowthAnimating] = useState(() =>
     username ? Boolean(getRecentTreeGrowth(username)) : false
   );
+  const [shareModalTree, setShareModalTree] = useState<TreeShareData | null>(null);
 
   useEffect(() => {
     if (!isGrowthAnimating) return;
@@ -239,6 +242,30 @@ export default function Tree() {
                   <span>LIHAT RIWAYAT AKAR</span>
                   <ArrowRight size={14} />
                 </a>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setShareModalTree({
+                      id: `tree-${currentTreeNumber}`,
+                      username: user.username,
+                      treeNumber: currentTreeNumber,
+                      completedAt: new Date().toISOString(),
+                      redeemedSins: progress.redeemedCount,
+                      isComplete: progress.progress === REDEMPTIONS_PER_TREE,
+                      stage: progress.stage,
+                      progressPercent: progress.progressPercent,
+                    })
+                  }
+                  className="py-3.5 px-5 rounded-2xl bg-[#fef9c3] hover:bg-[#fef08a] text-[#854d0e] font-bold text-xs sm:text-sm tracking-wider uppercase border-2 border-[#ca8a04] shadow-[0_3px_0_#ca8a04] active:translate-y-0.5 active:shadow-none flex items-center gap-2 transition-all cursor-pointer"
+                >
+                  <Share2 size={15} />
+                  <span>
+                    {completedTrees.length > 0
+                      ? "BAGIKAN POHON LESTARI"
+                      : "BAGIKAN KARTU POHON"}
+                  </span>
+                </button>
               </div>
             </div>
 
@@ -459,6 +486,19 @@ export default function Tree() {
           )}
         </section>
       </main>
+
+      {/* MODAL SHARE POHON LESTARI */}
+      {shareModalTree && (
+        <TreeShareModal
+          tree={shareModalTree}
+          speciesName={
+            TREE_SPECIES_NAMES[
+              (shareModalTree.treeNumber - 1) % TREE_SPECIES_NAMES.length
+            ]
+          }
+          onClose={() => setShareModalTree(null)}
+        />
+      )}
 
       {/* FOOTER */}
       <AnimatedFooter />

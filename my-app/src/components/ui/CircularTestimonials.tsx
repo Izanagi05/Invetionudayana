@@ -171,13 +171,12 @@ export const CircularTestimonials = ({
     <div className="w-full py-4">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 lg:gap-16 items-center">
         {/* Images carousel */}
-        <div className="md:col-span-5 flex justify-center py-4">
+        <div className="md:col-span-5 flex justify-center py-2 sm:py-4">
           <div
             ref={imageContainerRef}
+            className="w-full max-w-[200px] sm:max-w-[260px] md:max-w-[340px]"
             style={{
               position: "relative",
-              width: "100%",
-              maxWidth: "360px",
               aspectRatio: "723/1043",
               perspective: "1000px",
             }}

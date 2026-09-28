@@ -574,8 +574,8 @@ export default function KarmaBumiSteps() {
 
   return (
     <div
-      className="w-full font-sans"
-      style={{ background: C.bg, minHeight: "100vh", padding: "40px 10%" }}
+      className="w-full font-sans py-8 sm:py-12 md:py-16 px-4 sm:px-6 md:px-[10%]"
+      style={{ background: C.bg }}
     >
       <style>{`
         @keyframes visualEnter {

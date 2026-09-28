@@ -60,7 +60,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto overscroll-contain"
       role="dialog"
       aria-modal="true"
       aria-labelledby={title ? titleId : undefined}
@@ -75,7 +75,7 @@ export function Modal({
 
       {/* Dialog Shell */}
       <div
-        className={`relative w-full ${SIZE_CLASSES[size]} bg-[var(--bg-surface)] border border-[var(--color-border)] rounded-[var(--radius-xl)] shadow-[var(--shadow-lg)] overflow-hidden z-10 animate-scaleUp`}
+        className={`relative w-full ${SIZE_CLASSES[size]} bg-[var(--bg-surface)] border border-[var(--color-border)] rounded-[var(--radius-xl)] shadow-[var(--shadow-lg)] max-h-[calc(100dvh-2rem)] max-h-[calc(100vh-2rem)] overflow-y-auto overscroll-contain m-auto z-10 animate-scaleUp`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

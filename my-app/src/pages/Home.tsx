@@ -50,6 +50,99 @@ const TREE_STAGE_NAMES: Record<string, string> = {
   bloom: "Mekar Harmoni",
 };
 
+const DUMMY_COMMUNITY_CONFESSIONS: WallConfession[] = [
+  {
+    id: "dummy-ac-seharian",
+    username: "nightjar_eco",
+    categoryId: "energy",
+    categoryLabel: "ENERGY GOBLIN",
+    confession:
+      "Aku membiarkan AC menyala semalaman padahal cuaca sudah hujan dingin, karena selimut terasa terlalu nyaman.",
+    karmaDebt: 30,
+    impactPercent: 78,
+    level: "HIGH",
+    joke: "Bumi ikut menikmati suhu kamarmu, sayangnya dari luar atmosfer.",
+    createdAt: new Date("2026-08-28T09:30:00.000Z").toISOString(),
+    redeemed: false,
+    isMock: true,
+  },
+  {
+    id: "dummy-kantong-plastik",
+    username: "moss_walker",
+    categoryId: "plastic",
+    categoryLabel: "PLASTIC HABIT",
+    confession:
+      "Aku mengambil tiga kantong kresek di minimarket untuk belanjaan yang sebenarnya cukup digenggam satu tangan.",
+    karmaDebt: 8,
+    impactPercent: 25,
+    level: "LOW",
+    joke: "Satu tangan penuh, satu samudera ikut menimbang beban mikroplastikmu.",
+    createdAt: new Date("2026-08-31T14:10:00.000Z").toISOString(),
+    redeemed: false,
+    isMock: true,
+  },
+  {
+    id: "dummy-nasi-kulkas",
+    username: "riverstone_99",
+    categoryId: "food",
+    categoryLabel: "FOOD WASTE",
+    confession:
+      "Sisa nasi di kotak makan masih kusimpan di kulkas selama tiga minggu karena malas mencucinya.",
+    karmaDebt: 20,
+    impactPercent: 58,
+    level: "MEDIUM",
+    joke: "Kulkasmu sedang menjalankan program konservasi fosil yang sangat personal.",
+    createdAt: new Date("2026-09-02T07:45:00.000Z").toISOString(),
+    redeemed: false,
+    isMock: true,
+  },
+  {
+    id: "dummy-mobil-minimarket",
+    username: "sunpatch_auto",
+    categoryId: "transport",
+    categoryLabel: "CAR COMFORT",
+    confession:
+      "Aku menyalakan mesin mobil hanya untuk membeli kopi ke minimarket yang jaraknya 200 meter dari pagar rumah.",
+    karmaDebt: 25,
+    impactPercent: 67,
+    level: "HIGH",
+    joke: "Mesin mobilmu tahu jalan pintas ke minimarket lebih baik daripada sepatu olahragamu.",
+    createdAt: new Date("2026-09-04T18:20:00.000Z").toISOString(),
+    redeemed: false,
+    isMock: true,
+  },
+  {
+    id: "dummy-sedotan-boba",
+    username: "bubble_tea_addict",
+    categoryId: "plastic",
+    categoryLabel: "PLASTIC HABIT",
+    confession:
+      "Beli minuman boba tiga hari berturut-turut dan selalu minta sedotan plastik tebal baru setiap transaksi.",
+    karmaDebt: 15,
+    impactPercent: 42,
+    level: "MEDIUM",
+    joke: "Penyu di laut mengirimkan salam terima kasih yang sangat getir padamu.",
+    createdAt: new Date("2026-09-06T11:15:00.000Z").toISOString(),
+    redeemed: false,
+    isMock: true,
+  },
+  {
+    id: "dummy-shower-lama",
+    username: "singing_shower",
+    categoryId: "energy",
+    categoryLabel: "WATER WASTE",
+    confession:
+      "Mandi air panas 35 menit sambil melamun seolah sedang syuting video klip di bawah air terjun.",
+    karmaDebt: 22,
+    impactPercent: 60,
+    level: "HIGH",
+    joke: "Vokalis hebat, tapi meteran air bersih dan tabung gas pemanasmu sedang menangis.",
+    createdAt: new Date("2026-09-08T06:50:00.000Z").toISOString(),
+    redeemed: false,
+    isMock: true,
+  },
+];
+
 export default function Home() {
   const user = getCurrentUser();
 
@@ -102,11 +195,10 @@ export default function Home() {
     return getTreeProgress(userRedemptions);
   }, [userRedemptions]);
 
-  // Wall confessions (user's own + community mock)
+  // Pure dummy community confessions for bottom reaction section (tidak mengambil dari input user)
   const wallItems = useMemo(() => {
-    const all = getWallConfessions(userConfessions);
-    return showAllWall ? all : all.slice(0, 6);
-  }, [userConfessions, showAllWall]);
+    return showAllWall ? DUMMY_COMMUNITY_CONFESSIONS : DUMMY_COMMUNITY_CONFESSIONS.slice(0, 6);
+  }, [showAllWall]);
 
   // Dynamic scale tilt: higher debt tilts scale right (burden side)
   const scaleTilt = useMemo(() => {

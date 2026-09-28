@@ -101,7 +101,7 @@ const ScrollFillText: React.FC<ScrollFillTextProps> = ({
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          padding: "clamp(90px, 12vh, 120px) 10% clamp(30px, 5vh, 60px) 10%",
+          padding: "clamp(48px, 8vh, 100px) clamp(16px, 4vw, 10%) clamp(24px, 4vh, 48px) clamp(16px, 4vw, 10%)",
           boxSizing: "border-box",
           zIndex: phase === "active" ? 10 : "auto",
         }}

@@ -20,12 +20,12 @@ export default function RedeemedDetail({
 }: RedeemedDetailProps) {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/40 backdrop-blur-sm overflow-y-auto overscroll-contain animate-in fade-in"
       role="presentation"
       onClick={onClose}
     >
       <section
-        className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/40 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-[0_10px_30px_rgba(0,0,0,0.2)] relative max-h-[90vh] overflow-y-auto"
+        className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/40 rounded-3xl p-5 sm:p-8 max-w-lg w-full shadow-[0_10px_30px_rgba(0,0,0,0.2)] relative max-h-[calc(100dvh-2rem)] max-h-[calc(100vh-2rem)] overflow-y-auto overscroll-contain m-auto"
         role="dialog"
         aria-modal="true"
         aria-labelledby="redeemed-detail-title"
