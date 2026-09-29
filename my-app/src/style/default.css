@@ -1,11 +1,13 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: "Stojam";
-  src: url("../assets/fonts/stojam/STOJAM.ttf") format("truetype");
-  font-weight: normal;
+  font-family: "Fredoka";
+  src: url("../assets/fonts/fredoka/Fredoka-VariableFont_wdth,wght.ttf")
+    format("truetype");
+  font-weight: 300 700;
   font-style: normal;
 }
+
 @font-face {
   font-family: "Manrope";
   src: url("../assets/fonts/manrope/Manrope-Light.ttf") format("truetype");
@@ -55,8 +57,8 @@ html {
 @theme {
   --font-body: "Manrope", sans-serif;
   --font-manrope: "Manrope", sans-serif;
-  --font-stojam: "Stojam", sans-serif;
-  --font-display: "Stojam", sans-serif;
+  --font-fredoka: "Fredoka", sans-serif;
+  --font-display: "Fredoka", sans-serif;
   --font-mono: "Space Mono", monospace;
 
   --text-headline-sm: clamp(32px, 4vw, 48px);
@@ -324,7 +326,7 @@ body,
 }
 
 .hero-headline {
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   /* font-size: var(--text-headline-xl); */
   line-height: 0.92;
   letter-spacing: 0.01em;
@@ -669,7 +671,7 @@ body,
   max-width: 760px;
   margin: 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(56px, 7.3vw, 112px);
   line-height: 0.9;
   letter-spacing: 0.01em;
@@ -999,7 +1001,7 @@ body,
 .wall-heading h1 {
   margin: 28px 0 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(64px, 9vw, 124px);
   line-height: 0.82;
   letter-spacing: 0.01em;
@@ -1288,7 +1290,7 @@ body,
   max-width: 450px;
   margin: 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(30px, 5vw, 52px);
   line-height: 0.94;
 }
@@ -1503,7 +1505,7 @@ body,
 .unredeemed-history-heading h1 {
   margin: 28px 0 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(64px, 8vw, 112px);
   line-height: 0.83;
 }
@@ -1525,7 +1527,7 @@ body,
   color: var(--green-glow);
 }
 .unredeemed-history-count strong {
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: 42px;
   font-weight: 400;
 }
@@ -1569,7 +1571,7 @@ body,
 .history-list-heading h2 {
   margin: 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(28px, 4vw, 44px);
   line-height: 0.9;
 }
@@ -1636,7 +1638,7 @@ body,
   transform: rotate(38deg);
 }
 .history-orbit-mark span {
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: 29px;
   line-height: 0.8;
 }
@@ -1738,7 +1740,7 @@ body,
 .history-empty h2 {
   margin: 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(28px, 5vw, 48px);
 }
 .history-empty p {
@@ -1873,7 +1875,7 @@ body,
 .redeemed-history-heading h1 {
   margin: 28px 0 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(64px, 8vw, 112px);
   line-height: 0.82;
 }
@@ -1895,7 +1897,7 @@ body,
   color: var(--green-glow);
 }
 .redeemed-history-totals strong {
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: 42px;
   font-weight: 400;
 }
@@ -1942,7 +1944,7 @@ body,
 .redeemed-collection-heading h2 {
   margin: 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(30px, 4vw, 48px);
   line-height: 0.88;
 }
@@ -2113,7 +2115,7 @@ body,
 .redeemed-history-empty h2 {
   margin: 4px 0 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(30px, 5vw, 52px);
 }
 .redeemed-history-empty p {
@@ -2177,7 +2179,7 @@ body,
 .redeemed-detail h2 {
   margin: 30px 0 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(42px, 7vw, 76px);
   line-height: 0.82;
 }
@@ -2307,7 +2309,7 @@ body,
 }
 .karma-share-card-orbit strong {
   margin-top: 5px;
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: 32px;
   font-weight: 400;
   line-height: 0.8;
@@ -2332,7 +2334,7 @@ body,
   max-width: 480px;
   margin: 17px auto 23px;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(22px, 4vw, 33px);
   line-height: 1;
   text-align: center;
@@ -2536,7 +2538,7 @@ body,
 .tree-page-heading h1 {
   margin: 28px 0 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(64px, 8vw, 112px);
   line-height: 0.82;
 }
@@ -2558,7 +2560,7 @@ body,
   color: var(--green-glow);
 }
 .tree-count-mark strong {
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: 42px;
   font-weight: 400;
 }
@@ -2599,7 +2601,7 @@ body,
 .tree-stage-copy h2 {
   margin: 25px 0 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(45px, 6vw, 78px);
   line-height: 0.83;
 }
@@ -3037,7 +3039,7 @@ body,
 .tree-guide-heading h2 {
   margin: 13px 0 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(29px, 4vw, 47px);
   line-height: 0.88;
 }
@@ -3147,7 +3149,7 @@ body,
 .tree-achievement-copy h2 {
   margin: 3px 0 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: 27px;
   line-height: 0.84;
 }
@@ -3326,7 +3328,7 @@ body,
 .notifications-heading h1 {
   margin: 28px 0 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(64px, 8vw, 112px);
   line-height: 0.82;
 }
@@ -3348,7 +3350,7 @@ body,
   color: var(--green-glow);
 }
 .notifications-count strong {
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: 42px;
   font-weight: 400;
 }
@@ -3414,7 +3416,7 @@ body,
 .notifications-stream-heading h2 {
   margin: 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(30px, 4vw, 48px);
   line-height: 0.88;
 }
@@ -3651,7 +3653,7 @@ body,
 .settings-heading h1 {
   margin: 28px 0 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(64px, 8vw, 112px);
   line-height: 0.82;
 }
@@ -3717,7 +3719,7 @@ body,
 .settings-section-heading h2 {
   margin: 13px 0 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(26px, 3vw, 38px);
   line-height: 0.9;
 }
@@ -3923,7 +3925,7 @@ body,
   border: 1px solid var(--green-glow);
   border-radius: 50%;
   color: var(--green-glow);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: 20px;
 }
 .settings-account-card strong {
@@ -4023,7 +4025,7 @@ body,
 .redeem-heading h1 {
   margin: 28px 0 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(59px, 7.5vw, 108px);
   line-height: 0.84;
 }
@@ -4041,7 +4043,7 @@ body,
   color: var(--green-glow);
 }
 .redeem-deed-count strong {
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: 39px;
   line-height: 0.8;
 }
@@ -4132,7 +4134,7 @@ body,
 .redemption-wheel-heading h2 {
   margin: 13px 0 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(29px, 3.5vw, 46px);
   line-height: 0.87;
 }
@@ -4222,7 +4224,7 @@ body,
   letter-spacing: 0.16em;
 }
 .wheel-core strong {
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: 28px;
   line-height: 1;
 }
@@ -4296,7 +4298,7 @@ body,
 .redemption-card h2 {
   margin: 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(29px, 3.7vw, 53px);
   line-height: 0.95;
 }
@@ -4345,7 +4347,7 @@ body,
 }
 .redemption-recovery strong {
   color: var(--green-glow);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: 36px;
   line-height: 1;
 }
@@ -4555,7 +4557,7 @@ body,
 .redeem-empty h2 {
   margin: 22px 0 10px;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: 39px;
 }
 .redeem-empty p {
@@ -4761,7 +4763,7 @@ body,
 .confess-intro h1 {
   margin: 30px 0 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(64px, 8vw, 116px);
   line-height: 0.84;
   letter-spacing: 0.01em;
@@ -5009,7 +5011,7 @@ body,
   max-width: 590px;
   margin: 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(31px, 4vw, 57px);
   line-height: 0.95;
 }
@@ -5493,7 +5495,7 @@ body,
   max-width: 780px;
   margin: 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(48px, 6.2vw, 88px);
   line-height: 0.92;
   letter-spacing: 0.01em;
@@ -5594,7 +5596,7 @@ body,
 .score-value {
   margin: 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(64px, 8vw, 106px);
   line-height: 0.8;
 }
@@ -5658,7 +5660,7 @@ body,
 }
 .score-orbit-core span {
   color: var(--green-glow);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: 31px;
   line-height: 0.8;
 }
@@ -5719,7 +5721,7 @@ body,
 .feature-panel h2 {
   margin: 15px 0 0;
   color: var(--text-primary);
-  font-family: var(--font-stojam, "Stojam", sans-serif);
+  font-family: var(--font-fredoka, "Fredoka", sans-serif);
   font-size: clamp(26px, 3vw, 40px);
   line-height: 0.92;
 }

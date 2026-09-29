@@ -2525,7 +2525,7 @@ export default function HeroParallax() {
               "#fff",
 
             fontSize:
-              "clamp(28px,4.5vw,58px)",
+              "4vw",
 
             lineHeight:
               1.05,
@@ -2540,10 +2540,9 @@ export default function HeroParallax() {
               "0 2px 8px rgba(0,0,0,0.22)," +
               "0 12px 40px rgba(0,60,10,0.28)",
           }}
-        >
+        className="font-fredoka">
           Timbang setiap
           <br />
-
           <span
             style={{
               color:

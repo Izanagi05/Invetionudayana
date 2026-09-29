@@ -8,6 +8,10 @@ import MissionFeed from "../components/MissionFeed";
 import HeroParallax from "../components/HeroParallax";
 import PlantMascot from "../components/PlantMascot";
 import PlantMascotUtama from "../components/PlantMascotUtama";
+import { CustomCard } from "../components/customCard";
+import { CustomButton } from "../components/customButton";
+import { CustomFont } from "../components/customFont";
+import RedemptionTree from "../components/RedemptionTree";
 // import './Index.css';
 
 export default function Index() {
@@ -155,10 +159,31 @@ export default function Index() {
           </div>
         </div>
       </section>
+      <CustomCard
+  nama="SHALAT TAHAJUD"
+  poin={200}
+  side="tebusan"
+  rotation={3}
+  scale={0.7}
+/>
+<PlantMascotUtama />
+<CustomFont
+  as="h1"
+  size="clamp(32px, 5vw, 72px)"
+>
+  ENVIRONMENTAL KARMA
+</CustomFont>
+<CustomButton
+  name="RESET KARMA"
+  onClick={() => {
+    console.log("reset");
+     variant="primary"
+  }}
+/>
+<RedemptionTree />
       <BottomHero />
       <div className="grid grid-cols-12">
         <div className="col-span-6">
-          <PlantMascotUtama />
         </div>
         <div className="col-span-6">
           p
