@@ -59,7 +59,7 @@ const MOUSE_LERP = 0.14;
 // -----------------------------------------------------------------------------
 
 const getDirSrc = (row: number, col: number) =>
-  `/spritesmascot/row-${row}-column-${col}.webp`;
+  `/spritesmascot/row-${row}-column-${col}.png`;
 
 const getExprSrc = (row: number, col: number) =>
   `/spritesmascot/face/row-${row}-column-${col}.png`;
