@@ -27,9 +27,9 @@ export default function Tentang() {
     },
     {
       name: "Dewi Septi Yunida",
-      role: "Tidur",
-      desc: "Tidur",
-      skills: ["Tidur"],
+      role: "UX Researcher & Content Strategist",
+      desc: "Merancang narasi refleksi ekologis yang bebas stigma, riset pengalaman pengguna, serta visualisasi alur edukasi interaktif.",
+      skills: ["Research", "Content Strategy", "UX Design"],
     },
     {
       name: "Satria Sahrul Ramadhan",
@@ -82,19 +82,23 @@ export default function Tentang() {
         borderRadius: '50%', pointerEvents: 'none'
       }} />
 
-      <div className="app-content" style={{ paddingBottom: '6rem', paddingTop: '2rem', position: 'relative', zIndex: 1 }}>
-        <a className="confess-back" href="/" style={{ display: 'inline-flex', marginBottom: '2rem', color: 'var(--text-secondary)' }}>
+      <div className="app-content w-[92%] sm:w-[88%] md:w-[80%] mx-auto max-w-7xl" style={{ paddingBottom: '6rem', paddingTop: '2.5rem', position: 'relative', zIndex: 1 }}>
+        <a className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 hover:bg-white text-xs font-mono font-bold tracking-wider text-[#385244] hover:text-[#203028] border-2 border-[#4e9b7c]/30 shadow-[0_3px_0_#34735a] active:translate-y-0.5 active:shadow-[0_1px_0_#34735a] transition-all cursor-pointer mb-8" href="/">
           <ArrowLeft size={14} /> KEMBALI KE BERANDA
         </a>
 
         <section className="app-welcome" id="overview" aria-labelledby="tentang-title" style={{ padding: 0, border: 'none', background: 'transparent', marginBottom: '5rem', width: '100%' }}>
           <div style={{ width: '100%' }}>
-            <div className="app-kicker" style={{ color: 'var(--green-glow)' }}>
-              <span style={{ backgroundColor: 'var(--green-glow)' }} /> KARMA BUMI: MESIN PENGAKUAN DOSA EKOLOGIS
+            <div className="flex flex-wrap items-center gap-3 mb-3">
+              <div className="inline-flex items-center gap-2 rounded-full border-2 border-[var(--green-glow)] bg-[#f8f6ea] px-4 py-1.5 text-xs font-black tracking-wider text-[var(--green-deep)] shadow-[0_3px_0_var(--green-deep)]">
+                🌱 TENTANG KAMI / VISI EKOLOGIS
+              </div>
+              <span className="text-xs font-mono font-bold tracking-wider text-[#385244] uppercase">
+                / KARMA BUMI: MESIN PENGAKUAN DOSA EKOLOGIS
+              </span>
             </div>
-            <p className="app-index" style={{ color: 'var(--amber-sin)' }}>AKSI NYATA HIJAU LEWAT SOLUSI DIGITAL CERDAS</p>
-            <h1 id="tentang-title" style={{ width: '100%', color: 'var(--text-primary)' }}>
-              SIAPA KAMI &<br />
+            <h1 id="tentang-title" className="font-display text-4xl sm:text-5xl md:text-6xl text-[#203028] leading-[1.08] tracking-tight uppercase mb-4" style={{ width: '100%' }}>
+              SIAPA KAMI &amp;<br />
               <span className="accent" style={{ color: 'var(--green-glow)' }}>MENGAPA KAMI ADA.</span>
             </h1>
             <p className="app-welcome-copy" style={{ maxWidth: '100%', width: '100%', fontSize: '1.125rem', lineHeight: 1.6, color: 'var(--text-secondary)' }}>
@@ -111,10 +115,10 @@ export default function Tentang() {
         }}>
 
           <div className="animate-float">
-            <div className="panel-kicker" style={{ marginBottom: '1.5rem', color: 'var(--amber-sin)' }}>
-              <span style={{ backgroundColor: 'var(--amber-sin)' }} /> VISI & MISI
+            <div className="panel-kicker mb-3" style={{ color: 'var(--amber-sin)' }}>
+              <span style={{ backgroundColor: 'var(--amber-sin)' }} /> VISI &amp; MISI
             </div>
-            <h2 style={{ fontSize: '1.5rem', fontFamily: 'var(--font-mono)', marginBottom: '1.5rem', color: 'var(--text-primary)' }}>
+            <h2 className="font-display text-2xl sm:text-3xl text-[#203028] tracking-tight uppercase mb-6">
               APA YANG KAMI <span className="accent" style={{ color: 'var(--green-glow)' }}>PERJUANGKAN</span>
             </h2>
 
@@ -167,7 +171,7 @@ export default function Tentang() {
                 <div className="panel-kicker" style={{ color: 'var(--green-glow)' }}>
                   <span style={{ backgroundColor: 'var(--green-glow)' }} /> EKOSISTEM
                 </div>
-                <h2 id="summary-heading" style={{ color: 'var(--text-primary)' }}>SOLUSI KAMI</h2>
+                <h2 id="summary-heading" className="font-display text-2xl sm:text-3xl text-[#203028] tracking-tight uppercase">SOLUSI KAMI</h2>
               </div>
             </div>
             <div className="summary-list" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '1rem' }}>
@@ -222,10 +226,10 @@ export default function Tentang() {
           <section>
             <div className="panel-heading-row animate-float" style={{ justifyContent: 'center', textAlign: 'center', marginBottom: '3rem' }}>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <div className="panel-kicker" style={{ color: 'var(--amber-sin)' }}>
+                <div className="panel-kicker mb-2" style={{ color: 'var(--amber-sin)' }}>
                   <span style={{ backgroundColor: 'var(--amber-sin)' }} /> TIM INOVATOR
                 </div>
-                <h2 style={{ fontSize: '2rem', fontFamily: 'var(--font-mono)', color: 'var(--text-primary)' }}>
+                <h2 className="font-display text-3xl sm:text-4xl text-[#203028] tracking-tight uppercase">
                   ORANG DI BALIK <span className="accent" style={{ color: 'var(--green-glow)' }}>KARMA BUMI</span>
                 </h2>
               </div>
@@ -258,7 +262,7 @@ export default function Tentang() {
                     </div>
                   </div>
                   <div>
-                    <h3 style={{ fontSize: '1.25rem', marginBottom: '0.25rem', fontFamily: 'var(--font-mono)', color: 'var(--text-primary)' }}>{member.name}</h3>
+                    <h3 className="font-display text-xl sm:text-2xl text-[#203028] tracking-tight mb-1">{member.name}</h3>
                     <p className="accent" style={{ fontSize: '0.875rem', fontWeight: 600, letterSpacing: '0.05em', marginBottom: '1rem', color: 'var(--green-glow)' }}>
                       {member.role.toUpperCase()}
                     </p>
@@ -293,16 +297,10 @@ export default function Tentang() {
           }}>
 
             <div className="animate-float">
-              <div className="panel-kicker" style={{ marginBottom: '1rem', color: 'var(--green-glow)' }}>
+              <div className="panel-kicker mb-3" style={{ color: 'var(--green-glow)' }}>
                 <span style={{ backgroundColor: 'var(--green-glow)' }} /> HUBUNGI KAMI
               </div>
-              <h2 style={{
-                fontSize: '2.5rem',
-                fontFamily: 'var(--font-mono)',
-                lineHeight: 1.1,
-                marginBottom: '1rem',
-                color: 'var(--text-primary)'
-              }}>
+              <h2 className="font-display text-3xl sm:text-4xl md:text-5xl text-[#203028] leading-[1.1] tracking-tight uppercase mb-4">
                 Punya<br />Pertanyaan<br /><span className="accent" style={{ color: 'var(--amber-sin)' }}>atau Saran?</span>
               </h2>
               <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '2.5rem' }}>
@@ -417,15 +415,8 @@ export default function Tentang() {
               <Quote size={32} />
             </div>
 
-            <h3 style={{
-              fontSize: 'clamp(1rem, 2vw, 1.35rem)',
-              fontWeight: 500,
-              color: 'var(--text-primary)',
-              lineHeight: 1.6,
-              marginBottom: '2rem',
-              letterSpacing: '0.2px'
-            }}>
-              Kepedulian tanpa aksi nyata hanyalah <span className="accent" style={{ fontStyle: 'italic', color: 'var(--amber-sin)' }}>rasa bersalah yang tertunda.</span> Jangan tunggu sampai bumi tak lagi mampu menopang kita. <span className="accent" style={{ fontWeight: 700, color: 'var(--green-glow)' }}>Saatnya beraksi</span> dan ubah pengakuanmu menjadi langkah pemulihan hari ini.
+            <h3 className="font-body text-base sm:text-xl md:text-2xl font-medium text-[#203028] leading-relaxed mb-8">
+              Kepedulian tanpa aksi nyata hanyalah <span className="accent italic text-[#d4880a] font-semibold">rasa bersalah yang tertunda.</span> Jangan tunggu sampai bumi tak lagi mampu menopang kita. <span className="accent font-bold text-[#34735a]">Saatnya beraksi</span> dan ubah pengakuanmu menjadi langkah pemulihan hari ini.
             </h3>
 
             <div style={{
@@ -435,13 +426,7 @@ export default function Tentang() {
               flexWrap: 'wrap',
               gap: '2rem'
             }}>
-              <p className="accent" style={{
-                fontSize: '0.85rem',
-                fontWeight: 700,
-                letterSpacing: '0.1em',
-                fontFamily: 'var(--font-mono)',
-                color: 'var(--text-secondary)'
-              }}>
+              <p className="text-xs sm:text-sm font-mono font-bold tracking-wider text-[#385244] uppercase">
                 — TIM KARMA BUMI
               </p>
 

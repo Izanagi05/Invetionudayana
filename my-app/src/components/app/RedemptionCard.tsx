@@ -76,8 +76,8 @@ export default function RedemptionCard({
             {flow === "proof" && "UNGGAH BUKTI"}
             {isChecking && `AI MEMERIKSA (${checkingProgress}%)`}
             {flow === "rejected" && "BUKTI PERLU ULANG"}
-            {flow === "verified" && "TERVERIFIKASI ✓"}
-            {flow === "completed" && "MISI TERSIMPAN 🌱"}
+            {flow === "verified" && "TERVERIFIKASI"}
+            {flow === "completed" && "MISI TERSIMPAN"}
           </span>
         </div>
 

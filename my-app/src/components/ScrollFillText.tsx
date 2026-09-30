@@ -101,14 +101,14 @@ const ScrollFillText: React.FC<ScrollFillTextProps> = ({
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          padding: "clamp(48px, 8vh, 100px) clamp(16px, 4vw, 10%) clamp(24px, 4vh, 48px) clamp(16px, 4vw, 10%)",
+          padding: "clamp(24px, 4vh, 48px) clamp(16px, 4vw, 10%) clamp(48px, 8vh, 96px) clamp(16px, 4vw, 10%)",
           boxSizing: "border-box",
           zIndex: phase === "active" ? 10 : "auto",
         }}
       >
         <div className={`w-full mx-auto ${maxWidth} text-center`}>
           {eyebrow && (
-            <div className="mb-4 sm:mb-6 md:mb-8 flex justify-center">
+            <div className="mb-3 sm:mb-4 md:mb-5 flex justify-center">
               <span
                 className="rounded-full px-4 py-1.5 text-xs font-bold tracking-[0.18em]"
                 style={{

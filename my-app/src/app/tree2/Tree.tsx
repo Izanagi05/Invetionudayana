@@ -92,11 +92,8 @@ export default function Tree() {
         <header className="mb-10">
           <div className="flex flex-wrap items-center gap-3 mb-3">
             <div className="inline-flex items-center gap-2 rounded-full border-2 border-[var(--green-glow)] bg-[#f8f6ea] px-4 py-1.5 text-xs font-black tracking-wider text-[var(--green-deep)] shadow-[0_3px_0_var(--green-deep)]">
-              🌳 ARSIP HIDUP / TAHAP 03
+              ARSIP HIDUP / TAHAP 03
             </div>
-            <span className="text-xs font-mono font-bold tracking-wider text-[#385244] uppercase">
-              / SISTEM PERTUMBUHAN POHON V.01
-            </span>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
@@ -279,23 +276,21 @@ export default function Tree() {
               return (
                 <div
                   key={item.level}
-                  className={`rounded-2xl p-3 flex flex-col items-center text-center transition-all border-2 ${
-                    isCurrent
-                      ? "bg-[#4e9b7c] text-white border-[#34735a] shadow-[0_4px_0_#2b5c49]"
-                      : isDone
-                        ? "bg-[#dcfce7] text-[#14532d] border-[#86efac]"
-                        : "bg-white/70 text-[#556e60] border-[#4e9b7c]/20"
-                  }`}
+                  className={`rounded-2xl p-3 flex flex-col items-center text-center transition-all border-2 ${isCurrent
+                    ? "bg-[#4e9b7c] text-white border-[#34735a] shadow-[0_4px_0_#2b5c49]"
+                    : isDone
+                      ? "bg-[#dcfce7] text-[#14532d] border-[#86efac]"
+                      : "bg-white/70 text-[#556e60] border-[#4e9b7c]/20"
+                    }`}
                 >
                   <div className="flex w-full items-center justify-between mb-2">
                     <span
-                      className={`w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-mono font-bold ${
-                        isCurrent
-                          ? "bg-white/20 text-white"
-                          : isDone
-                            ? "bg-[#16a34a] text-white"
-                            : "bg-[#e2e8f0] text-[#64748b]"
-                      }`}
+                      className={`w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-mono font-bold ${isCurrent
+                        ? "bg-white/20 text-white"
+                        : isDone
+                          ? "bg-[#16a34a] text-white"
+                          : "bg-[#e2e8f0] text-[#64748b]"
+                        }`}
                     >
                       {isDone ? <Check size={13} /> : isCurrent ? item.level : <Lock size={11} />}
                     </span>
@@ -307,9 +302,8 @@ export default function Tree() {
                     src={item.image}
                     alt=""
                     draggable={false}
-                    className={`h-16 w-full object-contain object-bottom select-none ${
-                      !isDone && !isCurrent ? "grayscale opacity-50" : ""
-                    }`}
+                    className={`h-16 w-full object-contain object-bottom select-none ${!isDone && !isCurrent ? "grayscale opacity-50" : ""
+                      }`}
                   />
                   <strong className="mt-2 text-[11px] font-bold block leading-tight">
                     {item.name}
@@ -345,18 +339,16 @@ export default function Tree() {
               return (
                 <div
                   key={plot.id}
-                  className={`rounded-2xl p-5 border-2 flex flex-col items-center text-center transition-all ${
-                    isCurrent
-                      ? "bg-[#f0faf4] border-[#4e9b7c] shadow-[0_4px_0_#34735a]"
-                      : "bg-white/60 border-dashed border-[#4e9b7c]/30 opacity-75"
-                  }`}
+                  className={`rounded-2xl p-5 border-2 flex flex-col items-center text-center transition-all ${isCurrent
+                    ? "bg-[#f0faf4] border-[#4e9b7c] shadow-[0_4px_0_#34735a]"
+                    : "bg-white/60 border-dashed border-[#4e9b7c]/30 opacity-75"
+                    }`}
                 >
                   <span
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold mb-3 ${
-                      isCurrent
-                        ? "bg-[#4e9b7c] text-white"
-                        : "bg-[#e2e8f0] text-[#64748b]"
-                    }`}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold mb-3 ${isCurrent
+                      ? "bg-[#4e9b7c] text-white"
+                      : "bg-[#e2e8f0] text-[#64748b]"
+                      }`}
                   >
                     POHON #{String(plot.treeNumber).padStart(2, "0")}{" "}
                     {isCurrent ? "(AKTIF)" : "(MENUNGGU)"}

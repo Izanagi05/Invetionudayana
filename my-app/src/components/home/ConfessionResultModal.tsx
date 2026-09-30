@@ -1,4 +1,4 @@
-import { ArrowRight, Feather, Sparkles, X } from "lucide-react";
+import { ArrowRight, Feather, Scale, Sparkles, X } from "lucide-react";
 import type { Confession } from "../../lib/confessions";
 
 interface ConfessionResultModalProps {
@@ -144,7 +144,7 @@ export default function ConfessionResultModal({
 
         {/* Humorous Observation */}
         <div className="home-result-joke-card">
-          <span className="joke-icon">⚖️</span>
+          <Scale size={20} className="joke-icon text-[#34735a] shrink-0" />
           <div>
             <strong>Catatan Timbangan:</strong>
             <p>{confession.joke}</p>
@@ -157,8 +157,8 @@ export default function ConfessionResultModal({
             <span>ESTIMASI DAMPAK LINGKUNGAN NYATA</span>
           </div>
           <div className="impact-pills">
-            <span className="impact-pill">🌿 {impacts.primary}</span>
-            <span className="impact-pill">💨 {impacts.secondary}</span>
+            <span className="impact-pill">{impacts.primary}</span>
+            <span className="impact-pill">{impacts.secondary}</span>
           </div>
           <p className="impact-fact">{impacts.ecoFact}</p>
         </div>

@@ -104,11 +104,10 @@ export default function Navbar() {
         style={{ transform: `scaleX(${Math.min(scrollProgress, 1)})` }}
       />
       <nav
-        className={`fixed left-1/2 top-4 z-50 flex -translate-x-1/2 flex-col overflow-hidden transition-[border-radius,background-color,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          menuOpen
-            ? "w-[calc(100%-32px)] rounded-[26px] md:w-max md:rounded-full"
-            : "w-[calc(100%-32px)] rounded-full md:w-max"
-        } ${isScrolled || menuOpen ? "border border-[#4e9b7c]/25 bg-[#f8f6ea]/92 shadow-[0_8px_30px_rgba(52,115,90,0.14)] backdrop-blur-xl" : "border border-[#4e9b7c]/15 bg-[#f8f6ea]/75 shadow-sm backdrop-blur-md"}`}
+        className={`fixed left-1/2 top-4 z-50 flex -translate-x-1/2 flex-col overflow-hidden transition-[border-radius,background-color,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${menuOpen
+          ? "w-[calc(100%-32px)] rounded-[26px] md:w-max md:rounded-full"
+          : "w-[calc(100%-32px)] rounded-full md:w-max"
+          } ${isScrolled || menuOpen ? "border border-[#4e9b7c]/25 bg-[#f8f6ea]/92 shadow-[0_8px_30px_rgba(52,115,90,0.14)] backdrop-blur-xl" : "border border-[#4e9b7c]/15 bg-[#f8f6ea]/75 shadow-sm backdrop-blur-md"}`}
       >
         <div className="flex h-16 items-center justify-between gap-8 px-5 md:px-6">
           <button
@@ -117,7 +116,7 @@ export default function Navbar() {
             className="flex items-center gap-2 whitespace-nowrap border-0 bg-transparent font-display text-sm font-bold tracking-[0.08em] text-[#203028]"
             aria-label="Kembali ke atas"
           >
-            <Scale className="h-4 w-4 text-[#4e9b7c]" />
+            <img src="/Logo/Logo_KarmaBumi.png" alt="Karma Bumi Logo" className="h-6 w-auto object-contain shrink-0" />
             <span>KARMA BUMI</span>
           </button>
 
@@ -129,20 +128,18 @@ export default function Navbar() {
                   type="button"
                   key={link.id}
                   onClick={() => scrollTo(link.id)}
-                  className={`group relative py-1.5 text-xs tracking-wide transition-colors ${
-                    isActive
-                      ? "font-bold text-[#203028]"
-                      : "font-semibold text-[#385244] hover:text-[#203028]"
-                  }`}
+                  className={`group relative py-1.5 text-xs tracking-wide transition-colors ${isActive
+                    ? "font-bold text-[#203028]"
+                    : "font-semibold text-[#385244] hover:text-[#203028]"
+                    }`}
                 >
                   <span>{link.label}</span>
                   {/* Underline indicator */}
                   <span
-                    className={`absolute bottom-0 left-0 h-[2.5px] rounded-full bg-[#4e9b7c] transition-all duration-300 ${
-                      isActive
-                        ? "w-full opacity-100"
-                        : "w-0 opacity-0 group-hover:w-full group-hover:opacity-40"
-                    }`}
+                    className={`absolute bottom-0 left-0 h-[2.5px] rounded-full bg-[#4e9b7c] transition-all duration-300 ${isActive
+                      ? "w-full opacity-100"
+                      : "w-0 opacity-0 group-hover:w-full group-hover:opacity-40"
+                      }`}
                   />
                 </button>
               );
@@ -150,20 +147,7 @@ export default function Navbar() {
           </div>
 
           <div className="hidden items-center gap-4 md:flex">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="flex items-center justify-center border-0 bg-transparent p-1 text-[#385244] transition-colors hover:text-[#203028]"
-              aria-label={
-                isLight ? "Aktifkan mode gelap" : "Aktifkan mode terang"
-              }
-            >
-              {isLight ? (
-                <Moon className="h-[18px] w-[18px]" />
-              ) : (
-                <Sun className="h-[18px] w-[18px]" />
-              )}
-            </button>
+
             <button
               type="button"
               onClick={goToLogin}
@@ -221,11 +205,10 @@ export default function Navbar() {
                       type="button"
                       key={link.id}
                       onClick={() => scrollTo(link.id)}
-                      className={`w-full rounded-xl px-4 py-3 text-left text-sm font-bold transition-all flex items-center justify-between ${
-                        isActive
-                          ? "text-[#203028] bg-[#dcf2eb] border-l-4 border-l-[#4e9b7c]"
-                          : "text-[#385244] hover:bg-[#dcf2eb]/50 hover:text-[#203028]"
-                      }`}
+                      className={`w-full rounded-xl px-4 py-3 text-left text-sm font-bold transition-all flex items-center justify-between ${isActive
+                        ? "text-[#203028] bg-[#dcf2eb] border-l-4 border-l-[#4e9b7c]"
+                        : "text-[#385244] hover:bg-[#dcf2eb]/50 hover:text-[#203028]"
+                        }`}
                     >
                       <span>{link.label}</span>
                       {isActive && (
@@ -234,18 +217,6 @@ export default function Navbar() {
                     </button>
                   );
                 })}
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl border border-[#4e9b7c]/20 bg-[#dcf2eb] px-3 py-3 text-sm text-[#203028]"
-                >
-                  {isLight ? (
-                    <Moon className="h-4 w-4" />
-                  ) : (
-                    <Sun className="h-4 w-4" />
-                  )}
-                  {isLight ? "Mode Gelap" : "Mode Terang"}
-                </button>
                 <button
                   type="button"
                   onClick={goToLogin}

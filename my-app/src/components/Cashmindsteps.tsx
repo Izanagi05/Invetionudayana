@@ -246,16 +246,10 @@ function WeighVisual() {
 
       {/* Scale SVG */}
       <svg width="200" height="110" viewBox="0 0 200 110" style={{ overflow: "visible" }}>
-        <defs>
-          <filter id="scaleGlow">
-            <feGaussianBlur stdDeviation="2" result="blur" />
-            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-          </filter>
-        </defs>
         <rect x="98" y="20" width="4" height="70" rx="2" fill={C.green} opacity="0.6" />
         <rect x="70" y="88" width="60" height="7" rx="3.5" fill={C.green} opacity="0.5" />
         <g transform={`rotate(${tilt} 100 30)`} style={{ transition: "transform 1.2s cubic-bezier(.34,1.2,.64,1)" }}>
-          <rect x="30" y="27" width="140" height="6" rx="3" fill={C.greenLight} filter="url(#scaleGlow)" opacity="0.85" />
+          <rect x="30" y="27" width="140" height="6" rx="3" fill={C.greenLight} opacity="0.95" />
           <line x1="40" y1="33" x2="40" y2="55" stroke={C.green} strokeWidth="2" strokeLinecap="round" />
           <ellipse cx="40" cy="58" rx="20" ry="6" fill={C.greenPale} stroke={C.green} strokeWidth="1.5" opacity="0.9" />
           <line x1="160" y1="33" x2="160" y2="55" stroke="#c0392b" strokeWidth="2" strokeLinecap="round" />
@@ -392,7 +386,7 @@ function RedeemVisual() {
   return (
     <div style={{ width: "100%", maxWidth: "100%", display: "flex", flexDirection: "column", alignItems: "center", padding: "8px 4px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
-        <Pill>🎰 PUTAR PENEBUSAN</Pill>
+        <Pill>PUTAR PENEBUSAN</Pill>
         {spinning && (
           <div style={{ width: 8, height: 8, borderRadius: "50%", background: C.green, animation: "spinPulse 0.4s ease-in-out infinite alternate", boxShadow: `0 2px 6px ${C.green}55` }} />
         )}
@@ -525,10 +519,21 @@ const STEPS: Step[] = [
 
 // ─── ProgressBar ──────────────────────────────────────────────────────────────
 
-function ProgressBar({ progress }: { progress: number }) {
+function ProgressBar({ stepKey }: { stepKey: number }) {
   return (
     <div style={{ marginTop: 14, height: 5, overflow: "hidden", borderRadius: 999, background: C.greenPale, border: `1.5px solid ${C.border}44` }}>
-      <div style={{ height: "100%", width: `${progress}%`, background: `linear-gradient(90deg, ${C.green}, ${C.greenLight})`, borderRadius: 99, transition: "width .08s linear", boxShadow: `0 2px 8px ${C.green}55` }} />
+      <div
+        key={stepKey}
+        style={{
+          height: "100%",
+          width: "0%",
+          background: `linear-gradient(90deg, ${C.green}, ${C.greenLight})`,
+          borderRadius: 99,
+          animation: `fillStepLinear ${STEP_DURATION}ms linear forwards`,
+          boxShadow: `0 2px 8px ${C.green}55`,
+          willChange: "width",
+        }}
+      />
     </div>
   );
 }
@@ -538,10 +543,6 @@ function ProgressBar({ progress }: { progress: number }) {
 export default function KarmaBumiSteps() {
   const [active,     setActive]     = useState(1);
   const [visualKey,  setVisualKey]  = useState(0);
-  const [progress,   setProgress]   = useState(0);
-
-  const progressFrame = useRef<number | null>(null);
-  const startTime     = useRef<number | null>(null);
 
   const advanceStep = useCallback(() => {
     setActive(cur => cur >= STEPS.length ? 1 : cur + 1);
@@ -549,23 +550,14 @@ export default function KarmaBumiSteps() {
   }, []);
 
   useEffect(() => {
-    startTime.current = null;
-    setProgress(0);
-    const animate = (time: number) => {
-      if (!startTime.current) startTime.current = time;
-      const percent = Math.min(((time - startTime.current) / STEP_DURATION) * 100, 100);
-      setProgress(percent);
-      if (percent >= 100) { advanceStep(); return; }
-      progressFrame.current = requestAnimationFrame(animate);
-    };
-    progressFrame.current = requestAnimationFrame(animate);
-    return () => { if (progressFrame.current) cancelAnimationFrame(progressFrame.current); };
+    const timer = setTimeout(() => {
+      advanceStep();
+    }, STEP_DURATION);
+    return () => clearTimeout(timer);
   }, [active, advanceStep]);
 
   const handleClick = (id: number) => {
     if (id === active) return;
-    if (progressFrame.current) cancelAnimationFrame(progressFrame.current);
-    setProgress(0);
     setActive(id);
     setVisualKey(k => k + 1);
   };
@@ -578,9 +570,21 @@ export default function KarmaBumiSteps() {
       style={{ background: C.bg }}
     >
       <style>{`
+        @keyframes fillStepLinear {
+          from { width: 0%; }
+          to   { width: 100%; }
+        }
+        @keyframes fillTimelineHeight {
+          from { height: 0%; }
+          to   { height: 100%; }
+        }
+        @keyframes fillTimelineDot {
+          from { top: -3px; }
+          to   { top: calc(100% - 3px); }
+        }
         @keyframes visualEnter {
-          from { opacity:0; transform:translateY(28px) scale(.96); filter:blur(5px); }
-          to   { opacity:1; transform:translateY(0) scale(1); filter:blur(0); }
+          from { opacity: 0; transform: translateY(16px); }
+          to   { opacity: 1; transform: translateY(0); }
         }
         @keyframes activeGlow {
           0%,100% { box-shadow: 0 6px 0 ${C.greenDark}, 0 10px 22px ${C.green}30; }
@@ -592,8 +596,8 @@ export default function KarmaBumiSteps() {
 
       {/* Header */}
       <div style={{ textAlign: "center", marginBottom: 48 }}>
-        <div style={{ display: "inline-flex", alignItems: "center", gap: 6, background: C.cream, border: `2px solid ${C.border}`, borderRadius: 999, padding: "6px 16px", marginBottom: 16, fontSize: 12, fontWeight: 700, letterSpacing: "1.5px", color: C.green, boxShadow: `0 3px 0 ${C.greenDark}`, textTransform: "uppercase" }}>
-          🌍 CARA KERJA SISTEM
+        <div style={{ display: "inline-flex", alignItems: "center", background: C.cream, border: `2px solid ${C.border}`, borderRadius: 999, padding: "6px 18px", marginBottom: 16, fontSize: 12, fontWeight: 700, letterSpacing: "1.5px", color: C.green, boxShadow: `0 3px 0 ${C.greenDark}`, textTransform: "uppercase" }}>
+          CARA KERJA SISTEM
         </div>
         <h2 className="font-display" style={{ fontSize: "clamp(28px, 4.5vw, 48px)", color: C.ink, margin: 0, lineHeight: 1.15, textTransform: "uppercase" }}>
           SISTEM PENGAKUAN <span style={{ color: C.green }}>DOSA EKOLOGIS.</span>
@@ -623,6 +627,7 @@ export default function KarmaBumiSteps() {
                       background: isActive ? C.green : isDone ? C.greenPale : C.cream,
                       color: isActive ? "#fff" : isDone ? C.green : C.inkLight,
                       fontWeight: 900, fontSize: 11,
+                      fontFamily: "var(--font-mono, 'Space Mono', monospace)",
                       display: "flex", alignItems: "center", justifyContent: "center",
                       transform: isActive ? "scale(1.1)" : "scale(1)",
                       transition: "all .45s cubic-bezier(.34,1.56,.64,1)",
@@ -636,9 +641,38 @@ export default function KarmaBumiSteps() {
 
                   {index < STEPS.length - 1 && (
                     <div style={{ width: 3, flex: 1, minHeight: 38, margin: "5px 0", background: C.creamDark, position: "relative", overflow: "hidden", borderRadius: 999 }}>
-                      <div style={{ position: "absolute", top: 0, left: 0, width: "100%", height: step.id < active ? "100%" : step.id === active ? `${progress}%` : "0%", background: `linear-gradient(to bottom,${C.green},${C.greenLight})`, transition: step.id === active ? "height .08s linear" : "height .55s cubic-bezier(.16,1,.3,1)", boxShadow: step.id <= active ? `0 0 8px ${C.green}55` : "none" }} />
+                      <div
+                        key={`tl-fill-${step.id}-${active}`}
+                        style={{
+                          position: "absolute",
+                          top: 0,
+                          left: 0,
+                          width: "100%",
+                          height: step.id < active ? "100%" : step.id === active ? "0%" : "0%",
+                          background: `linear-gradient(to bottom,${C.green},${C.greenLight})`,
+                          animation: step.id === active ? `fillTimelineHeight ${STEP_DURATION}ms linear forwards` : "none",
+                          transition: step.id < active ? "height .35s ease" : "none",
+                          boxShadow: step.id <= active ? `0 0 8px ${C.green}55` : "none",
+                          willChange: "height",
+                        }}
+                      />
                       {step.id === active && (
-                        <div style={{ position: "absolute", width: 7, height: 7, borderRadius: "50%", background: C.cream, border: `2px solid ${C.green}`, left: -2, top: `calc(${progress}% - 3px)`, transition: "top .08s linear", zIndex: 2 }} />
+                        <div
+                          key={`tl-dot-${step.id}-${active}`}
+                          style={{
+                            position: "absolute",
+                            width: 7,
+                            height: 7,
+                            borderRadius: "50%",
+                            background: C.cream,
+                            border: `2px solid ${C.green}`,
+                            left: -2,
+                            top: -3,
+                            animation: `fillTimelineDot ${STEP_DURATION}ms linear forwards`,
+                            zIndex: 2,
+                            willChange: "top",
+                          }}
+                        />
                       )}
                     </div>
                   )}
@@ -647,15 +681,15 @@ export default function KarmaBumiSteps() {
                 {/* Content */}
                 <div style={{ flex: 1, paddingBottom: index < STEPS.length - 1 ? 28 : 0 }}>
                   {isActive ? (
-                    <div style={{ ...card("-0.5deg", { padding: "18px 20px", animation: "visualEnter .5s cubic-bezier(.16,1,.3,1) both" }) }}>
+                    <div style={{ ...card("-0.5deg", { padding: "18px 20px", animation: "visualEnter .45s cubic-bezier(.16,1,.3,1) both", willChange: "transform, opacity" }) }}>
                       <Pill>{step.tag}</Pill>
-                      <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.3, color: C.ink, marginBottom: 8, letterSpacing: "-0.2px" }}>
+                      <div style={{ fontSize: 18, fontWeight: 900, lineHeight: 1.25, color: C.ink, marginBottom: 8, letterSpacing: "-0.2px", fontFamily: "var(--font-display, 'Stojam', sans-serif)", textTransform: "uppercase" }}>
                         {step.title}
                       </div>
-                      <div style={{ fontSize: 13.5, lineHeight: 1.6, color: C.inkMid }}>
+                      <div style={{ fontSize: 13.5, lineHeight: 1.6, color: C.inkMid, fontFamily: "var(--font-body, 'Manrope', sans-serif)" }}>
                         {step.description}
                       </div>
-                      <ProgressBar progress={progress} />
+                      <ProgressBar stepKey={active} />
                     </div>
                   ) : (
                     <button
@@ -664,8 +698,8 @@ export default function KarmaBumiSteps() {
                       onMouseEnter={e => { (e.currentTarget.querySelector(".step-title") as HTMLElement).style.color = C.green; }}
                       onMouseLeave={e => { (e.currentTarget.querySelector(".step-title") as HTMLElement).style.color = isDone ? C.inkMid : C.inkLight; }}
                     >
-                      <div style={{ fontSize: 8, fontWeight: 800, letterSpacing: "1px", color: C.inkLight, marginBottom: 2 }}>{step.tag}</div>
-                      <div className="step-title" style={{ fontSize: 15, fontWeight: isDone ? 700 : 500, color: isDone ? C.inkMid : C.inkLight, transition: "color .25s ease" }}>
+                      <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: "1px", color: C.inkLight, marginBottom: 2, fontFamily: "var(--font-mono, 'Space Mono', monospace)", textTransform: "uppercase" }}>{step.tag}</div>
+                      <div className="step-title" style={{ fontSize: 15, fontWeight: isDone ? 800 : 600, color: isDone ? C.inkMid : C.inkLight, transition: "color .25s ease", fontFamily: "var(--font-display, 'Stojam', sans-serif)", textTransform: "uppercase" }}>
                         {step.title}
                       </div>
                     </button>
@@ -678,27 +712,29 @@ export default function KarmaBumiSteps() {
 
         {/* ── Right: Visual Card (45%) ── */}
         <div className="w-full flex justify-center md:justify-end">
-          <div style={{
-            position: "relative",
-            width: "100%",
-            minHeight: 500,
-            overflow: "hidden",
-            borderRadius: 28,
-            border: `3px solid ${C.border}`,
-            background: C.greenPale,
-            boxShadow: `0 12px 0 ${C.greenDark}, 0 20px 40px rgba(32,48,40,0.18)`,
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-          }}>
+          <div
+            className="w-full min-h-[400px] sm:min-h-[460px] md:min-h-[500px]"
+            style={{
+              position: "relative",
+              overflow: "hidden",
+              borderRadius: 28,
+              border: `3px solid ${C.border}`,
+              background: C.greenPale,
+              boxShadow: `0 12px 0 ${C.greenDark}, 0 20px 40px rgba(32,48,40,0.18)`,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              transform: "translateZ(0)",
+            }}
+          >
             {/* Top stripe accent */}
             <div style={{ position: "absolute", top: 0, left: "10%", right: "10%", height: 5, borderRadius: "0 0 10px 10px", background: `linear-gradient(90deg, ${C.green}, ${C.greenLight}, ${C.green})`, zIndex: 5 }} />
 
-            {/* Background glow */}
-            <div style={{ position: "absolute", width: 200, height: 200, borderRadius: "50%", top: -100, right: -80, background: `${C.green}22`, filter: "blur(50px)", pointerEvents: "none" }} />
+            {/* Background glow using lightweight radial gradient instead of runtime blur filter */}
+            <div style={{ position: "absolute", width: 220, height: 220, borderRadius: "50%", top: -80, right: -80, background: `radial-gradient(circle, ${C.green}35 0%, transparent 70%)`, pointerEvents: "none" }} />
 
             {/* Visual */}
-            <div key={visualKey} style={{ position: "relative", flex: 1, minHeight: 0, zIndex: 2, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px 8px", animation: "visualEnter .6s cubic-bezier(.16,1,.3,1) both" }}>
+            <div key={visualKey} style={{ position: "relative", flex: 1, minHeight: 0, zIndex: 2, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px 8px", animation: "visualEnter .45s cubic-bezier(.16,1,.3,1) both", willChange: "transform, opacity" }}>
               {activeStep.visual}
             </div>
 

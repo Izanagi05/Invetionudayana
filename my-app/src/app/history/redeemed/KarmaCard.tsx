@@ -15,7 +15,7 @@ function getShareText({ redemption, level, karmaDebt }: KarmaCardProps) {
     Math.round((redemption.karmaRecovered / Math.max(karmaDebt, 1)) * 100),
     100
   );
-  return `KARMA BUMI / AKSI PEMULIHAN TERTANAM 🌱\n\n"${redemption.confession}"\n\n-${redemption.karmaRecovered} karma berhasil dipulihkan melalui aksi: ${redemption.actionLabel}.\nAkar pohon virtual kini bertumbuh ${progress}% lebih kuat!`;
+  return `KARMA BUMI / AKSI PEMULIHAN TERTANAM\n\n"${redemption.confession}"\n\n-${redemption.karmaRecovered} karma berhasil dipulihkan melalui aksi: ${redemption.actionLabel}.\nAkar pohon virtual kini bertumbuh ${progress}% lebih kuat!`;
 }
 
 export default function KarmaCard({
@@ -111,26 +111,6 @@ export default function KarmaCard({
             style={{ width: `${progress}%` }}
           />
         </div>
-      </div>
-
-      {/* Action Buttons */}
-      <div className="flex gap-2.5 pt-2">
-        <button
-          type="button"
-          onClick={copyCard}
-          className="flex-1 py-2.5 px-3 rounded-xl bg-white hover:bg-[#f8f6ea] text-[#203028] border-2 border-[#4e9b7c]/30 text-xs font-mono font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-        >
-          {copied ? <Check size={14} className="text-[#16a34a]" /> : <Copy size={14} />}
-          <span>{copied ? "TERSALIN!" : "SALIN KARTU"}</span>
-        </button>
-        <button
-          type="button"
-          onClick={shareCard}
-          className="flex-1 py-2.5 px-3 rounded-xl bg-[#4e9b7c] hover:bg-[#3d8568] text-white border-2 border-[#34735a] text-xs font-mono font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-        >
-          <Share2 size={14} />
-          <span>BAGIKAN</span>
-        </button>
       </div>
     </div>
   );

@@ -267,9 +267,11 @@ export default function HomeKarmaScale({
         return;
       }
 
+      // Visual content inside 1000px canvas spans ~610px (x=195 to x=805).
+      // Scaling with 640px visual width makes the scale taller and fills container.
       const nextScale = Math.min(
-        1,
-        availableWidth / DESIGN_WIDTH
+        1.15,
+        Math.max(0.45, availableWidth / 640)
       );
 
       setScale(nextScale);
@@ -333,8 +335,8 @@ export default function HomeKarmaScale({
       style={{
         position: "relative",
         width: "100%",
-        height: `${DESIGN_HEIGHT * scale}px`,
-        minHeight: `${DESIGN_HEIGHT * scale}px`,
+        height: `${Math.round(DESIGN_HEIGHT * scale)}px`,
+        minHeight: `${Math.round(DESIGN_HEIGHT * scale)}px`,
         overflow: "visible",
         pointerEvents: "none",
         userSelect: "none",

@@ -30,7 +30,7 @@ export default function ConfessionCloud({
         {/* Meta Bar */}
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-[#dcf2eb] text-[#2e6b52] border border-[#4e9b7c]/40">
-            🌿 {confession.categoryLabel}
+            {confession.categoryLabel}
           </span>
           <span className="text-[10px] font-mono font-bold text-[#556e60] uppercase">
             {isOwn ? "PENGAKUAN KAMU" : "PENGAKU ANONIM"}

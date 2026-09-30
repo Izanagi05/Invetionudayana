@@ -132,7 +132,7 @@ export default function AppNav({ username }: AppNavProps) {
             className="flex items-center gap-2 whitespace-nowrap border-0 bg-transparent font-display text-sm font-bold tracking-[0.08em] text-[#203028]"
             aria-label="Kembali ke beranda"
           >
-            <Scale className="h-4 w-4 text-[#4e9b7c]" />
+            <img src="/Logo/Logo_KarmaBumi.png" alt="Karma Bumi Logo" className="h-6 w-auto object-contain shrink-0" />
             <span>KARMA BUMI</span>
           </a>
 
@@ -229,12 +229,6 @@ export default function AppNav({ username }: AppNavProps) {
                             {userEmail}
                           </span>
                         </div>
-                      </div>
-                      <div className="mt-2 pt-1.5 border-t border-[#4e9b7c]/15 flex items-center justify-between text-[10px] font-mono">
-                        <span className="text-[#4a6857]">PERAN:</span>
-                        <span className="font-bold text-[#34735a] bg-[#dcf2eb] px-1.5 py-0.5 rounded">
-                          🌱 Peziarah Bumi
-                        </span>
                       </div>
                     </div>
 

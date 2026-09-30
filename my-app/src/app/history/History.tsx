@@ -97,14 +97,9 @@ export default function History({ initialTab = "unredeemed" }: HistoryProps) {
           <div className="flex flex-wrap items-center gap-3 mb-3">
             <div className="inline-flex items-center gap-2 rounded-full border-2 border-[var(--green-glow)] bg-[#f8f6ea] px-4 py-1.5 text-xs font-black tracking-wider text-[var(--green-deep)] shadow-[0_3px_0_var(--green-deep)]">
               {activeTab === "unredeemed"
-                ? "📜 ARSIP KARMA AKTIF"
-                : "📜 ARSIP AKSI LESTARI"}
+                ? "ARSIP KARMA AKTIF"
+                : "ARSIP AKSI LESTARI"}
             </div>
-            <span className="text-xs font-mono font-bold tracking-wider text-[#385244] uppercase">
-              {activeTab === "unredeemed"
-                ? "/ TAHAP 04: PENGAKUAN AKTIF"
-                : "/ TAHAP 04: AKAR BUMI"}
-            </span>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
@@ -149,11 +144,10 @@ export default function History({ initialTab = "unredeemed" }: HistoryProps) {
             <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3">
               <div
                 onClick={() => handleTabChange("unredeemed")}
-                className={`bg-[#f8f6ea] border-2 rounded-2xl p-4 shadow-[0_4px_0_#34735a] flex items-center justify-between cursor-pointer transition-all ${
-                  activeTab === "unredeemed"
+                className={`bg-[#f8f6ea] border-2 rounded-2xl p-4 shadow-[0_4px_0_#34735a] flex items-center justify-between cursor-pointer transition-all ${activeTab === "unredeemed"
                     ? "border-[#34735a] ring-2 ring-[#4e9b7c]/40"
                     : "border-[#4e9b7c]/40 hover:border-[#34735a]"
-                }`}
+                  }`}
               >
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-[#fee2e2] flex items-center justify-center text-[#b91c1c]">
@@ -172,11 +166,10 @@ export default function History({ initialTab = "unredeemed" }: HistoryProps) {
 
               <div
                 onClick={() => handleTabChange("redeemed")}
-                className={`bg-[#f8f6ea] border-2 rounded-2xl p-4 shadow-[0_4px_0_#34735a] flex items-center justify-between cursor-pointer transition-all ${
-                  activeTab === "redeemed"
+                className={`bg-[#f8f6ea] border-2 rounded-2xl p-4 shadow-[0_4px_0_#34735a] flex items-center justify-between cursor-pointer transition-all ${activeTab === "redeemed"
                     ? "border-[#34735a] ring-2 ring-[#4e9b7c]/40"
                     : "border-[#4e9b7c]/40 hover:border-[#34735a]"
-                }`}
+                  }`}
               >
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-[#dcf2eb] flex items-center justify-center text-[#34735a]">
@@ -201,25 +194,23 @@ export default function History({ initialTab = "unredeemed" }: HistoryProps) {
           <button
             type="button"
             onClick={() => handleTabChange("unredeemed")}
-            className={`px-5 py-2.5 rounded-full text-xs font-mono font-bold tracking-wider uppercase transition-all flex items-center gap-2 cursor-pointer ${
-              activeTab === "unredeemed"
+            className={`px-5 py-2.5 rounded-full text-xs font-mono font-bold tracking-wider uppercase transition-all flex items-center gap-2 cursor-pointer ${activeTab === "unredeemed"
                 ? "bg-[#4e9b7c] text-white border-2 border-[#34735a] shadow-[0_3px_0_#2b5c49]"
                 : "bg-white/80 hover:bg-white text-[#385244] hover:text-[#203028] border-2 border-[#4e9b7c]/30 shadow-[0_2px_0_#34735a] active:translate-y-0.5"
-            }`}
+              }`}
           >
-            <span>🌿 Dosa Belum Ditebus ({unredeemed.length})</span>
+            <span>Dosa Belum Ditebus ({unredeemed.length})</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleTabChange("redeemed")}
-            className={`px-5 py-2.5 rounded-full text-xs font-mono font-bold tracking-wider uppercase transition-all flex items-center gap-2 cursor-pointer ${
-              activeTab === "redeemed"
+            className={`px-5 py-2.5 rounded-full text-xs font-mono font-bold tracking-wider uppercase transition-all flex items-center gap-2 cursor-pointer ${activeTab === "redeemed"
                 ? "bg-[#4e9b7c] text-white border-2 border-[#34735a] shadow-[0_3px_0_#2b5c49]"
                 : "bg-white/80 hover:bg-white text-[#385244] hover:text-[#203028] border-2 border-[#4e9b7c]/30 shadow-[0_2px_0_#34735a] active:translate-y-0.5"
-            }`}
+              }`}
           >
-            <span>🌳 Aksi Selesai Ditebus ({redemptions.length})</span>
+            <span>Aksi Selesai Ditebus ({redemptions.length})</span>
           </button>
         </div>
 
@@ -274,7 +265,7 @@ export default function History({ initialTab = "unredeemed" }: HistoryProps) {
                     id="history-empty-title"
                     className="font-display text-3xl sm:text-4xl text-[#203028] mb-3"
                   >
-                    SEMUA DOSA TELAH MEMILIKI AKSI! 🌿
+                    SEMUA DOSA TELAH MEMILIKI AKSI!
                   </h2>
                   <p className="text-sm text-[#385244] leading-relaxed max-w-md mb-8 font-medium">
                     Tidak ada pengakuan dosa yang terbengkalai. Semua beban telah
@@ -347,7 +338,7 @@ export default function History({ initialTab = "unredeemed" }: HistoryProps) {
                     id="redeemed-empty-title"
                     className="font-display text-3xl sm:text-4xl text-[#203028] mb-3"
                   >
-                    AKAR PERTAMA MENUNGGUMU 🌱
+                    AKAR PERTAMA MENUNGGUMU
                   </h2>
                   <p className="text-sm text-[#385244] leading-relaxed max-w-md mb-8 font-medium">
                     Belum ada pengakuan dosa yang selesai ditebus. Kunjungi menu

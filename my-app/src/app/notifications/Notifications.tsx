@@ -143,7 +143,7 @@ export default function Notifications() {
       {/* ──────────────────────────────────────────────────────────────────
           HERO & CONCEPT SECTION
           ────────────────────────────────────────────────────────────────── */}
-      <main className="relative z-10 pt-28 pb-16 md:pt-36 md:pb-24 w-[80%] mx-auto">
+      <main className="relative z-10 pt-28 pb-16 md:pt-36 md:pb-24 w-[90%] max-w-7xl mx-auto">
         {/* Tombol Kembali ke Home */}
         <div className="mb-6">
           <a
@@ -158,11 +158,8 @@ export default function Notifications() {
         <header className="mb-10">
           <div className="flex flex-wrap items-center gap-3 mb-3">
             <div className="inline-flex items-center gap-2 rounded-full border-2 border-[var(--green-glow)] bg-[#f8f6ea] px-4 py-1.5 text-xs font-black tracking-wider text-[var(--green-deep)] shadow-[0_3px_0_var(--green-deep)]">
-              🔔 SINYAL KARMA / AKTIVITAS PRIBADI
+              SINYAL KARMA / AKTIVITAS PRIBADI
             </div>
-            <span className="text-xs font-mono font-bold tracking-wider text-[#385244] uppercase">
-              / TAHAP 05: DINDING PENGAKUAN
-            </span>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
@@ -181,11 +178,10 @@ export default function Notifications() {
               <div className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/40 rounded-2xl p-4 shadow-[0_4px_0_#34735a] flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                      unreadCount > 0
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center ${unreadCount > 0
                         ? "bg-[#fee2e2] text-[#b91c1c]"
                         : "bg-[#dcfce7] text-[#15803d]"
-                    }`}
+                      }`}
                   >
                     <Bell size={20} />
                   </div>
@@ -229,11 +225,10 @@ export default function Notifications() {
             <button
               type="button"
               onClick={() => setCurrentFilter("all")}
-              className={`px-4 py-2 rounded-xl text-xs font-mono font-bold tracking-wider uppercase transition-all cursor-pointer ${
-                currentFilter === "all"
+              className={`px-4 py-2 rounded-xl text-xs font-mono font-bold tracking-wider uppercase transition-all cursor-pointer ${currentFilter === "all"
                   ? "bg-[#4e9b7c] text-white border-2 border-[#34735a] shadow-[0_2px_0_#2b5c49]"
                   : "bg-white/80 hover:bg-white text-[#385244] border-2 border-[#4e9b7c]/25 hover:border-[#34735a]"
-              }`}
+                }`}
             >
               Semua ({notifications.length})
             </button>
@@ -241,11 +236,10 @@ export default function Notifications() {
             <button
               type="button"
               onClick={() => setCurrentFilter("unread")}
-              className={`px-4 py-2 rounded-xl text-xs font-mono font-bold tracking-wider uppercase transition-all cursor-pointer ${
-                currentFilter === "unread"
+              className={`px-4 py-2 rounded-xl text-xs font-mono font-bold tracking-wider uppercase transition-all cursor-pointer ${currentFilter === "unread"
                   ? "bg-[#4e9b7c] text-white border-2 border-[#34735a] shadow-[0_2px_0_#2b5c49]"
                   : "bg-white/80 hover:bg-white text-[#385244] border-2 border-[#4e9b7c]/25 hover:border-[#34735a]"
-              }`}
+                }`}
             >
               Belum Dibaca ({unreadCount})
             </button>
@@ -253,11 +247,10 @@ export default function Notifications() {
             <button
               type="button"
               onClick={() => setCurrentFilter("reaction")}
-              className={`px-4 py-2 rounded-xl text-xs font-mono font-bold tracking-wider uppercase transition-all flex items-center gap-1.5 cursor-pointer ${
-                currentFilter === "reaction"
+              className={`px-4 py-2 rounded-xl text-xs font-mono font-bold tracking-wider uppercase transition-all flex items-center gap-1.5 cursor-pointer ${currentFilter === "reaction"
                   ? "bg-[#4e9b7c] text-white border-2 border-[#34735a] shadow-[0_2px_0_#2b5c49]"
                   : "bg-white/80 hover:bg-white text-[#385244] border-2 border-[#4e9b7c]/25 hover:border-[#34735a]"
-              }`}
+                }`}
             >
               <Heart size={13} />
               Reaksi ({reactionCount})
@@ -266,11 +259,10 @@ export default function Notifications() {
             <button
               type="button"
               onClick={() => setCurrentFilter("comment")}
-              className={`px-4 py-2 rounded-xl text-xs font-mono font-bold tracking-wider uppercase transition-all flex items-center gap-1.5 cursor-pointer ${
-                currentFilter === "comment"
+              className={`px-4 py-2 rounded-xl text-xs font-mono font-bold tracking-wider uppercase transition-all flex items-center gap-1.5 cursor-pointer ${currentFilter === "comment"
                   ? "bg-[#4e9b7c] text-white border-2 border-[#34735a] shadow-[0_2px_0_#2b5c49]"
                   : "bg-white/80 hover:bg-white text-[#385244] border-2 border-[#4e9b7c]/25 hover:border-[#34735a]"
-              }`}
+                }`}
             >
               <MessageCircle size={13} />
               Bisikan ({commentCount})
@@ -283,11 +275,10 @@ export default function Notifications() {
               type="button"
               onClick={markAll}
               disabled={unreadCount === 0}
-              className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-bold tracking-wider uppercase border-2 transition-all ${
-                unreadCount > 0
+              className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-bold tracking-wider uppercase border-2 transition-all ${unreadCount > 0
                   ? "bg-[#dcfce7] hover:bg-[#bbf7d0] text-[#15803d] border-[#16a34a] shadow-[0_3px_0_#15803d] active:translate-y-0.5 active:shadow-[0_1px_0_#15803d] cursor-pointer"
                   : "bg-black/5 text-[#748c7d] border-transparent cursor-not-allowed opacity-60"
-              }`}
+                }`}
             >
               <CheckCheck size={15} />
               TANDAI SEMUA SUDAH DIBACA
@@ -305,10 +296,10 @@ export default function Notifications() {
               {currentFilter === "unread"
                 ? "SINYAL MENUNGGU DIBACA"
                 : currentFilter === "reaction"
-                ? "REAKSI EMPATI DARI KOMUNITAS"
-                : currentFilter === "comment"
-                ? "BISIKAN & RESPON DINDING"
-                : "SEMUA SINYAL KARMA"}
+                  ? "REAKSI EMPATI DARI KOMUNITAS"
+                  : currentFilter === "comment"
+                    ? "BISIKAN & RESPON DINDING"
+                    : "SEMUA SINYAL KARMA"}
             </h2>
             <span className="text-xs font-mono font-bold text-[#556e60] bg-[#f8f6ea] px-3 py-1 rounded-full border border-[#4e9b7c]/20">
               {filteredNotifications.length} Sinyal
@@ -341,7 +332,7 @@ export default function Notifications() {
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
-                className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/40 rounded-3xl p-8 sm:p-12 shadow-[0_6px_0_#34735a] flex flex-col items-center justify-center text-center my-6"
+                className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/40 rounded-3xl p-6 sm:p-12 shadow-[0_6px_0_#34735a] flex flex-col items-center justify-center text-center my-6"
               >
                 <div className="w-16 h-16 rounded-full bg-[#dcf2eb] border-2 border-[#4e9b7c]/30 flex items-center justify-center text-[#4e9b7c] mb-4 shadow-[0_3px_0_#34735a]">
                   <Sparkles size={28} />
@@ -351,7 +342,7 @@ export default function Notifications() {
                 </span>
                 <h3 className="font-display text-2xl sm:text-3xl text-[#203028] mb-2">
                   {currentFilter === "unread"
-                    ? "SEMUA SINYAL SUDAH DIBACA! 🌿"
+                    ? "SEMUA SINYAL SUDAH DIBACA!"
                     : "BELUM ADA SINYAL DI KATEGORI INI"}
                 </h3>
                 <p className="text-sm text-[#385244] leading-relaxed max-w-md mb-6 font-medium">

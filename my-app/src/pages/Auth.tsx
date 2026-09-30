@@ -130,11 +130,13 @@ export default function Auth({ mode: initialMode }: AuthProps) {
       <header className="relative z-30 flex items-center justify-between px-6 py-4 md:px-12">
         <a
           href="/"
-          className="group inline-flex items-center gap-2.5 rounded-full border-2 border-[#4e9b7c]/40 bg-[#f8f6ea] px-4 py-2 font-display text-sm font-black tracking-wider text-[#203028] shadow-[0_3px_0_#34735a] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#4e9b7c] hover:bg-[#dcf2eb]"
+          className="group inline-flex items-center gap-2.5 rounded-full border-2 border-[#4e9b7c]/40 bg-[#f8f6ea] px-3.5 py-1.5 font-display text-sm font-black tracking-wider text-[#203028] shadow-[0_3px_0_#34735a] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#4e9b7c] hover:bg-[#dcf2eb]"
         >
-          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#4e9b7c] text-[#f8f6ea]">
-            <Scale className="h-3.5 w-3.5" />
-          </div>
+          <img
+            src="/Logo/Logo_KarmaBumi.png"
+            alt="Karma Bumi Logo"
+            className="h-6 w-auto object-contain shrink-0"
+          />
           <span>KARMA BUMI</span>
         </a>
 
@@ -185,8 +187,8 @@ export default function Auth({ mode: initialMode }: AuthProps) {
 
             {/* Info badge & quote */}
             <div className="mt-2 flex flex-col items-center">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#4e9b7c]/40 bg-[#dcf2eb] px-3.5 py-1 text-xs font-black tracking-wider text-[#34735a] shadow-[0_2px_0_#34735a]">
-                🌱 SPROUT SIAP MENCATAT KARMAMU
+              <div className="inline-flex items-center rounded-full border border-[#4e9b7c]/40 bg-[#dcf2eb] px-3.5 py-1 text-xs font-black tracking-wider text-[#34735a] shadow-[0_2px_0_#34735a]">
+                SPROUT SIAP MENCATAT KARMAMU
               </div>
               <p className="mt-2 text-xs font-semibold text-[#385244] max-w-xs leading-relaxed">
                 Platform interaktif pengakuan dosa ekologis. Mulai akui kebiasaan harianmu secara jujur dan anonim.
@@ -194,11 +196,11 @@ export default function Auth({ mode: initialMode }: AuthProps) {
 
               {/* Trust badges */}
               <div className="mt-3 flex items-center gap-2.5 text-[11px] font-bold text-[#385244]/80">
-                <span className="flex items-center gap-1">🔒 100% Anonim</span>
+                <span>100% Anonim</span>
                 <span>•</span>
-                <span className="flex items-center gap-1">⚖️ Tanpa Menghakimi</span>
+                <span>Tanpa Menghakimi</span>
                 <span>•</span>
-                <span className="flex items-center gap-1">🌳 Tebus Nyata</span>
+                <span>Tebus Nyata</span>
               </div>
             </div>
           </div>
@@ -252,7 +254,7 @@ export default function Auth({ mode: initialMode }: AuthProps) {
                   transition={{ duration: 0.22, ease: "easeOut" }}
                 >
                   <AnimatedForm
-                    badge="✦ PORTAL MASUK"
+                    badge="PORTAL MASUK"
                     header="Selamat Datang"
                     subHeader="Masuk ke portal karma untuk melihat timbangan ekologis dan merawat pohon virtualmu."
                     errorField={loginErrors.form}
@@ -318,7 +320,7 @@ export default function Auth({ mode: initialMode }: AuthProps) {
                   transition={{ duration: 0.22, ease: "easeOut" }}
                 >
                   <AnimatedForm
-                    badge="✦ AKUN BARU"
+                    badge="AKUN BARU"
                     header="Buat Akun Karma"
                     subHeader="Mulai perjalanan pengakuan dosamu. Seluruh data tercatat dengan aman dan anonim."
                     errorField={regErrors.form}

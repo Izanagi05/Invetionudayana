@@ -188,7 +188,7 @@ const LAYERS: LayerConfig[] = [
     opacity: 0.93,
     filter:
       "brightness(0.84) saturate(1.08)",
-  }, 
+  },
 
   {
     id: "bunga-1",
@@ -197,7 +197,7 @@ const LAYERS: LayerConfig[] = [
     zIndex: 6,
     style: {
       bottom: 270,
-      left:144,
+      left: 144,
       width: 45,
       height: "auto",
       transform: "rotate(12deg)",
@@ -205,7 +205,7 @@ const LAYERS: LayerConfig[] = [
     opacity: 1,
     filter:
       "brightness(0.84) saturate(1.08)",
-  }, 
+  },
 
   {
     id: "semakbesar-3",
@@ -222,7 +222,7 @@ const LAYERS: LayerConfig[] = [
     filter:
       "brightness(0.84) saturate(1.08)",
   },
-  
+
 
   {
     id: "alas2",
@@ -231,8 +231,8 @@ const LAYERS: LayerConfig[] = [
     zIndex: 6,
     style: {
       bottom: -450,
-      left: 520,
-      width: 1828,
+      left: "50%",
+      width: 2600,
       height: "auto",
       transform: "translateX(-50%)",
     },
@@ -296,7 +296,7 @@ const LAYERS: LayerConfig[] = [
     },
     opacity: 1,
   },
-{
+  {
     id: "bunga-1-2",
     src: asset("bunga-1"),
     speed: 0.18,
@@ -345,7 +345,7 @@ const LAYERS: LayerConfig[] = [
     speed: 0.21,
     zIndex: 30,
     style: {
-      bottom:68,
+      bottom: 68,
       left: 85,
       width: 60,
       height: "auto",
@@ -829,11 +829,11 @@ function FloatingCardPanel({
     Math.max(
       12,
       CANVAS_WIDTH -
-        (
-          visibleLeft +
-          visibleCanvasWidth
-        ) +
-        12
+      (
+        visibleLeft +
+        visibleCanvasWidth
+      ) +
+      12
     );
 
   const desktopPositions =
@@ -844,85 +844,85 @@ function FloatingCardPanel({
   const compactPositions =
     isDosa
       ? [
-          {
-            top:
-              visibleTop +
-              65,
-            left:
-              compactLeft,
-          },
-          {
-            top:
-              visibleTop +
-              175,
-            left:
-              compactLeft +
-              12,
-          },
-          {
-            top:
-              visibleTop +
-              285,
-            left:
-              compactLeft,
-          },
-          {
-            top:
-              visibleTop +
-              395,
-            left:
-              compactLeft +
-              12,
-          },
-          {
-            top:
-              visibleTop +
-              505,
-            left:
-              compactLeft +
-              6,
-          },
-        ]
+        {
+          top:
+            visibleTop +
+            65,
+          left:
+            compactLeft,
+        },
+        {
+          top:
+            visibleTop +
+            175,
+          left:
+            compactLeft +
+            12,
+        },
+        {
+          top:
+            visibleTop +
+            285,
+          left:
+            compactLeft,
+        },
+        {
+          top:
+            visibleTop +
+            395,
+          left:
+            compactLeft +
+            12,
+        },
+        {
+          top:
+            visibleTop +
+            505,
+          left:
+            compactLeft +
+            6,
+        },
+      ]
       : [
-          {
-            top:
-              visibleTop +
-              65,
-            right:
-              compactRight,
-          },
-          {
-            top:
-              visibleTop +
-              175,
-            right:
-              compactRight +
-              12,
-          },
-          {
-            top:
-              visibleTop +
-              285,
-            right:
-              compactRight,
-          },
-          {
-            top:
-              visibleTop +
-              395,
-            right:
-              compactRight +
-              12,
-          },
-          {
-            top:
-              visibleTop +
-              505,
-            right:
-              compactRight +
-              6,
-          },
-        ];
+        {
+          top:
+            visibleTop +
+            65,
+          right:
+            compactRight,
+        },
+        {
+          top:
+            visibleTop +
+            175,
+          right:
+            compactRight +
+            12,
+        },
+        {
+          top:
+            visibleTop +
+            285,
+          right:
+            compactRight,
+        },
+        {
+          top:
+            visibleTop +
+            395,
+          right:
+            compactRight +
+            12,
+        },
+        {
+          top:
+            visibleTop +
+            505,
+          right:
+            compactRight +
+            6,
+        },
+      ];
 
   const positions =
     compact
@@ -980,15 +980,15 @@ function FloatingCardPanel({
         removeGhost();
 
         dragRef.current =
-          {
-            active: false,
-            pointerId: -1,
-            item: null,
-            card: null,
-            ghost: null,
-            offsetX: 0,
-            offsetY: 0,
-          };
+        {
+          active: false,
+          pointerId: -1,
+          item: null,
+          card: null,
+          ghost: null,
+          offsetX: 0,
+          offsetY: 0,
+        };
       },
       [
         onDropAdd,
@@ -1009,7 +1009,7 @@ function FloatingCardPanel({
         if (
           !drag.active ||
           drag.pointerId !==
-            e.pointerId
+          e.pointerId
         ) {
           return;
         }
@@ -1020,15 +1020,13 @@ function FloatingCardPanel({
           drag.ghost
         ) {
           drag.ghost.style.left =
-            `${
-              e.clientX -
-              drag.offsetX
+            `${e.clientX -
+            drag.offsetX
             }px`;
 
           drag.ghost.style.top =
-            `${
-              e.clientY -
-              drag.offsetY
+            `${e.clientY -
+            drag.offsetY
             }px`;
         }
 
@@ -1056,7 +1054,7 @@ function FloatingCardPanel({
         if (
           !drag.active ||
           drag.pointerId !==
-            e.pointerId
+          e.pointerId
         ) {
           return;
         }
@@ -1091,7 +1089,7 @@ function FloatingCardPanel({
         if (
           !drag.active ||
           drag.pointerId !==
-            e.pointerId
+          e.pointerId
         ) {
           return;
         }
@@ -1117,80 +1115,80 @@ function FloatingCardPanel({
     (
       item: Item
     ) =>
-    (
-      e: React.PointerEvent<HTMLDivElement>
-    ) => {
-      if (
-        e.button !== 0 &&
-        e.pointerType ===
+      (
+        e: React.PointerEvent<HTMLDivElement>
+      ) => {
+        if (
+          e.button !== 0 &&
+          e.pointerType ===
           "mouse"
-      ) {
-        return;
-      }
+        ) {
+          return;
+        }
 
-      e.preventDefault();
+        e.preventDefault();
 
-      const card =
-        e.currentTarget;
+        const card =
+          e.currentTarget;
 
-      const rect =
-        card.getBoundingClientRect();
+        const rect =
+          card.getBoundingClientRect();
 
-      const ghost =
-        card.cloneNode(
-          true
-        ) as HTMLDivElement;
+        const ghost =
+          card.cloneNode(
+            true
+          ) as HTMLDivElement;
 
-      ghost.style.position =
-        "fixed";
+        ghost.style.position =
+          "fixed";
 
-      ghost.style.left =
-        `${rect.left}px`;
+        ghost.style.left =
+          `${rect.left}px`;
 
-      ghost.style.top =
-        `${rect.top}px`;
+        ghost.style.top =
+          `${rect.top}px`;
 
-      ghost.style.width =
-        `${rect.width}px`;
+        ghost.style.width =
+          `${rect.width}px`;
 
-      ghost.style.height =
-        `${rect.height}px`;
+        ghost.style.height =
+          `${rect.height}px`;
 
-      ghost.style.minHeight =
-        `${rect.height}px`;
+        ghost.style.minHeight =
+          `${rect.height}px`;
 
-      ghost.style.margin =
-        "0";
+        ghost.style.margin =
+          "0";
 
-      ghost.style.transform =
-        "none";
+        ghost.style.transform =
+          "none";
 
-      ghost.style.transformOrigin =
-        "center center";
+        ghost.style.transformOrigin =
+          "center center";
 
-      ghost.style.pointerEvents =
-        "none";
+        ghost.style.pointerEvents =
+          "none";
 
-      ghost.style.zIndex =
-        "999999";
+        ghost.style.zIndex =
+          "999999";
 
-      ghost.style.opacity =
-        "0.96";
+        ghost.style.opacity =
+          "0.96";
 
-      ghost.style.cursor =
-        "grabbing";
+        ghost.style.cursor =
+          "grabbing";
 
-      ghost.style.transition =
-        "none";
+        ghost.style.transition =
+          "none";
 
-      ghost.style.filter =
-        "drop-shadow(0 18px 22px rgba(20,70,50,0.28))";
+        ghost.style.filter =
+          "drop-shadow(0 18px 22px rgba(20,70,50,0.28))";
 
-      document.body.appendChild(
-        ghost
-      );
+        document.body.appendChild(
+          ghost
+        );
 
-      dragRef.current =
+        dragRef.current =
         {
           active: true,
           pointerId:
@@ -1206,27 +1204,27 @@ function FloatingCardPanel({
             rect.top,
         };
 
-      card.style.opacity =
-        "0.35";
+        card.style.opacity =
+          "0.35";
 
-      card.style.cursor =
-        "grabbing";
+        card.style.cursor =
+          "grabbing";
 
-      try {
-        card.setPointerCapture(
-          e.pointerId
+        try {
+          card.setPointerCapture(
+            e.pointerId
+          );
+        } catch {
+          // ignore
+        }
+
+        onHoverZoneChange(
+          zoneFromPoint(
+            e.clientX,
+            e.clientY
+          )
         );
-      } catch {
-        // ignore
-      }
-
-      onHoverZoneChange(
-        zoneFromPoint(
-          e.clientX,
-          e.clientY
-        )
-      );
-    };
+      };
 
   return (
     <div
@@ -1249,14 +1247,14 @@ function FloatingCardPanel({
         ) => {
           const position =
             positions[
-              index %
-                positions.length
+            index %
+            positions.length
             ];
 
           const rotation =
             CARD_ROTATIONS[
-              index %
-                CARD_ROTATIONS.length
+            index %
+            CARD_ROTATIONS.length
             ];
 
           return (
@@ -1483,6 +1481,9 @@ function FloatingCardPanel({
                     fontWeight:
                       950,
 
+                    fontFamily:
+                      "var(--font-display, 'Stojam', sans-serif)",
+
                     letterSpacing:
                       "-0.5px",
 
@@ -1527,6 +1528,9 @@ function FloatingCardPanel({
 
                     fontWeight:
                       900,
+
+                    fontFamily:
+                      "var(--font-mono, 'Space Mono', monospace)",
 
                     letterSpacing:
                       "-0.5px",
@@ -1661,6 +1665,9 @@ function PlateBubbles({
               fontWeight:
                 900,
 
+              fontFamily:
+                "var(--font-mono, 'Space Mono', monospace)",
+
               color: "#fff",
 
               boxShadow:
@@ -1710,6 +1717,9 @@ function PlateBubbles({
             fontWeight:
               900,
 
+            fontFamily:
+              "var(--font-mono, 'Space Mono', monospace)",
+
             color:
               "rgba(255,255,255,0.85)",
           }}
@@ -1741,11 +1751,11 @@ function Neraca({
     total === 0
       ? 0
       : clamp(
-          (tebusan - dosa) /
-            total,
-          -1,
-          1
-        );
+        (tebusan - dosa) /
+        total,
+        -1,
+        1
+      );
 
   const MAX_TILT = 18;
 
@@ -1765,42 +1775,42 @@ function Neraca({
 
   const handleDrop =
     (zone: Side) =>
-    (
-      e: React.DragEvent<HTMLDivElement>
-    ) => {
-      e.preventDefault();
+      (
+        e: React.DragEvent<HTMLDivElement>
+      ) => {
+        e.preventDefault();
 
-      const raw =
-        e.dataTransfer.getData(
-          "application/x-balance-card"
-        ) ||
-        e.dataTransfer.getData(
-          "text/plain"
-        );
+        const raw =
+          e.dataTransfer.getData(
+            "application/x-balance-card"
+          ) ||
+          e.dataTransfer.getData(
+            "text/plain"
+          );
 
-      if (!raw) {
-        return;
-      }
-
-      try {
-        const payload =
-          JSON.parse(raw);
-
-        if (
-          !payload?.item
-        ) {
+        if (!raw) {
           return;
         }
 
-        onDropAdd(
-          zone,
-          payload.item,
-          payload.sourceSide
-        );
-      } catch {
-        return;
-      }
-    };
+        try {
+          const payload =
+            JSON.parse(raw);
+
+          if (
+            !payload?.item
+          ) {
+            return;
+          }
+
+          onDropAdd(
+            zone,
+            payload.item,
+            payload.sourceSide
+          );
+        } catch {
+          return;
+        }
+      };
 
   const zoneStyle =
     (
@@ -1820,13 +1830,13 @@ function Neraca({
 
         ...(zone === "dosa"
           ? {
-              left:
-                config.left,
-            }
+            left:
+              config.left,
+          }
           : {
-              right:
-                config.right,
-            }),
+            right:
+              config.right,
+          }),
 
         width:
           config.width,
@@ -1860,10 +1870,9 @@ function Neraca({
           "auto",
 
         transform:
-          `translateY(${
-            zone === "dosa"
-              ? leftPlateY
-              : rightPlateY
+          `translateY(${zone === "dosa"
+            ? leftPlateY
+            : rightPlateY
           }px)`,
 
         willChange:
@@ -2097,6 +2106,9 @@ function Neraca({
                 fontWeight:
                   900,
 
+                fontFamily:
+                  "var(--font-mono, 'Space Mono', monospace)",
+
                 color:
                   "#fca5a5",
 
@@ -2210,6 +2222,9 @@ function Neraca({
 
                 fontWeight:
                   900,
+
+                fontFamily:
+                  "var(--font-mono, 'Space Mono', monospace)",
 
                 color:
                   "#86efac",
@@ -2325,13 +2340,13 @@ export default function HeroParallax() {
     useState({
       width:
         typeof window !==
-        "undefined"
+          "undefined"
           ? window.innerWidth
           : CANVAS_WIDTH,
 
       height:
         typeof window !==
-        "undefined"
+          "undefined"
           ? window.innerHeight
           : CANVAS_HEIGHT,
     });
@@ -2379,12 +2394,9 @@ export default function HeroParallax() {
 
       return Math.max(
         0.28,
-        Math.min(
-          1.25,
-          Math.max(
-            widthRatio,
-            heightRatio
-          )
+        Math.max(
+          widthRatio,
+          heightRatio
         )
       );
     }, [
@@ -2456,15 +2468,15 @@ export default function HeroParallax() {
         sourceSide: Side
       ) => {
         const plateItem: PlateItem =
-          {
-            ...item,
+        {
+          ...item,
 
-            id:
-              `${Date.now()}-` +
-              `${Math.random()
-                .toString(36)
-                .slice(2)}`,
-          };
+          id:
+            `${Date.now()}-` +
+            `${Math.random()
+              .toString(36)
+              .slice(2)}`,
+        };
 
         if (
           side === "dosa"
@@ -2684,14 +2696,14 @@ export default function HeroParallax() {
         //   "hidden",
 
         fontFamily:
-          "'Segoe UI', system-ui, -apple-system, sans-serif",
+          "var(--font-body, 'Manrope', sans-serif)",
 
-          background:
-            "linear-gradient(" +
-            "180deg," +
-            "rgba(180,248,215,0.4) 0%," +
-            "transparent 50%" +
-            ")",
+        background:
+          "linear-gradient(" +
+          "180deg," +
+          "rgba(180,248,215,0.4) 0%," +
+          "transparent 50%" +
+          ")",
 
         isolation:
           "isolate",
@@ -2739,11 +2751,22 @@ export default function HeroParallax() {
         }
 
         .karma-desktop-copy {
-          display: inline;
+          display: inline-block;
+          text-align: center;
         }
 
         .karma-mobile-copy {
           display: none;
+        }
+
+        .karma-floating-cards {
+          display: block;
+        }
+
+        @media (max-width: 1023px) {
+          .karma-floating-cards {
+            display: none !important;
+          }
         }
 
         @media (min-width: 1024px) {
@@ -2762,7 +2785,8 @@ export default function HeroParallax() {
           }
 
           .karma-mobile-copy {
-            display: inline;
+            display: inline-block;
+            text-align: center;
           }
         }
       `}</style>
@@ -2850,7 +2874,7 @@ export default function HeroParallax() {
               position:
                 "absolute",
 
-              top: 234,
+              top: 288,
 
               left:
                 "50%",
@@ -2881,61 +2905,137 @@ export default function HeroParallax() {
                 "transform, opacity",
             }}
           >
+            {/* Eyebrow Pill Badge */}
+            <div
+              style={{
+                display:
+                  "inline-flex",
+
+                alignItems:
+                  "center",
+
+                padding:
+                  "4px 16px",
+
+                borderRadius:
+                  999,
+
+                background:
+                  "rgba(248,246,234,0.92)",
+
+                border:
+                  "2px solid #34735a",
+
+                boxShadow:
+                  "0 3px 0 #34735a",
+
+                marginBottom:
+                  14,
+
+                color:
+                  "#203028",
+
+                fontFamily:
+                  "var(--font-mono, 'Space Mono', monospace)",
+
+                fontSize:
+                  11,
+
+                fontWeight:
+                  800,
+
+                letterSpacing:
+                  "1.2px",
+
+                textTransform:
+                  "uppercase",
+              }}
+            >
+              <span>NERACA KARMA BUMI</span>
+            </div>
+
             <h1
+              className="font-display"
               style={{
                 margin: 0,
 
                 color:
-                  "#fff",
+                  "#203028",
 
-                fontSize: 58,
+                fontFamily:
+                  "var(--font-display, 'Stojam', sans-serif)",
+
+                fontSize:
+                  "clamp(32px, 5.2vw, 64px)",
 
                 lineHeight:
-                  1.05,
+                  1.06,
 
                 fontWeight:
                   900,
 
+                textTransform:
+                  "uppercase",
+
                 letterSpacing:
-                  "-0.9px",
+                  "-0.02em",
 
                 textShadow:
-                  "0 2px 10px rgba(10,40,25,0.45), 0 12px 35px rgba(10,50,25,0.35)",
+                  "0 2px 5px rgba(10,40,25,0.45)",
               }}
             >
-              Timbang setiap
+              TIMBANG SETIAP
               <br />
 
               <span
                 style={{
                   color:
-                    "#dff86f",
+                    "#4e9b7c",
+
+                  textShadow:
+                    "0 0 5px rgba(29,255,140,0.45)",
                 }}
               >
-                langkah hidupmu.
+                LANGKAH HIDUPMU.
               </span>
             </h1>
 
             <p
+              className="text-center"
               style={{
                 margin:
-                  "11px 0 0",
+                  "14px auto 0",
+
+                textAlign:
+                  "center",
+
+                width:
+                  "100%",
+
+                maxWidth:
+                  600,
+
+                fontFamily:
+                  "var(--font-body, 'Manrope', sans-serif)",
 
                 fontSize:
-                  15,
+                  "clamp(13.5px, 1.6vw, 16px)",
 
                 color:
-                  "rgba(255,255,255,0.95)",
+                  "rgba(248,246,234,0.92)",
 
                 fontWeight:
                   500,
+
+                lineHeight:
+                  1.6,
 
                 textShadow:
                   "0 1px 6px rgba(10,40,25,0.45)",
               }}
             >
               <span className="karma-desktop-copy">
-                Tarik kartu ke neraca, lalu lihat sisi yang lebih berat turun.
+                Tarik kartu ke neraca, lalu lihat sisi mana yang lebih berat turun.
               </span>
 
               <span className="karma-mobile-copy">
@@ -2966,71 +3066,74 @@ export default function HeroParallax() {
             }
           />
 
-          {/* FLOATING CARDS */}
+          {/* FLOATING CARDS - Disembunyikan di mobile agar tidak terlalu ramai */}
 
-          <div
-            style={{
-              position:
-                "absolute",
+          {!compact && (
+            <div
+              className="karma-floating-cards"
+              style={{
+                position:
+                  "absolute",
 
-              inset: 0,
+                inset: 0,
 
-              pointerEvents:
-                "none",
+                pointerEvents:
+                  "none",
 
-              zIndex: 78,
-            }}
-          >
-            <FloatingCardPanel
-              side="dosa"
-              items={
-                availableDosa
-              }
-              compact={
-                compact
-              }
-              viewportWidth={
-                viewportSize.width
-              }
-              viewportHeight={
-                viewportSize.height
-              }
-              canvasScale={
-                canvasScale
-              }
-              onHoverZoneChange={
-                setHoveredZone
-              }
-              onDropAdd={
-                handleAdd
-              }
-            />
+                zIndex: 78,
+              }}
+            >
+              <FloatingCardPanel
+                side="dosa"
+                items={
+                  availableDosa
+                }
+                compact={
+                  compact
+                }
+                viewportWidth={
+                  viewportSize.width
+                }
+                viewportHeight={
+                  viewportSize.height
+                }
+                canvasScale={
+                  canvasScale
+                }
+                onHoverZoneChange={
+                  setHoveredZone
+                }
+                onDropAdd={
+                  handleAdd
+                }
+              />
 
-            <FloatingCardPanel
-              side="tebusan"
-              items={
-                availableTebusan
-              }
-              compact={
-                compact
-              }
-              viewportWidth={
-                viewportSize.width
-              }
-              viewportHeight={
-                viewportSize.height
-              }
-              canvasScale={
-                canvasScale
-              }
-              onHoverZoneChange={
-                setHoveredZone
-              }
-              onDropAdd={
-                handleAdd
-              }
-            />
-          </div>
+              <FloatingCardPanel
+                side="tebusan"
+                items={
+                  availableTebusan
+                }
+                compact={
+                  compact
+                }
+                viewportWidth={
+                  viewportSize.width
+                }
+                viewportHeight={
+                  viewportSize.height
+                }
+                canvasScale={
+                  canvasScale
+                }
+                onHoverZoneChange={
+                  setHoveredZone
+                }
+                onDropAdd={
+                  handleAdd
+                }
+              />
+            </div>
+          )}
 
           {/* SALDO + BUTTON */}
 
@@ -3095,6 +3198,9 @@ export default function HeroParallax() {
                   fontWeight:
                     700,
 
+                  fontFamily:
+                    "var(--font-mono, 'Space Mono', monospace)",
+
                   whiteSpace:
                     "nowrap",
 
@@ -3106,13 +3212,13 @@ export default function HeroParallax() {
                   style={{
                     color:
                       balance >=
-                      0
+                        0
                         ? "#86efac"
                         : "#fca5a5",
                   }}
                 >
                   {balance >=
-                  0
+                    0
                     ? "+"
                     : ""}
                   {balance.toLocaleString()}
@@ -3156,7 +3262,13 @@ export default function HeroParallax() {
                   "pointer",
 
                 fontFamily:
-                  "inherit",
+                  "var(--font-mono, 'Space Mono', monospace)",
+
+                letterSpacing:
+                  "0.08em",
+
+                textTransform:
+                  "uppercase",
 
                 padding:
                   "5px 14px",
@@ -3228,7 +3340,13 @@ export default function HeroParallax() {
                   700,
 
                 fontFamily:
-                  "inherit",
+                  "var(--font-mono, 'Space Mono', monospace)",
+
+                letterSpacing:
+                  "0.08em",
+
+                textTransform:
+                  "uppercase",
 
                 cursor:
                   "pointer",

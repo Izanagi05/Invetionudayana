@@ -373,7 +373,7 @@ type Errors = {
 const AnimatedForm = memo(function AnimatedForm({
   header,
   subHeader,
-  badge = "✦ PORTAL PENGAKUAN",
+  badge = "PORTAL PENGAKUAN",
   fields,
   submitButton,
   isSubmitting = false,

@@ -202,6 +202,7 @@ function AchievementCard({ item, index }: { item: Achievement; index: number }) 
             fontSize: 10,
             fontWeight: 800,
             color: item.badgeColor,
+            fontFamily: "var(--font-mono, 'Space Mono', monospace)",
             letterSpacing: "0.5px",
           }}
         >
@@ -261,11 +262,12 @@ function AchievementCard({ item, index }: { item: Achievement; index: number }) 
               fontSize: 13,
               fontWeight: 900,
               color: "#24634c",
+              fontFamily: "var(--font-mono, 'Space Mono', monospace)",
             }}
           >
             +{item.points.toLocaleString()} poin
           </div>
-          <div style={{ fontSize: 10, color: "#405c4d", marginTop: 2, fontWeight: 600 }}>
+          <div style={{ fontSize: 10, color: "#405c4d", marginTop: 2, fontWeight: 600, fontFamily: "var(--font-mono, 'Space Mono', monospace)" }}>
             {item.time}
           </div>
         </div>

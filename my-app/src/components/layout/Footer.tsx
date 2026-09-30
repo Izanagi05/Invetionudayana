@@ -9,7 +9,7 @@ export function Footer() {
             href="/"
             className="flex items-center gap-2 font-display text-base font-bold tracking-wider text-[var(--green-glow)] select-none"
           >
-            <Scale className="h-5 w-5" aria-hidden="true" />
+            <img src="/Logo/Logo_KarmaBumi.png" alt="Karma Bumi Logo" className="h-6 w-auto object-contain shrink-0" />
             <span>KARMA BUMI</span>
           </a>
           <p className="text-xs text-[var(--text-secondary)] leading-relaxed">

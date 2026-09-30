@@ -13,8 +13,8 @@ export default function AuthShell({ mode, children }: AuthShellProps) {
     <main className="auth-page">
       <div className="auth-grain" aria-hidden="true" />
       <header className="auth-header">
-        <a className="auth-brand" href="/" aria-label="Karma Bumi home">
-          <Scale size={16} strokeWidth={1.5} />
+        <a className="auth-brand" href="/" aria-label="Karma Bumi home" style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+          <img src="/Logo/Logo_KarmaBumi.png" alt="Karma Bumi Logo" style={{ height: "24px", width: "auto" }} />
           <span>KARMA BUMI</span>
         </a>
         <a

@@ -3,12 +3,8 @@ import {
   ArrowLeft,
   Check,
   LogOut,
-  Moon,
   Save,
-  Settings as SettingsIcon,
   ShieldCheck,
-  Sun,
-  TreePine,
   User,
 } from "lucide-react";
 import { useState } from "react";
@@ -22,13 +18,11 @@ import {
   updateStoredUser,
   type KarmaUser,
 } from "../../lib/auth";
-import { applyTheme, getTheme, type ThemeMode } from "./logic";
 import "../../style/home.css";
 
 export default function Settings() {
   const current = getCurrentUser();
   const [user, setUser] = useState<KarmaUser | null>(current);
-  const [theme, setTheme] = useState<ThemeMode>(() => getTheme());
   const [username, setUsername] = useState(current?.username ?? "");
   const [email, setEmail] = useState(current?.email ?? "");
   const [profileMessage, setProfileMessage] = useState("");
@@ -77,12 +71,6 @@ export default function Settings() {
     }
   };
 
-  const toggleTheme = () => {
-    const nextTheme: ThemeMode = theme === "dark" ? "light" : "dark";
-    setTheme(nextTheme);
-    applyTheme(nextTheme);
-  };
-
   const handleLogout = () => {
     logout();
     window.location.assign("/");
@@ -100,9 +88,9 @@ export default function Settings() {
       {/* ──────────────────────────────────────────────────────────────────
           HERO & CONCEPT SECTION
           ────────────────────────────────────────────────────────────────── */}
-      <main className="relative z-10 pt-28 pb-16 md:pt-36 md:pb-24 w-[80%] mx-auto">
+      <main className="relative z-10 pt-28 pb-16 md:pt-36 md:pb-24 w-[90%] max-w-7xl mx-auto">
         {/* Tombol Kembali ke Home */}
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-6 flex items-center justify-between gap-2">
           <a
             href="/home"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 hover:bg-white text-xs font-mono font-bold tracking-wider text-[#385244] hover:text-[#203028] border-2 border-[#4e9b7c]/30 shadow-[0_3px_0_#34735a] active:translate-y-0.5 active:shadow-[0_1px_0_#34735a] transition-all cursor-pointer"
@@ -123,11 +111,8 @@ export default function Settings() {
         <header className="mb-10">
           <div className="flex flex-wrap items-center gap-3 mb-3">
             <div className="inline-flex items-center gap-2 rounded-full border-2 border-[var(--green-glow)] bg-[#f8f6ea] px-4 py-1.5 text-xs font-black tracking-wider text-[var(--green-deep)] shadow-[0_3px_0_var(--green-deep)]">
-              ⚙️ RUANG KENDALI / PENGATURAN PRIBADI
+              RUANG KENDALI / PENGATURAN PRIBADI
             </div>
-            <span className="text-xs font-mono font-bold tracking-wider text-[#385244] uppercase">
-              / TAHAP 07: PENGATURAN SISTEM
-            </span>
           </div>
 
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl text-[#203028] leading-[1.08] tracking-tight">
@@ -148,7 +133,7 @@ export default function Settings() {
             {/* Section 1: Profil Pengguna */}
             <section
               aria-labelledby="profile-heading"
-              className="bg-[#f8f6ea] border-2 border-[#34735a] rounded-3xl p-6 sm:p-8 shadow-[0_6px_0_#34735a]"
+              className="bg-[#f8f6ea] border-2 border-[#34735a] rounded-3xl p-5 sm:p-8 shadow-[0_6px_0_#34735a]"
             >
               <div className="flex items-center justify-between pb-4 mb-5 border-b border-[#4e9b7c]/20">
                 <div>
@@ -162,9 +147,6 @@ export default function Settings() {
                     PROFIL AKUN
                   </h2>
                 </div>
-                <span className="text-xs font-mono font-bold text-[#34735a] bg-[#dcf2eb] px-3 py-1 rounded-full border border-[#4e9b7c]/30">
-                  BAGIAN 01 / 02
-                </span>
               </div>
 
               <form className="flex flex-col gap-4" onSubmit={saveProfile}>
@@ -234,7 +216,7 @@ export default function Settings() {
             {/* Section 2: Ganti Password */}
             <section
               aria-labelledby="password-heading"
-              className="bg-[#f8f6ea] border-2 border-[#34735a] rounded-3xl p-6 sm:p-8 shadow-[0_6px_0_#34735a]"
+              className="bg-[#f8f6ea] border-2 border-[#34735a] rounded-3xl p-5 sm:p-8 shadow-[0_6px_0_#34735a]"
             >
               <div className="flex items-center justify-between pb-4 mb-5 border-b border-[#4e9b7c]/20">
                 <div>
@@ -248,9 +230,6 @@ export default function Settings() {
                     GANTI PASSWORD
                   </h2>
                 </div>
-                <span className="text-xs font-mono font-bold text-[#34735a] bg-[#dcf2eb] px-3 py-1 rounded-full border border-[#4e9b7c]/30">
-                  BAGIAN 02 / 02
-                </span>
               </div>
 
               <form className="flex flex-col gap-4" onSubmit={savePassword}>
@@ -303,7 +282,7 @@ export default function Settings() {
             {/* Account Card */}
             <section
               aria-labelledby="account-summary-heading"
-              className="bg-[#f8f6ea] border-2 border-[#34735a] rounded-3xl p-6 shadow-[0_6px_0_#34735a] flex flex-col items-center text-center"
+              className="bg-[#f8f6ea] border-2 border-[#34735a] rounded-3xl p-5 sm:p-6 shadow-[0_6px_0_#34735a] flex flex-col items-center text-center"
             >
               <div className="w-20 h-20 rounded-2xl bg-[#dcf2eb] border-2 border-[#34735a] flex items-center justify-center font-display text-2xl font-black text-[#2e6b52] shadow-[0_3px_0_#34735a] mb-4">
                 {initials}
@@ -315,13 +294,9 @@ export default function Settings() {
               >
                 {user.username}
               </h3>
-              <p className="text-xs font-mono text-[#556e60] mt-0.5 mb-3">
+              <p className="text-xs font-mono text-[#556e60] mt-0.5 mb-5">
                 {user.email}
               </p>
-
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#dcf2eb] text-[#2e6b52] border border-[#4e9b7c]/30 uppercase mb-5">
-                <TreePine size={13} /> GUARDIAN AKTIF
-              </span>
 
               <button
                 type="button"
@@ -333,51 +308,7 @@ export default function Settings() {
               </button>
             </section>
 
-            {/* Atmosphere / Theme Toggle Card */}
-            <section
-              aria-labelledby="theme-heading"
-              className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/40 rounded-3xl p-6 shadow-[0_4px_0_#34735a]"
-            >
-              <span className="text-[10px] font-mono font-bold text-[#556e60] uppercase tracking-wider block mb-1">
-                SUASANA REFLEKSI
-              </span>
-              <h3
-                id="theme-heading"
-                className="font-display text-xl text-[#203028] mb-3"
-              >
-                TEMA TAMPILAN
-              </h3>
 
-              <button
-                type="button"
-                role="switch"
-                aria-checked={theme === "light"}
-                onClick={toggleTheme}
-                className="w-full p-4 rounded-2xl bg-white border-2 border-[#34735a] shadow-[0_3px_0_#34735a] flex items-center justify-between text-left transition-all hover:bg-[#f0faf4] cursor-pointer"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#dcf2eb] border border-[#4e9b7c]/40 flex items-center justify-center text-[#34735a]">
-                    {theme === "dark" ? <Moon size={20} /> : <Sun size={20} />}
-                  </div>
-                  <div>
-                    <strong className="text-xs font-mono font-bold text-[#203028] block">
-                      {theme === "dark" ? "NIGHT FOREST (GELAP)" : "MORNING CANOPY (CERAH)"}
-                    </strong>
-                    <small className="text-[11px] text-[#556e60] block">
-                      {theme === "dark"
-                        ? "Suasana tenang hutan malam"
-                        : "Suasana segar kanopi fajar"}
-                    </small>
-                  </div>
-                </div>
-                <span className="text-xs font-mono font-bold text-[#34735a] bg-[#dcf2eb] px-2.5 py-1 rounded-full border border-[#4e9b7c]/30">
-                  UBAH
-                </span>
-              </button>
-              <p className="text-[11px] font-mono text-[#556e60] mt-3 leading-relaxed">
-                Tema berlaku di seluruh halaman aplikasi dan tersimpan di perangkat ini.
-              </p>
-            </section>
 
             {/* Privacy Card */}
             <aside

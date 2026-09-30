@@ -222,7 +222,9 @@ export const CircularTestimonials = ({
                   marginBottom: "0.2rem",
                   color: colorName,
                   fontSize: fontSizeName,
-                  letterSpacing: "-0.4px",
+                  fontFamily: "var(--font-display, 'Stojam', sans-serif)",
+                  letterSpacing: "0.02em",
+                  textTransform: "uppercase",
                 }}
               >
                 {activeTestimonial.name}
@@ -232,6 +234,7 @@ export const CircularTestimonials = ({
                   marginBottom: "1.2rem",
                   color: colorDesignation,
                   fontSize: fontSizeDesignation,
+                  fontFamily: "var(--font-mono, 'Space Mono', monospace)",
                   fontWeight: 900,
                   letterSpacing: "1.2px",
                   textTransform: "uppercase",
@@ -243,6 +246,7 @@ export const CircularTestimonials = ({
                 style={{
                   color: colorTestimony,
                   fontSize: fontSizeQuote,
+                  fontFamily: "var(--font-body, 'Manrope', sans-serif)",
                   lineHeight: 1.75,
                 }}
               >

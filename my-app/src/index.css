@@ -88,6 +88,12 @@ html {
 }
 
 :root {
+  --font-body: "Manrope", sans-serif;
+  --font-manrope: "Manrope", sans-serif;
+  --font-stojam: "Stojam", sans-serif;
+  --font-display: "Stojam", sans-serif;
+  --font-mono: "Space Mono", monospace;
+
   /* Default soft green mode */
   --bg-void: #d2ebde;
   --bg-surface: #f8f6ea;
@@ -146,6 +152,10 @@ body,
 
 .font-body {
   font-family: "Manrope", sans-serif;
+}
+
+.font-mono {
+  font-family: "Space Mono", monospace;
 }
 
 /* ── Modern Animated Auth Keyframes & Utilities ── */

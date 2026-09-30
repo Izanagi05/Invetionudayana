@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  Calendar,
   ChevronRight,
   Flame,
   Leaf,
@@ -27,12 +26,15 @@ import {
 import "../style/home.css";
 
 export default function Profile() {
-  const [currentUser] = useState<KarmaUser | null>(() => getCurrentUser());
-
-  if (!currentUser) {
-    window.location.assign("/login");
-    return null;
-  }
+  const current = getCurrentUser();
+  const [currentUser] = useState<KarmaUser>(
+    () =>
+      current ?? {
+        username: "TemanBumi",
+        email: "pejuang@karmabumi.id",
+        password: "",
+      },
+  );
 
   const userConfessions = getConfessions(currentUser.username);
   const userRedemptions = getRedemptions(currentUser.username);
@@ -63,7 +65,7 @@ export default function Profile() {
           ────────────────────────────────────────────────────────────────── */}
       <main className="relative z-10 pt-28 pb-16 md:pt-36 md:pb-24 w-[92%] sm:w-[88%] md:w-[80%] mx-auto flex flex-col gap-8">
         {/* Navigation & Action Bar */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <a
             href="/home"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 hover:bg-white text-xs font-mono font-bold tracking-wider text-[#385244] hover:text-[#203028] border-2 border-[#4e9b7c]/30 shadow-[0_3px_0_#34735a] active:translate-y-0.5 active:shadow-[0_1px_0_#34735a] transition-all cursor-pointer"
@@ -84,11 +86,8 @@ export default function Profile() {
         <header>
           <div className="flex flex-wrap items-center gap-3 mb-3">
             <div className="inline-flex items-center gap-2 rounded-full border-2 border-[var(--green-glow)] bg-[#f8f6ea] px-4 py-1.5 text-xs font-black tracking-wider text-[var(--green-deep)] shadow-[0_3px_0_var(--green-deep)]">
-              👤 IDENTITAS PENGGUNA / KABIN REFLEKSI
+              IDENTITAS PENGGUNA / KABIN REFLEKSI
             </div>
-            <span className="text-xs font-mono font-bold tracking-wider text-[#385244] uppercase">
-              / TAHAP 06: PROFIL &amp; PENCAPAIAN
-            </span>
           </div>
 
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl text-[#203028] leading-[1.08] tracking-tight">
@@ -121,21 +120,12 @@ export default function Profile() {
                   >
                     {currentUser.username}
                   </h2>
-
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#dcf2eb] text-[#2e6b52] border border-[#4e9b7c]/40 uppercase">
-                    <TreePine size={13} />
-                    TINGKAT {completedTrees.length + 1} PENJAGA BUMI
-                  </span>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-[#556e60]">
                   <span className="flex items-center gap-1.5 bg-white/70 px-2.5 py-0.5 rounded-lg border border-[#4e9b7c]/20">
                     <Mail size={12} className="text-[#4e9b7c]" />
                     {currentUser.email}
-                  </span>
-                  <span className="flex items-center gap-1.5 bg-white/70 px-2.5 py-0.5 rounded-lg border border-[#4e9b7c]/20">
-                    <Calendar size={12} className="text-[#4e9b7c]" />
-                    Peziarah Aktif
                   </span>
                 </div>
               </div>
@@ -263,10 +253,10 @@ export default function Profile() {
                 <div className="bg-white/80 border-2 border-[#4e9b7c]/30 rounded-2xl p-4 sm:p-5 mb-6">
                   <div className="flex items-center justify-between text-xs font-mono mb-2">
                     <span className="text-[#34735a] font-black uppercase tracking-wider">
-                      TAHAP {currentTreeProgress.stage} DARI 5
+                      TAHAP {currentTreeProgress.treeNumber} DARI 5
                     </span>
                     <span className="text-[#2e6b52] font-black">
-                      {currentTreeProgress.progress} / {REDEMPTIONS_PER_TREE} AKSI (
+                      {currentTreeProgress.fruitCount} / {REDEMPTIONS_PER_TREE} AKSI (
                       {currentTreeProgress.progressPercent}%)
                     </span>
                   </div>
@@ -292,7 +282,7 @@ export default function Profile() {
             <div className="lg:col-span-5 flex flex-col justify-between">
               <div>
                 <span className="text-[10px] font-mono font-bold text-[#556e60] uppercase tracking-wider block mb-3">
-                  NAVIGASI CEPAT PEZIARAH
+                  NAVIGASI CEPAT
                 </span>
 
                 <div className="flex flex-col gap-2.5">
@@ -300,18 +290,13 @@ export default function Profile() {
                     href="/home#confess"
                     className="p-3.5 rounded-2xl bg-white/70 hover:bg-white border-2 border-[#4e9b7c]/30 hover:border-[#34735a] shadow-[0_2px_0_#34735a] hover:-translate-y-0.5 transition-all group flex items-center justify-between cursor-pointer"
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-[#dcf2eb] text-[#34735a] flex items-center justify-center font-bold text-xs shrink-0">
-                        ✍️
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-sm text-[#203028] group-hover:text-[#4e9b7c] transition-colors leading-tight">
-                          Tulis Pengakuan Dosa
-                        </h4>
-                        <p className="text-[11px] text-[#556e60] mt-0.5">
-                          Akui kebiasaan yang membebani bumi
-                        </p>
-                      </div>
+                    <div>
+                      <h4 className="font-bold text-sm text-[#203028] group-hover:text-[#4e9b7c] transition-colors leading-tight">
+                        Tulis Pengakuan Dosa
+                      </h4>
+                      <p className="text-[11px] text-[#556e60] mt-0.5">
+                        Akui kebiasaan yang membebani bumi
+                      </p>
                     </div>
                     <ChevronRight size={15} className="text-[#4e9b7c] group-hover:translate-x-0.5 transition-transform shrink-0" />
                   </a>
@@ -320,18 +305,13 @@ export default function Profile() {
                     href="/redeem"
                     className="p-3.5 rounded-2xl bg-white/70 hover:bg-white border-2 border-[#4e9b7c]/30 hover:border-[#34735a] shadow-[0_2px_0_#34735a] hover:-translate-y-0.5 transition-all group flex items-center justify-between cursor-pointer"
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-[#dcfce7] text-[#15803d] flex items-center justify-center font-bold text-xs shrink-0">
-                        🎡
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-sm text-[#203028] group-hover:text-[#4e9b7c] transition-colors leading-tight">
-                          Tebus Dosa &amp; Putar Roda
-                        </h4>
-                        <p className="text-[11px] text-[#556e60] mt-0.5">
-                          Jalankan aksi pemulihan ekologis
-                        </p>
-                      </div>
+                    <div>
+                      <h4 className="font-bold text-sm text-[#203028] group-hover:text-[#4e9b7c] transition-colors leading-tight">
+                        Tebus Dosa &amp; Putar Roda
+                      </h4>
+                      <p className="text-[11px] text-[#556e60] mt-0.5">
+                        Jalankan aksi pemulihan ekologis
+                      </p>
                     </div>
                     <ChevronRight size={15} className="text-[#4e9b7c] group-hover:translate-x-0.5 transition-transform shrink-0" />
                   </a>
@@ -340,18 +320,13 @@ export default function Profile() {
                     href="/history"
                     className="p-3.5 rounded-2xl bg-white/70 hover:bg-white border-2 border-[#4e9b7c]/30 hover:border-[#34735a] shadow-[0_2px_0_#34735a] hover:-translate-y-0.5 transition-all group flex items-center justify-between cursor-pointer"
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-[#fef3c7] text-[#b45309] flex items-center justify-center font-bold text-xs shrink-0">
-                        📜
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-sm text-[#203028] group-hover:text-[#4e9b7c] transition-colors leading-tight">
-                          Riwayat Pengakuan &amp; Aksi
-                        </h4>
-                        <p className="text-[11px] text-[#556e60] mt-0.5">
-                          Arsip dosa dan penebusan selesai
-                        </p>
-                      </div>
+                    <div>
+                      <h4 className="font-bold text-sm text-[#203028] group-hover:text-[#4e9b7c] transition-colors leading-tight">
+                        Riwayat Pengakuan &amp; Aksi
+                      </h4>
+                      <p className="text-[11px] text-[#556e60] mt-0.5">
+                        Arsip dosa dan penebusan selesai
+                      </p>
                     </div>
                     <ChevronRight size={15} className="text-[#4e9b7c] group-hover:translate-x-0.5 transition-transform shrink-0" />
                   </a>

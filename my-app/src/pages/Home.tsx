@@ -323,19 +323,16 @@ export default function Home() {
           1. HERO SECTION WITH KARMA SCALE & QUICK CONFESSION FORM
           ────────────────────────────────────────────────────────────────── */}
       <section id="confess" className="relative z-10 pt-28 pb-14 md:pt-36 md:pb-20 w-[90%] max-w-7xl mx-auto scroll-mt-24" aria-label="Hero Timbangan Karma">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
+
           {/* Left Column: Greeting, Headline & Confession Box */}
           <div className="lg:col-span-7 flex flex-col gap-6">
-            
+
             {/* Top Badge & Kicker */}
             <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center gap-2 rounded-full border-2 border-[var(--green-glow)] bg-[#f8f6ea] px-4 py-1.5 text-xs font-black tracking-wider text-[var(--green-deep)] shadow-[0_3px_0_var(--green-deep)]">
-                🌱 PEZIARAH BUMI AKTIF
+              <div className="inline-flex items-center rounded-full border-2 border-[var(--green-glow)] bg-[#f8f6ea] px-4 py-1.5 text-xs font-black tracking-wider text-[var(--green-deep)] shadow-[0_3px_0_var(--green-deep)]">
+                PORTAL UTAMA
               </div>
-              <span className="text-xs font-mono font-bold tracking-wider text-[#385244] uppercase">
-                / TIMBANGAN V.01
-              </span>
             </div>
 
             {/* Headline in Stojam Display Font */}
@@ -358,7 +355,6 @@ export default function Home() {
               {/* PRD Section 9.6: Max Karma 100% Alert */}
               {isMaxKarma && (
                 <div className="flex items-start gap-3 p-4 rounded-2xl bg-[#fee2e2] border-2 border-[#ef4444]/40 text-[#991b1b]">
-                  <span className="text-xl shrink-0">⚠️</span>
                   <div className="flex flex-col gap-1 text-xs">
                     <strong className="font-bold text-sm tracking-wide text-[#b91c1c]">
                       TIMBANGAN MENCAPAI BATAS MAKSIMAL (100 PTS)!
@@ -388,13 +384,12 @@ export default function Home() {
                       key={cat.id}
                       type="button"
                       disabled={isSubmitting || isMaxKarma}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
-                        isMaxKarma
-                          ? "bg-[#e2e8f0] text-[#94a3b8] border-2 border-[#cbd5e1] cursor-not-allowed opacity-60"
-                          : isActive
-                            ? "bg-[#4e9b7c] text-white border-2 border-[#34735a] shadow-[0_3px_0_#2b5c49] cursor-pointer"
-                            : "bg-[#dcf2eb] text-[#203028] border-2 border-[#4e9b7c]/25 hover:border-[#4e9b7c] hover:bg-[#d5ede4] cursor-pointer"
-                      }`}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${isMaxKarma
+                        ? "bg-[#e2e8f0] text-[#94a3b8] border-2 border-[#cbd5e1] cursor-not-allowed opacity-60"
+                        : isActive
+                          ? "bg-[#4e9b7c] text-white border-2 border-[#34735a] shadow-[0_3px_0_#2b5c49] cursor-pointer"
+                          : "bg-[#dcf2eb] text-[#203028] border-2 border-[#4e9b7c]/25 hover:border-[#4e9b7c] hover:bg-[#d5ede4] cursor-pointer"
+                        }`}
                       onClick={() => {
                         setSelectedCategory(cat);
                         setAutoDetectedCategory(null);
@@ -418,11 +413,10 @@ export default function Home() {
               {/* Confession Textarea */}
               <div className="flex flex-col gap-3">
                 <textarea
-                  className={`w-full border-2 rounded-2xl p-4 text-sm font-medium outline-none transition-all resize-none shadow-inner ${
-                    isMaxKarma
-                      ? "bg-[#f1f5f9] border-[#cbd5e1] text-[#94a3b8] cursor-not-allowed"
-                      : "bg-white/95 border-[#4e9b7c]/30 focus:border-[#4e9b7c] focus:ring-2 focus:ring-[#4e9b7c]/20 text-[#203028] placeholder-[#556e60]/60"
-                  }`}
+                  className={`w-full border-2 rounded-2xl p-4 text-sm font-medium outline-none transition-all resize-none shadow-inner ${isMaxKarma
+                    ? "bg-[#f1f5f9] border-[#cbd5e1] text-[#94a3b8] cursor-not-allowed"
+                    : "bg-white/95 border-[#4e9b7c]/30 focus:border-[#4e9b7c] focus:ring-2 focus:ring-[#4e9b7c]/20 text-[#203028] placeholder-[#556e60]/60"
+                    }`}
                   value={customText}
                   disabled={isSubmitting || isMaxKarma}
                   onChange={handleCustomTextChange}
@@ -472,39 +466,38 @@ export default function Home() {
           </div>
 
           {/* Right Column: Sprout Greeting & Interactive Karma Scale Visual */}
-          <div className="lg:col-span-5 flex flex-col items-center">
-            
+          <div className="lg:col-span-5 flex flex-col h-full w-full">
+
             {/* Sprout Speech Bubble Companion Card */}
-            <div className="w-full max-w-[460px] bg-[#f8f6ea] border-2 border-[#4e9b7c]/35 rounded-3xl p-5 shadow-[0_6px_0_#34735a] flex flex-col gap-4 mb-3">
-              
+            <div className="w-full h-full bg-[#f8f6ea] border-2 border-[#4e9b7c]/35 rounded-3xl p-5 sm:p-7 shadow-[0_6px_0_#34735a] flex flex-col justify-between gap-5">
+
               {/* Top Sprout Dialogue */}
-              <div className={`flex items-center gap-3.5 p-3.5 rounded-2xl border-2 ${
-                isMaxKarma
-                  ? "bg-[#fee2e2] border-[#ef4444]/30"
-                  : "bg-[#dcf2eb] border-[#4e9b7c]/25"
-              }`}>
-                <div className="w-12 h-12 flex-shrink-0 bg-white rounded-full border-2 border-[#4e9b7c] flex items-center justify-center text-2xl shadow-[0_2px_0_#34735a]">
-                  {isMaxKarma ? "⚖️" : "🌱"}
+              <div className={`flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl border-2 ${isMaxKarma
+                ? "bg-[#fee2e2] border-[#ef4444]/30"
+                : "bg-[#dcf2eb] border-[#4e9b7c]/25"
+                }`}>
+                <div className="w-12 h-12 flex-shrink-0 bg-white rounded-full border-2 border-[#4e9b7c] flex items-center justify-center p-1.5 shadow-[0_2px_0_#34735a]">
+                  <img src="/public/Logo/Logo_KarmaBumi.png" alt="Karma Bumi" className="w-8 h-8 object-contain" />
                 </div>
                 <div className="text-xs sm:text-sm font-semibold text-[#203028] leading-snug">
                   {isMaxKarma ? (
                     <span>
-                      <strong className="text-[#b91c1c]">Sprout:</strong> "Timbanganmu sudah penuh di <strong>100 PTS</strong>! Segera lakukan penebusan di menu Redeem agar bumi tetap seimbang! 🌿"
+                      <strong className="text-[#b91c1c]">Sprout:</strong> "Timbanganmu sudah penuh di <strong>100 PTS</strong>! Segera lakukan penebusan di menu Redeem agar bumi tetap seimbang!"
                     </span>
                   ) : currentKarmaDebt === 0 ? (
                     <span>
-                      <strong className="text-[#34735a]">Sprout:</strong> "Timbanganmu seimbang hari ini, {username}! Pertahankan kebiasaan hijaumu ✨"
+                      <strong className="text-[#34735a]">Sprout:</strong> "Timbanganmu seimbang hari ini, {username}! Pertahankan kebiasaan hijaumu."
                     </span>
                   ) : (
                     <span>
-                      <strong className="text-[#34735a]">Sprout:</strong> "Terdeteksi utang <strong>{currentKarmaDebt} PTS</strong>. Yuk pulihkan dengan aksi nyata hari ini! ⚖️"
+                      <strong className="text-[#34735a]">Sprout:</strong> "Terdeteksi utang <strong>{currentKarmaDebt} PTS</strong>. Yuk pulihkan dengan aksi nyata hari ini!"
                     </span>
                   )}
                 </div>
               </div>
 
-              {/* The Interactive Karma Scale Visual */}
-              <div className="w-full flex justify-center py-2">
+              {/* The Interactive Karma Scale Visual - Vertically prominent & centered */}
+              <div className="w-full flex-1 flex items-center justify-center py-4 my-auto min-h-[300px] sm:min-h-[360px]">
                 <HomeKarmaScale
                   tiltDeg={scaleTilt}
                   isSubmitting={isSubmitting}
@@ -513,11 +506,11 @@ export default function Home() {
               </div>
 
               {/* Status pill under scale */}
-              <div className="flex items-center justify-between text-xs text-[#4a6857] pt-1 px-1">
+              <div className="flex items-center justify-between text-xs sm:text-sm text-[#4a6857] pt-2 px-1 border-t border-[#4e9b7c]/20">
                 <span>Status Keseimbangan:</span>
                 <span className={`font-bold ${isMaxKarma ? "text-[#b91c1c]" : "text-[#203028]"}`}>
                   {isMaxKarma
-                    ? "100 PTS (Batas Maksimal 100% Penuh ⚠️)"
+                    ? "100 PTS (Batas Maksimal 100% Penuh)"
                     : currentKarmaDebt === 0
                       ? "Harmoni Hijau (0 PTS)"
                       : `${currentKarmaDebt} PTS Beban`}
@@ -533,7 +526,7 @@ export default function Home() {
           ────────────────────────────────────────────────────────────────── */}
       <section className="relative z-10 py-10 w-[90%] max-w-7xl mx-auto" aria-label="Ringkasan Status Karma">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          
+
           {/* Card 1: Utang Karma Aktif */}
           <div className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/35 rounded-2xl p-5 shadow-[0_4px_0_#34735a] hover:-translate-y-1 hover:shadow-[0_6px_0_#34735a] transition-all flex flex-col justify-between gap-3">
             <div className="flex items-center justify-between text-xs font-mono font-bold text-[#4a6857]">
@@ -545,7 +538,7 @@ export default function Home() {
                 {currentKarmaDebt} <span className="text-lg">PTS</span>
               </div>
               <div className="text-xs font-medium text-[#4a6857] mt-1">
-                {currentKarmaDebt > 0 ? "Beban menanti ditebus" : "Timbangan dalam harmoni ✨"}
+                {currentKarmaDebt > 0 ? "Beban menanti ditebus" : "Timbangan dalam harmoni"}
               </div>
             </div>
           </div>
@@ -593,7 +586,7 @@ export default function Home() {
                 {treeProgress.progressPercent}%
               </div>
               <div className="text-xs font-medium text-[#4a6857] mt-1">
-                {TREE_STAGE_NAMES[treeProgress.stage] || "Tahap Benih"}
+                {`Pohon ke-${treeProgress.treeNumber} (${treeProgress.fruitCount}/5 Buah)`}
               </div>
             </div>
           </div>
@@ -606,7 +599,7 @@ export default function Home() {
       <section className="relative z-10 py-10 w-[90%] max-w-7xl mx-auto" aria-label="Aksi Cepat & Navigasi Fitur">
         <div className="flex items-center gap-3 mb-6">
           <div className="inline-flex items-center gap-2 rounded-full border-2 border-[var(--green-glow)] bg-[#f8f6ea] px-3.5 py-1 text-xs font-black tracking-wider text-[var(--green-deep)] shadow-[0_2px_0_var(--green-deep)]">
-            ⚡ AKSI CEPAT
+            AKSI CEPAT
           </div>
           <h2 className="font-display text-xl sm:text-2xl text-[#203028]">
             Langkah Nyata Berikutnya
@@ -614,14 +607,13 @@ export default function Home() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          
+
           {/* Action 1: Tebus Dosa Sekarang */}
           <a
             href="/redeem"
             className="group bg-[#f8f6ea] border-2 border-[#4e9b7c]/35 rounded-2xl p-5 shadow-[0_4px_0_#34735a] hover:-translate-y-1 hover:shadow-[0_6px_0_#34735a] transition-all flex flex-col justify-between gap-4"
           >
-            <div className="flex items-center justify-between">
-              <span className="text-2xl">🌿</span>
+            <div className="flex items-center justify-end">
               <ArrowRight size={16} className="text-[#34735a] group-hover:translate-x-1 transition-transform" />
             </div>
             <div>
@@ -639,8 +631,7 @@ export default function Home() {
             href="/tree"
             className="group bg-[#f8f6ea] border-2 border-[#4e9b7c]/35 rounded-2xl p-5 shadow-[0_4px_0_#34735a] hover:-translate-y-1 hover:shadow-[0_6px_0_#34735a] transition-all flex flex-col justify-between gap-4"
           >
-            <div className="flex items-center justify-between">
-              <span className="text-2xl">🪵</span>
+            <div className="flex items-center justify-end">
               <ArrowRight size={16} className="text-[#34735a] group-hover:translate-x-1 transition-transform" />
             </div>
             <div>
@@ -658,8 +649,7 @@ export default function Home() {
             href="/history"
             className="group bg-[#f8f6ea] border-2 border-[#4e9b7c]/35 rounded-2xl p-5 shadow-[0_4px_0_#34735a] hover:-translate-y-1 hover:shadow-[0_6px_0_#34735a] transition-all flex flex-col justify-between gap-4"
           >
-            <div className="flex items-center justify-between">
-              <span className="text-2xl">📜</span>
+            <div className="flex items-center justify-end">
               <ArrowRight size={16} className="text-[#34735a] group-hover:translate-x-1 transition-transform" />
             </div>
             <div>
@@ -677,8 +667,7 @@ export default function Home() {
             href="#wall"
             className="group bg-[#f8f6ea] border-2 border-[#4e9b7c]/35 rounded-2xl p-5 shadow-[0_4px_0_#34735a] hover:-translate-y-1 hover:shadow-[0_6px_0_#34735a] transition-all flex flex-col justify-between gap-4"
           >
-            <div className="flex items-center justify-between">
-              <span className="text-2xl">💬</span>
+            <div className="flex items-center justify-end">
               <ArrowRight size={16} className="text-[#34735a] group-hover:translate-x-1 transition-transform" />
             </div>
             <div>
@@ -714,11 +703,11 @@ export default function Home() {
         {/* Unified Cream Canvas Section */}
         <div className="w-full bg-[#f8f6ea] py-14 md:py-20">
           <div className="w-[90%] max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            
+
             {/* Left Story Text */}
             <div className="lg:col-span-7 flex flex-col gap-4">
               <div className="inline-flex items-center gap-2 rounded-full border-2 border-[var(--green-glow)] bg-white/70 px-4 py-1.5 text-xs font-black tracking-wider text-[var(--green-deep)] shadow-[0_3px_0_var(--green-deep)] w-fit">
-                ⚖️ FILOSOFI KARMA BUMI
+                FILOSOFI KARMA BUMI
               </div>
 
               <h2 className="font-display text-3xl sm:text-4xl md:text-5xl text-[#203028] leading-tight">
@@ -773,52 +762,40 @@ export default function Home() {
           5. DAMPAK & DINDING PENGAKUAN KOMUNITAS
           ────────────────────────────────────────────────────────────────── */}
       <section id="wall" className="relative z-10 py-14 md:py-20 w-[90%] max-w-7xl mx-auto scroll-mt-24" aria-label="Dampak & Dinding Pengakuan">
-        
+
         {/* Header Section */}
         <div className="flex flex-col items-center text-center gap-3 mb-12">
           <div className="inline-flex items-center gap-2 rounded-full border-2 border-[var(--green-glow)] bg-[#f8f6ea] px-4 py-1.5 text-xs font-black tracking-wider text-[var(--green-deep)] shadow-[0_3px_0_var(--green-deep)]">
-            👥 JEJAK NYATA & SUARA KOMUNITAS
+            JEJAK NYATA & SUARA KOMUNITAS
           </div>
           <h2 className="font-display text-3xl sm:text-4xl md:text-5xl text-[#203028] leading-tight">
             Beban Yang Dapat Kita Ringankan Bersama
           </h2>
           <p className="text-base md:text-lg text-[#385244] max-w-2xl font-medium">
-            Berikut estimasi jejak rata-rata dari kebiasaan sehari-hari yang sering kita sepelekan, serta bisikan pengakuan dari sesama peziarah lingkungan.
+            Berikut estimasi jejak rata-rata dari kebiasaan sehari-hari yang sering kita sepelekan, serta bisikan pengakuan dari sesama pengguna.
           </p>
         </div>
 
         {/* 4 Impact Metric Badges */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 mb-12">
-          <div className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/35 rounded-2xl p-4 sm:p-5 shadow-[0_4px_0_#34735a] flex items-center gap-3.5">
-            <span className="text-3xl">💨</span>
-            <div>
-              <strong className="block font-display text-lg text-[#203028]">±18 kg CO₂</strong>
-              <span className="text-xs text-[#4a6857] font-medium">Emisi Karbon / Tahun</span>
-            </div>
+          <div className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/35 rounded-2xl p-4 sm:p-5 shadow-[0_4px_0_#34735a] flex flex-col justify-center">
+            <strong className="block font-display text-2xl text-[#203028]">±18 kg CO₂</strong>
+            <span className="text-xs text-[#4a6857] font-medium mt-1">Emisi Karbon / Tahun</span>
           </div>
 
-          <div className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/35 rounded-2xl p-4 sm:p-5 shadow-[0_4px_0_#34735a] flex items-center gap-3.5">
-            <span className="text-3xl">🛍️</span>
-            <div>
-              <strong className="block font-display text-lg text-[#203028]">±12 Botol</strong>
-              <span className="text-xs text-[#4a6857] font-medium">Konsumsi Plastik Sekali Pakai</span>
-            </div>
+          <div className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/35 rounded-2xl p-4 sm:p-5 shadow-[0_4px_0_#34735a] flex flex-col justify-center">
+            <strong className="block font-display text-2xl text-[#203028]">±12 Botol</strong>
+            <span className="text-xs text-[#4a6857] font-medium mt-1">Konsumsi Plastik Sekali Pakai</span>
           </div>
 
-          <div className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/35 rounded-2xl p-4 sm:p-5 shadow-[0_4px_0_#34735a] flex items-center gap-3.5">
-            <span className="text-3xl">💧</span>
-            <div>
-              <strong className="block font-display text-lg text-[#203028]">±420 L Air</strong>
-              <span className="text-xs text-[#4a6857] font-medium">Air Bersih Terbuang</span>
-            </div>
+          <div className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/35 rounded-2xl p-4 sm:p-5 shadow-[0_4px_0_#34735a] flex flex-col justify-center">
+            <strong className="block font-display text-2xl text-[#203028]">±420 L Air</strong>
+            <span className="text-xs text-[#4a6857] font-medium mt-1">Air Bersih Terbuang</span>
           </div>
 
-          <div className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/35 rounded-2xl p-4 sm:p-5 shadow-[0_4px_0_#34735a] flex items-center gap-3.5">
-            <span className="text-3xl">⚡</span>
-            <div>
-              <strong className="block font-display text-lg text-[#203028]">±3,2 kWh</strong>
-              <span className="text-xs text-[#4a6857] font-medium">Daya Listrik Terbuang</span>
-            </div>
+          <div className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/35 rounded-2xl p-4 sm:p-5 shadow-[0_4px_0_#34735a] flex flex-col justify-center">
+            <strong className="block font-display text-2xl text-[#203028]">±3,2 kWh</strong>
+            <span className="text-xs text-[#4a6857] font-medium mt-1">Daya Listrik Terbuang</span>
           </div>
         </div>
 
@@ -855,11 +832,10 @@ export default function Home() {
                 <div className="flex items-center justify-between pt-2 border-t border-[#4e9b7c]/20">
                   <button
                     type="button"
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                      isReacted
-                        ? "bg-[#fee2e2] text-[#ef4444] border border-[#fca5a5]"
-                        : "bg-white/80 text-[#4a6857] hover:text-[#ef4444] border border-[#4e9b7c]/20"
-                    }`}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${isReacted
+                      ? "bg-[#fee2e2] text-[#ef4444] border border-[#fca5a5]"
+                      : "bg-white/80 text-[#4a6857] hover:text-[#ef4444] border border-[#4e9b7c]/20"
+                      }`}
                     onClick={(e) => {
                       e.stopPropagation();
                       handleToggleReaction(item);

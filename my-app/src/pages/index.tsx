@@ -104,7 +104,7 @@ export default function Index() {
           className="relative z-20 w-full scroll-mt-24"
         >
           {/* Top Cloud Transition from Hero (Sage -> Cream) */}
-          <div className="w-full relative -mb-1 pointer-events-none">
+          <div className="w-full relative -mb-1 pointer-events-none z-20">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               id="Calque_2"
@@ -145,15 +145,15 @@ export default function Index() {
             />
 
             {/* About Section: We Don't Judge (Clean editorial showcase on Cream canvas) */}
-            <div className="about-section py-8 sm:py-12 md:py-20 w-[92%] sm:w-[88%] md:w-[80%] mx-auto">
+            <div className="about-section py-8 sm:py-12 md:py-0 w-[92%] sm:w-[88%] md:w-[80%] mx-auto">
               <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-12 md:gap-8">
                 <div className="col-span-1 min-w-0 md:col-span-6 flex justify-center">
                   <Forestparallaxcard />
                 </div>
                 <div className="col-span-1 flex min-w-0 items-center md:col-span-6 mt-4 md:mt-0">
                   <div className="max-w-2xl text-center md:text-left flex flex-col items-center md:items-start pt-2 md:pt-0">
-                    <div className="inline-flex items-center gap-2 rounded-full border-2 border-[#4e9b7c] bg-white/70 px-4 py-1.5 text-xs font-bold tracking-wider text-[#34735a] shadow-[0_3px_0_#34735a] mb-4 uppercase">
-                      ⚖️ PRINSIP KARMA
+                    <div className="inline-flex items-center rounded-full border-2 border-[#4e9b7c] bg-white/70 px-4 py-1.5 text-xs font-bold tracking-wider text-[#34735a] shadow-[0_3px_0_#34735a] mb-4 uppercase">
+                      PRINSIP KARMA
                     </div>
                     <h2 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-[#203028] leading-tight uppercase tracking-tight">
                       KAMI TIDAK MENGHAKIMI.
@@ -205,8 +205,8 @@ export default function Index() {
                 </div>
               </div>
               <div className="md:col-span-7 flex flex-col items-center md:items-start text-center md:text-left gap-4 md:gap-5">
-                <div className="inline-flex items-center gap-2 rounded-full border-2 border-[#4e9b7c] bg-[#f8f6ea] px-4 py-1.5 text-xs font-bold tracking-wider text-[#34735a] shadow-[0_3px_0_#34735a] uppercase">
-                  🌱 PENJAGA KARMA BUMI
+                <div className="inline-flex items-center rounded-full border-2 border-[#4e9b7c] bg-[#f8f6ea] px-4 py-1.5 text-xs font-bold tracking-wider text-[#34735a] shadow-[0_3px_0_#34735a] uppercase">
+                  PENJAGA KARMA BUMI
                 </div>
                 <h2 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-[#203028] leading-tight uppercase tracking-tight">
                   KENALKAN, INI <span className="text-[#4e9b7c]">SPROUT.</span>
@@ -227,8 +227,8 @@ export default function Index() {
           <div className="py-8 sm:py-12 md:py-20 w-[92%] sm:w-[88%] md:w-[80%] mx-auto flex flex-col items-center">
             {/* Header */}
             <div className="text-center mb-10 md:mb-14">
-              <div className="inline-flex items-center gap-2 rounded-full border-2 border-[#4e9b7c] bg-[#f8f6ea] px-4 py-1.5 text-xs font-bold tracking-wider text-[#34735a] shadow-[0_3px_0_#34735a] mb-4 uppercase">
-                👥 TIM KARMA BUMI
+              <div className="inline-flex items-center rounded-full border-2 border-[#4e9b7c] bg-[#f8f6ea] px-4 py-1.5 text-xs font-bold tracking-wider text-[#34735a] shadow-[0_3px_0_#34735a] mb-4 uppercase">
+                TIM KARMA BUMI
               </div>
               <h2 className="font-display text-3xl sm:text-4xl md:text-5xl text-[#203028] leading-tight uppercase tracking-tight">
                 ORANG-ORANG DI BALIK{" "}
@@ -303,8 +303,7 @@ export default function Index() {
               />
 
               {/* Top Badge */}
-              <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-[#4e9b7c]/40 bg-white/90 px-3.5 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-bold tracking-wider text-[#34735a] uppercase mb-4 sm:mb-6 shadow-xs">
-                <span>🌱</span>
+              <div className="inline-flex items-center rounded-full border border-[#4e9b7c]/40 bg-white/90 px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold tracking-wider text-[#34735a] uppercase mb-4 sm:mb-6 shadow-xs">
                 <span>LANGKAH AWAL PEMULIHAN BUMI</span>
               </div>
 
@@ -341,14 +340,14 @@ export default function Index() {
 
                 {/* Sub-note Badges */}
                 <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-[10.5px] sm:text-xs font-mono font-bold text-[#34735a] mt-1 sm:mt-2">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-white/85 border border-[#4e9b7c]/30 shadow-2xs">
-                    ✦ 100% Anonim
+                  <span className="inline-flex items-center px-3 py-1 sm:py-1.5 rounded-full bg-white/85 border border-[#4e9b7c]/30 shadow-2xs">
+                    100% Anonim
                   </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-white/85 border border-[#4e9b7c]/30 shadow-2xs">
-                    ✦ <span className="hidden sm:inline">Berbasis </span>Aksi Nyata
+                  <span className="inline-flex items-center px-3 py-1 sm:py-1.5 rounded-full bg-white/85 border border-[#4e9b7c]/30 shadow-2xs">
+                    <span className="hidden sm:inline">Berbasis </span>Aksi Nyata
                   </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-white/85 border border-[#4e9b7c]/30 shadow-2xs">
-                    ✦ Pohon <span className="hidden sm:inline">Tumbuh </span>Nyata
+                  <span className="inline-flex items-center px-3 py-1 sm:py-1.5 rounded-full bg-white/85 border border-[#4e9b7c]/30 shadow-2xs">
+                    Pohon <span className="hidden sm:inline">Tumbuh </span>Nyata
                   </span>
                 </div>
               </div>

@@ -202,7 +202,9 @@ export const RedemptionWheel = forwardRef<
           <span className="font-mono text-[9px] font-black tracking-widest text-[#203028] mt-0.5">
             KARMA
           </span>
-          <span className="text-[10px] text-[#34735a] font-bold">🌱</span>
+          <span className="font-mono text-[9px] font-black tracking-widest text-[#4e9b7c]">
+            BUMI
+          </span>
         </div>
       </div>
 

@@ -30,16 +30,25 @@ export default function Confess() {
       <div className="app-grain" aria-hidden="true" />
       <AppNav username={user.username} />
       <div className="confess-content">
-        <a className="confess-back" href="/home">
-          <ArrowLeft size={14} /> KEMBALI KE BERANDA
-        </a>
+        <div className="mb-6">
+          <a
+            href="/home"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 hover:bg-white text-xs font-mono font-bold tracking-wider text-[#385244] hover:text-[#203028] border-2 border-[#4e9b7c]/30 shadow-[0_3px_0_#34735a] active:translate-y-0.5 active:shadow-[0_1px_0_#34735a] transition-all cursor-pointer"
+          >
+            <ArrowLeft size={14} /> KEMBALI KE BERANDA
+          </a>
+        </div>
         <div className="confess-layout">
           <section className="confess-intro" aria-labelledby="confess-title">
-            <div className="app-kicker">
-              <span /> RUANG PENGAKUAN / INPUT 01
+            <div className="flex flex-wrap items-center gap-3 mb-3">
+              <div className="inline-flex items-center gap-2 rounded-full border-2 border-[var(--green-glow)] bg-[#f8f6ea] px-4 py-1.5 text-xs font-black tracking-wider text-[var(--green-deep)] shadow-[0_3px_0_var(--green-deep)]">
+                RUANG PENGAKUAN / INPUT 01
+              </div>
+              <span className="text-xs font-mono font-bold tracking-wider text-[#385244] uppercase">
+                / TAHAP 01: BEBAN EKOLOGIS
+              </span>
             </div>
-            <p className="app-index">MESIN KARMA / 02</p>
-            <h1 id="confess-title">
+            <h1 id="confess-title" className="font-display">
               SEBUTKAN
               <br />
               <span>BEBANMU.</span>
@@ -184,7 +193,7 @@ function ConfessionForm({ username, onSubmit }: ConfessionFormProps) {
         />
         {autoDetectedName && (
           <p style={{ color: "#34735a", fontWeight: 700, fontSize: "0.8rem", margin: "4px 0" }}>
-            ✨ Kategori terdeteksi dari kata kunci: <strong>{autoDetectedName}</strong>
+            Kategori terdeteksi dari kata kunci: <strong>{autoDetectedName}</strong>
           </p>
         )}
         <p>Opsional. Pilihan kategori tetap menentukan bobot Karma Debt.</p>

@@ -50,8 +50,8 @@ export default function TreeShareModal({ tree, onClose }: TreeShareModalProps) {
   const shareText = useMemo(
     () =>
       isFinished
-        ? `🌳 TREE ACHIEVEMENT UNLOCKED 🌳\n\nLevel ${level}: ${species.name} (${species.subtitle}) milik @${tree.username} telah lengkap dengan ${FRUITS_PER_TREE} buah!\n\n✨ ${species.funFact}\n\nTumbuhkan pohon karmamu di: https://karmabumi.id 🌱\n#KarmaBumi #EcoHero #GreenJourney`
-        : `🌱 PERJALANAN POHON KARMA BUMI 🌱\n\nLevel ${level}: ${species.name} milik @${tree.username} sedang bertumbuh (${fruits}/${FRUITS_PER_TREE} buah)!\n\nIkuti gerakan hijau di: https://karmabumi.id\n#KarmaBumi #EcoHero #GreenJourney`,
+        ? `TREE ACHIEVEMENT UNLOCKED\n\nLevel ${level}: ${species.name} (${species.subtitle}) milik @${tree.username} telah lengkap dengan ${FRUITS_PER_TREE} buah!\n\n${species.funFact}\n\nTumbuhkan pohon karmamu di: https://karmabumi.id\n#KarmaBumi #EcoHero #GreenJourney`
+        : `PERJALANAN POHON KARMA BUMI\n\nLevel ${level}: ${species.name} milik @${tree.username} sedang bertumbuh (${fruits}/${FRUITS_PER_TREE} buah)!\n\nIkuti gerakan hijau di: https://karmabumi.id\n#KarmaBumi #EcoHero #GreenJourney`,
     [isFinished, level, species, tree.username, fruits],
   );
 
@@ -158,7 +158,7 @@ export default function TreeShareModal({ tree, onClose }: TreeShareModalProps) {
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[#4e9b7c]" />
             <span className="text-[11px] font-mono font-bold tracking-wider text-[#34735a] uppercase">
-              {isFinished ? "🏆 ACHIEVEMENT UNLOCKED" : "🌱 KARTU PROGRES POHON"}
+              {isFinished ? "ACHIEVEMENT UNLOCKED" : "KARTU PROGRES POHON"}
             </span>
           </div>
           <button
@@ -251,14 +251,14 @@ export default function TreeShareModal({ tree, onClose }: TreeShareModalProps) {
                 onClick={shareToWhatsApp}
                 className="py-1.5 px-3 rounded-lg bg-[#25d366]/15 hover:bg-[#25d366]/25 text-[#128c7e] border border-[#25d366]/40 text-[11px] font-mono font-bold transition-all cursor-pointer"
               >
-                💬 WhatsApp
+                WhatsApp
               </button>
               <button
                 type="button"
                 onClick={shareToTwitter}
                 className="py-1.5 px-3 rounded-lg bg-[#1da1f2]/15 hover:bg-[#1da1f2]/25 text-[#0c7abf] border border-[#1da1f2]/40 text-[11px] font-mono font-bold transition-all cursor-pointer"
               >
-                🐦 X / Twitter
+                X / Twitter
               </button>
             </div>
 

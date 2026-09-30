@@ -6,4 +6,4 @@ export * from "./Card";
 export * from "./Badge";
 export * from "./Typography";
 export * from "./AnimatedFooter";
-
+export * from "./pixel-trail";

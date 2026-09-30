@@ -29,9 +29,9 @@ export default function TreeCard({
   const showFruits = fruitCount !== undefined;
 
   const rows = [
-    { icon: "🌱", label: "FUN FACT", small: "Fakta pohon", value: "ECO", tone: "bg-[#dcf2eb]", pill: "bg-white/80" },
-    { icon: "💪", label: "STRENGTH", small: species.strength, value: species.strength, tone: "bg-[#dcf2eb]", pill: "bg-white/80" },
-    { icon: "✦", label: lg ? "SIGNATURE MOVE" : "SIGNATURE", small: "Kebiasaan hijau", value: species.signature, tone: "bg-[#fef9c3]", pill: "bg-[#dcfce7]" },
+    { label: "FUN FACT", small: "Fakta pohon", value: "ECO", tone: "bg-[#4e9b7c]", pill: "bg-white/80" },
+    { label: "STRENGTH", small: species.strength, value: species.strength, tone: "bg-[#4e9b7c]", pill: "bg-white/80" },
+    { label: lg ? "SIGNATURE MOVE" : "SIGNATURE", small: "Kebiasaan hijau", value: species.signature, tone: "bg-[#34735a]", pill: "bg-[#dcfce7]" },
   ];
 
   return (
@@ -152,12 +152,10 @@ export default function TreeCard({
                 }`}
               >
                 <span
-                  className={`flex shrink-0 items-center justify-center rounded-full ${row.tone} ${
-                    lg ? "w-7 h-7 text-sm" : "w-5 h-5 text-[10px]"
+                  className={`shrink-0 rounded-full ${row.tone} ${
+                    lg ? "w-2 h-2" : "w-1.5 h-1.5"
                   }`}
-                >
-                  {row.icon}
-                </span>
+                />
                 <div className="flex flex-1 flex-col min-w-0">
                   <span
                     className={`font-mono font-bold uppercase tracking-wider text-[#34735a] ${

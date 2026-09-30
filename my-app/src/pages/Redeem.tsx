@@ -196,11 +196,8 @@ export default function Redeem() {
         <header className="mb-10">
           <div className="flex flex-wrap items-center gap-3 mb-3">
             <div className="inline-flex items-center gap-2 rounded-full border-2 border-[var(--green-glow)] bg-[#f8f6ea] px-4 py-1.5 text-xs font-black tracking-wider text-[var(--green-deep)] shadow-[0_3px_0_var(--green-deep)]">
-              🌱 RUANG PENEBUSAN
+              RUANG PENEBUSAN
             </div>
-            <span className="text-xs font-mono font-bold tracking-wider text-[#385244] uppercase">
-              / TAHAP 02: AKSI EKOLOGIS
-            </span>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
@@ -289,11 +286,10 @@ export default function Redeem() {
                         setCheckingProgress(0);
                         setFlow("idle");
                       }}
-                      className={`flex-shrink-0 flex items-center gap-3 px-4 py-2.5 rounded-2xl font-body transition-all text-left cursor-pointer ${
-                        isSelected
-                          ? "bg-[#4e9b7c] text-white border-2 border-[#34735a] shadow-[0_4px_0_#2b5c49]"
-                          : "bg-white/80 hover:bg-white text-[#203028] border-2 border-[#4e9b7c]/25 hover:border-[#4e9b7c]"
-                      }`}
+                      className={`flex-shrink-0 flex items-center gap-3 px-4 py-2.5 rounded-2xl font-body transition-all text-left cursor-pointer ${isSelected
+                        ? "bg-[#4e9b7c] text-white border-2 border-[#34735a] shadow-[0_4px_0_#2b5c49]"
+                        : "bg-white/80 hover:bg-white text-[#203028] border-2 border-[#4e9b7c]/25 hover:border-[#4e9b7c]"
+                        }`}
                     >
                       <div className="flex flex-col">
                         <span className="text-[10px] font-mono font-bold tracking-wider uppercase opacity-80">
@@ -304,11 +300,10 @@ export default function Redeem() {
                         </span>
                       </div>
                       <span
-                        className={`text-xs font-mono font-black px-2 py-1 rounded-lg ${
-                          isSelected
-                            ? "bg-white/20 text-white"
-                            : "bg-[#dcf2eb] text-[#2e6b52]"
-                        }`}
+                        className={`text-xs font-mono font-black px-2 py-1 rounded-lg ${isSelected
+                          ? "bg-white/20 text-white"
+                          : "bg-[#dcf2eb] text-[#2e6b52]"
+                          }`}
                       >
                         +{confession.karmaDebt} PTS
                       </span>
@@ -434,7 +429,7 @@ export default function Redeem() {
               id="empty-redeem-title"
               className="font-display text-3xl sm:text-4xl text-[#203028] mb-3"
             >
-              TIMBANGANMU SEDANG SEIMBANG 🌿
+              TIMBANGANMU SEDANG SEIMBANG
             </h2>
             <p className="text-sm text-[#385244] leading-relaxed max-w-md mb-8 font-medium">
               {allConfessions.length > 0
