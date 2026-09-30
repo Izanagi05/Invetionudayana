@@ -4,12 +4,15 @@ import {
   useRef,
   useState,
 } from "react";
+import type { CSSProperties } from "react";
 
 interface HomeKarmaScaleProps {
   tiltDeg: number;
   isSubmitting?: boolean;
   activeSinDebt?: number;
 }
+
+type LayoutStyle = CSSProperties;
 
 const ASSET_BASE = "/parallaxsvg";
 
@@ -29,52 +32,201 @@ const DESIGN_HEIGHT = 420;
 const MAX_TILT = 18;
 const MAX_PLATE_MOVE = 68;
 
-const SCALE_LAYOUT = {
+/* =========================================================
+   SCALE POSITION / LAYOUT
+   Semua posisi utama bisa diatur dari sini.
+   Bisa menggunakan:
+   position, left, right, top, bottom,
+   width, height, transform, dll.
+   ========================================================= */
+
+const SCALE_LAYOUT: {
   stand: {
-    left: 410,
-    bottom: 0,
-    width: 180,
-    height: 390,
-  },
+    style: LayoutStyle;
+  };
 
   beam: {
-    left: 350,
-    top: 0,
-    width: 300,
-    height: 82,
-  },
+    container: LayoutStyle;
+    image: LayoutStyle;
+  };
 
   leftPlate: {
-    left: 120,
-    top: 58,
-    width: 280,
-    height: 225,
-  },
+    container: LayoutStyle;
+    plant: LayoutStyle;
+  };
 
   rightPlate: {
-    left: 600,
-    top: 58,
-    width: 280,
-    height: 225,
-  },
+    container: LayoutStyle;
+    weightArea: LayoutStyle;
+    sinPile: LayoutStyle;
+    sinLabel: LayoutStyle;
+  };
 
-  leftWeightArea: {
-    left: 120,
-    top: 58,
-    width: 280,
-    height: 225,
-  },
+  sinDebtValue: LayoutStyle;
 
-  rightWeightArea: {
-    left: 600,
-    top: 58,
-    width: 280,
-    height: 225,
-  },
+  leftIndicator: LayoutStyle;
+
+  rightIndicator: LayoutStyle;
 
   pivot: {
-    left: 500,
-    top: 0,
+    circle: LayoutStyle;
+    pointer: LayoutStyle;
+  };
+} = {
+  /* =======================================================
+     TIANG
+     ======================================================= */
+  stand: {
+    style: {
+      position: "absolute",
+      left: 410,
+      bottom: 0,
+      width: 180,
+      height: 390,
+    },
+  },
+
+  /* =======================================================
+     BEAM
+     ======================================================= */
+  beam: {
+    container: {
+      position: "absolute",
+      left: 0,
+      top: 0,
+      width: DESIGN_WIDTH,
+      height: 82,
+    },
+
+    image: {
+      position: "absolute",
+      left: 300,
+      top: 0,
+      width: 400,
+      height: 92,
+    },
+  },
+
+  /* =======================================================
+     PIRING KIRI
+     ======================================================= */
+  leftPlate: {
+    container: {
+      position: "absolute",
+      left: 200,
+      top: 58,
+      width: 280,
+      height: 225,
+    },
+
+    /* Pohon / tanaman di piring kiri */
+    plant: {
+      position: "absolute",
+      left: "50%",
+      top: "76%",
+      width: 74,
+      height: 62,
+      transform: "translate(-50%, -50%)",
+    },
+  },
+
+  /* =======================================================
+     PIRING KANAN
+     ======================================================= */
+  rightPlate: {
+    container: {
+      position: "absolute",
+      right: 200,
+      top: 58,
+      width: 280,
+      height: 225,
+    },
+
+    /* Area tempat beban dosa */
+    weightArea: {
+      position: "absolute",
+      left: 600,
+      top: 58,
+      width: 280,
+      height: 225,
+    },
+
+    /* Tumpukan dosa */
+    sinPile: {
+      position: "absolute",
+      left: "22%",
+      top: "56%",
+      width: 86,
+      height: 68,
+      transform: "translate(-50%, -50%)",
+    },
+
+    /* Label BEBAN DOSA */
+    sinLabel: {
+      position: "absolute",
+      left: "22%",
+      bottom: 7,
+      transform: "translateX(-50%)",
+      padding: "5px 13px",
+      borderRadius: 999,
+    },
+  },
+
+  /* =======================================================
+     NILAI ACTIVE SIN DEBT
+     ======================================================= */
+  sinDebtValue: {
+    position: "absolute",
+    left: 655,
+    top: 304,
+    transform: "translateX(-50%)",
+    padding: "4px 10px",
+    borderRadius: 999,
+  },
+
+  /* =======================================================
+     INDIKATOR KIRI
+     ======================================================= */
+  leftIndicator: {
+    position: "absolute",
+    left: 195,
+    top: 42,
+    width: 16,
+    height: 16,
+  },
+
+  /* =======================================================
+     INDIKATOR KANAN
+     ======================================================= */
+  rightIndicator: {
+    position: "absolute",
+    left: 789,
+    top: 42,
+    width: 16,
+    height: 16,
+  },
+
+  /* =======================================================
+     PIVOT
+     ======================================================= */
+  pivot: {
+    circle: {
+      position: "absolute",
+      left: 500,
+      top: 0,
+      width: 18,
+      height: 18,
+      transform: "translate(-50%, -50%)",
+    },
+
+    pointer: {
+      position: "absolute",
+      left: 500,
+      top: 0,
+      width: 4,
+      height: 62,
+      transform: "translateX(-50%)",
+    },
   },
 };
 
@@ -191,8 +343,8 @@ export default function HomeKarmaScale({
       <div
         style={{
           position: "absolute",
-          width: `${DESIGN_WIDTH}px`,
-          height: `${DESIGN_HEIGHT}px`,
+          width: DESIGN_WIDTH,
+          height: DESIGN_HEIGHT,
           left: "50%",
           top: 0,
           transform: `translateX(-50%) scale(${scale})`,
@@ -204,21 +356,20 @@ export default function HomeKarmaScale({
         <div
           style={{
             position: "relative",
-            width: `${DESIGN_WIDTH}px`,
-            height: `${DESIGN_HEIGHT}px`,
+            width: DESIGN_WIDTH,
+            height: DESIGN_HEIGHT,
             overflow: "visible",
           }}
         >
+          {/* =================================================
+              TIANG
+              ================================================= */}
           <img
             src={NERACA_ASSETS.tiangGabung}
             alt=""
             draggable={false}
             style={{
-              position: "absolute",
-              left: `${SCALE_LAYOUT.stand.left}px`,
-              bottom: `${SCALE_LAYOUT.stand.bottom}px`,
-              width: `${SCALE_LAYOUT.stand.width}px`,
-              height: `${SCALE_LAYOUT.stand.height}px`,
+              ...SCALE_LAYOUT.stand.style,
               display: "block",
               objectFit: "fill",
               pointerEvents: "none",
@@ -226,13 +377,12 @@ export default function HomeKarmaScale({
             }}
           />
 
+          {/* =================================================
+              BEAM
+              ================================================= */}
           <div
             style={{
-              position: "absolute",
-              left: 0,
-              top: 0,
-              width: `${DESIGN_WIDTH}px`,
-              height: `${SCALE_LAYOUT.beam.height}px`,
+              ...SCALE_LAYOUT.beam.container,
               transform: `rotate(${displayTilt}deg)`,
               transformOrigin: "500px 0px",
               transition: beamTransition,
@@ -246,11 +396,7 @@ export default function HomeKarmaScale({
               alt=""
               draggable={false}
               style={{
-                position: "absolute",
-                left: `${SCALE_LAYOUT.beam.left}px`,
-                top: `${SCALE_LAYOUT.beam.top}px`,
-                width: `${SCALE_LAYOUT.beam.width}px`,
-                height: `${SCALE_LAYOUT.beam.height}px`,
+                ...SCALE_LAYOUT.beam.image,
                 display: "block",
                 objectFit: "fill",
                 pointerEvents: "none",
@@ -259,13 +405,12 @@ export default function HomeKarmaScale({
             />
           </div>
 
+          {/* =================================================
+              PIRING KIRI
+              ================================================= */}
           <div
             style={{
-              position: "absolute",
-              left: `${SCALE_LAYOUT.leftPlate.left}px`,
-              top: `${SCALE_LAYOUT.leftPlate.top}px`,
-              width: `${SCALE_LAYOUT.leftPlate.width}px`,
-              height: `${SCALE_LAYOUT.leftPlate.height}px`,
+              ...SCALE_LAYOUT.leftPlate.container,
               transform: `translateY(${leftPlateY}px)`,
               transition: plateTransition,
               willChange: "transform",
@@ -289,14 +434,10 @@ export default function HomeKarmaScale({
               }}
             />
 
+            {/* Tanaman */}
             <div
               style={{
-                position: "absolute",
-                left: "50%",
-                top: "76%",
-                transform: "translate(-50%, -50%)",
-                width: "74px",
-                height: "62px",
+                ...SCALE_LAYOUT.leftPlate.plant,
                 pointerEvents: "none",
               }}
             >
@@ -337,13 +478,12 @@ export default function HomeKarmaScale({
             </div>
           </div>
 
+          {/* =================================================
+              PIRING KANAN
+              ================================================= */}
           <div
             style={{
-              position: "absolute",
-              left: `${SCALE_LAYOUT.rightPlate.left}px`,
-              top: `${SCALE_LAYOUT.rightPlate.top}px`,
-              width: `${SCALE_LAYOUT.rightPlate.width}px`,
-              height: `${SCALE_LAYOUT.rightPlate.height}px`,
+              ...SCALE_LAYOUT.rightPlate.container,
               transform: `translateY(${rightPlateY}px)`,
               transition: plateTransition,
               willChange: "transform",
@@ -373,13 +513,12 @@ export default function HomeKarmaScale({
             />
           </div>
 
+          {/* =================================================
+              AREA BEBAN DOSA
+              ================================================= */}
           <div
             style={{
-              position: "absolute",
-              left: `${SCALE_LAYOUT.rightWeightArea.left}px`,
-              top: `${SCALE_LAYOUT.rightWeightArea.top}px`,
-              width: `${SCALE_LAYOUT.rightWeightArea.width}px`,
-              height: `${SCALE_LAYOUT.rightWeightArea.height}px`,
+              ...SCALE_LAYOUT.rightPlate.weightArea,
               transform: `translateY(${rightPlateY}px)`,
               transition: plateTransition,
               pointerEvents: "none",
@@ -389,23 +528,18 @@ export default function HomeKarmaScale({
             {hasSinDebt && (
               <div
                 style={{
-                  position: "absolute",
-                  left: "50%",
-                  top: "56%",
-                  transform:
-                    "translate(-50%, -50%)",
-                  width: "86px",
-                  height: "68px",
+                  ...SCALE_LAYOUT.rightPlate.sinPile,
                   pointerEvents: "none",
                 }}
               >
+                {/* Tumpukan bagian bawah */}
                 <div
                   style={{
                     position: "absolute",
                     left: "50%",
-                    bottom: "2px",
-                    width: "58px",
-                    height: "24px",
+                    bottom: 2,
+                    width: 58,
+                    height: 24,
                     transform:
                       "translateX(-50%) rotate(-2deg)",
                     borderRadius: "50%",
@@ -418,13 +552,14 @@ export default function HomeKarmaScale({
                   }}
                 />
 
+                {/* Tumpukan kiri */}
                 <div
                   style={{
                     position: "absolute",
-                    left: "10px",
-                    top: "17px",
-                    width: "34px",
-                    height: "20px",
+                    left: 10,
+                    top: 17,
+                    width: 34,
+                    height: 20,
                     transform:
                       "rotate(-11deg)",
                     borderRadius: "50%",
@@ -437,13 +572,14 @@ export default function HomeKarmaScale({
                   }}
                 />
 
+                {/* Tumpukan kanan */}
                 <div
                   style={{
                     position: "absolute",
-                    right: "10px",
-                    top: "16px",
-                    width: "30px",
-                    height: "19px",
+                    right: 10,
+                    top: 16,
+                    width: 30,
+                    height: 19,
                     transform:
                       "rotate(9deg)",
                     borderRadius: "50%",
@@ -456,13 +592,14 @@ export default function HomeKarmaScale({
                   }}
                 />
 
+                {/* Highlight kiri */}
                 <div
                   style={{
                     position: "absolute",
-                    left: "25px",
-                    top: "18px",
-                    width: "7px",
-                    height: "4px",
+                    left: 25,
+                    top: 18,
+                    width: 7,
+                    height: 4,
                     borderRadius: "50%",
                     background:
                       "rgba(255,220,180,0.28)",
@@ -471,13 +608,14 @@ export default function HomeKarmaScale({
                   }}
                 />
 
+                {/* Highlight kanan */}
                 <div
                   style={{
                     position: "absolute",
-                    left: "45px",
-                    top: "13px",
-                    width: "5px",
-                    height: "3px",
+                    left: 45,
+                    top: 13,
+                    width: 5,
+                    height: 3,
                     borderRadius: "50%",
                     background:
                       "rgba(255,220,180,0.2)",
@@ -488,22 +626,17 @@ export default function HomeKarmaScale({
               </div>
             )}
 
+            {/* Label BEBAN DOSA */}
             {hasSinDebt && (
               <div
                 style={{
-                  position: "absolute",
-                  left: "50%",
-                  bottom: "7px",
-                  transform:
-                    "translateX(-50%)",
-                  padding: "5px 13px",
-                  borderRadius: 999,
+                  ...SCALE_LAYOUT.rightPlate.sinLabel,
                   background:
                     "rgba(95,35,12,0.86)",
                   border:
                     "1px solid rgba(251,146,60,0.28)",
                   color: "#fed7aa",
-                  fontSize: "11px",
+                  fontSize: 11,
                   lineHeight: 1,
                   fontWeight: 900,
                   letterSpacing: "1px",
@@ -518,22 +651,19 @@ export default function HomeKarmaScale({
             )}
           </div>
 
+          {/* =================================================
+              NILAI DOSA
+              ================================================= */}
           {hasSinDebt && (
             <div
               style={{
-                position: "absolute",
-                left: "740px",
-                top: "304px",
-                transform:
-                  "translateX(-50%)",
-                padding: "4px 10px",
-                borderRadius: 999,
+                ...SCALE_LAYOUT.sinDebtValue,
                 background:
                   "rgba(95,35,12,0.88)",
                 border:
                   "1px solid rgba(251,146,60,0.25)",
                 color: "#fdba74",
-                fontSize: "11px",
+                fontSize: 11,
                 lineHeight: 1,
                 fontWeight: 900,
                 whiteSpace: "nowrap",
@@ -546,13 +676,12 @@ export default function HomeKarmaScale({
             </div>
           )}
 
+          {/* =================================================
+              INDIKATOR KIRI
+              ================================================= */}
           <div
             style={{
-              position: "absolute",
-              left: "195px",
-              top: "42px",
-              width: "16px",
-              height: "16px",
+              ...SCALE_LAYOUT.leftIndicator,
               borderRadius: "50%",
               background: "#8ae280",
               border:
@@ -563,13 +692,12 @@ export default function HomeKarmaScale({
             }}
           />
 
+          {/* =================================================
+              INDIKATOR KANAN
+              ================================================= */}
           <div
             style={{
-              position: "absolute",
-              left: "789px",
-              top: "42px",
-              width: "16px",
-              height: "16px",
+              ...SCALE_LAYOUT.rightIndicator,
               borderRadius: "50%",
               background: hasSinDebt
                 ? "#f5a623"
@@ -587,15 +715,12 @@ export default function HomeKarmaScale({
             }}
           />
 
+          {/* =================================================
+              PIVOT CIRCLE
+              ================================================= */}
           <div
             style={{
-              position: "absolute",
-              left: `${SCALE_LAYOUT.pivot.left}px`,
-              top: `${SCALE_LAYOUT.pivot.top}px`,
-              transform:
-                "translate(-50%, -50%)",
-              width: "18px",
-              height: "18px",
+              ...SCALE_LAYOUT.pivot.circle,
               borderRadius: "50%",
               background:
                 "rgba(255,255,255,0.96)",
@@ -606,17 +731,13 @@ export default function HomeKarmaScale({
             }}
           />
 
+          {/* =================================================
+              PIVOT POINTER
+              ================================================= */}
           <div
             style={{
-              position: "absolute",
-              left: `${SCALE_LAYOUT.pivot.left}px`,
-              top: "0px",
-              width: "4px",
-              height: "62px",
-              transform:
-                "translateX(-50%)",
-              background:
-                "#f5c242",
+              ...SCALE_LAYOUT.pivot.pointer,
+              background: "#f5c242",
               border:
                 "1px solid #1d3b20",
               clipPath:

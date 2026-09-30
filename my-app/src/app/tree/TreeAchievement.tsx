@@ -1,49 +1,42 @@
-import { useState } from "react";
+import { ArrowUpRight, Check, Crown, Leaf } from "lucide-react";
 import type { CompletedTree } from "./logic";
-import TreeCard from "./TreeCard";
-import TreeShareModal from "./TreeShareModal";
 
 interface TreeAchievementProps {
   tree: CompletedTree;
 }
 
-const ROTATIONS = [-1.4, 1.2, -0.8, 1.5, -1.1, 0.9, -1.3];
-
 export default function TreeAchievement({ tree }: TreeAchievementProps) {
-  const [showShareModal, setShowShareModal] = useState(false);
-  const rotation = ROTATIONS[(tree.treeNumber - 1) % ROTATIONS.length];
-
   return (
-    <>
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => setShowShareModal(true)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            setShowShareModal(true);
-          }
-        }}
-        className="cursor-pointer pr-2 pb-2 rounded-2xl transition-transform duration-300 hover:-translate-y-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4e9b7c]"
-        aria-label={`Buka kartu pohon level ${tree.treeNumber}`}
-      >
-        <TreeCard treeNumber={tree.treeNumber} rotation={rotation} />
+    <article className="tree-achievement-card">
+      <div className="tree-achievement-seal">
+        <Crown size={17} />
+        <span>NO. {String(tree.treeNumber).padStart(2, "0")}</span>
       </div>
-
-      {showShareModal && (
-        <TreeShareModal
-          tree={{
-            id: tree.id,
-            username: tree.username,
-            treeNumber: tree.treeNumber,
-            completedAt: tree.completedAt,
-            redeemedSins: tree.redeemedSins,
-            isComplete: true,
-          }}
-          onClose={() => setShowShareModal(false)}
-        />
-      )}
-    </>
+      <div className="tree-achievement-copy">
+        <p>
+          <Check size={13} /> TREE COMPLETED
+        </p>
+        <h2>
+          ONE ROOT
+          <br />
+          <em>DEEPER.</em>
+        </h2>
+        <span>
+          <Leaf size={13} /> {tree.redeemedSins} redeemed sins found their way
+          back.
+        </span>
+        <small>“Small repairs become a forest when you keep showing up.”</small>
+        <time dateTime={tree.completedAt}>
+          {new Date(tree.completedAt).toLocaleDateString("id-ID")}
+        </time>
+      </div>
+      <a
+        href="/history/redeemed"
+        className="tree-achievement-link"
+        aria-label="Open redeemed history"
+      >
+        <ArrowUpRight size={17} />
+      </a>
+    </article>
   );
 }

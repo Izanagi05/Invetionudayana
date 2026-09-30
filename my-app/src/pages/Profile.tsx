@@ -23,7 +23,7 @@ import {
   getTreeHistory,
   getTreeProgress,
   REDEMPTIONS_PER_TREE,
-} from "../app/tree/logic";
+} from "../app/tree2/logic";
 import "../style/home.css";
 
 export default function Profile() {

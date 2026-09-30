@@ -29,7 +29,7 @@ import {
   type Confession,
 } from "../lib/confessions";
 import { getRedemptions } from "../lib/redemptions";
-import { getTreeProgress } from "../app/tree/logic";
+import { getTreeProgress } from "../app/tree2/logic";
 import {
   getWallConfessions,
   type WallConfession,

@@ -32,7 +32,7 @@ import {
   type Redemption,
   type RedemptionAction,
 } from "../lib/redemptions";
-import { recordTreeGrowth, syncTreeHistory, getTreeProgress } from "../app/tree/logic";
+import { recordTreeGrowth, syncTreeHistory, getTreeProgress } from "../app/tree2/logic";
 import "../style/home.css";
 
 function getRequestedConfessionId() {

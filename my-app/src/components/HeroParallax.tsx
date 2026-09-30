@@ -231,8 +231,8 @@ const LAYERS: LayerConfig[] = [
     zIndex: 6,
     style: {
       bottom: -450,
-      left: 720,
-      width: 1728,
+      left: 520,
+      width: 1828,
       height: "auto",
       transform: "translateX(-50%)",
     },
