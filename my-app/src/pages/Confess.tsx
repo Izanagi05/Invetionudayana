@@ -9,6 +9,8 @@ import {
   type Confession,
 } from "../lib/confessions";
 import { getCurrentUser } from "../lib/auth";
+import SEO from "@/components/SEO";
+import { SEO_CONFIG } from "@/seo/seoConfig";
 
 const MAX_CUSTOM_LENGTH = 140;
 
@@ -26,7 +28,13 @@ export default function Confess() {
   };
 
   return (
-    <main className="app-page confess-page">
+    <>
+     <SEO
+        title={SEO_CONFIG.pengakuan.title}
+        description={SEO_CONFIG.pengakuan.description}
+        canonicalPath={SEO_CONFIG.pengakuan.canonicalPath}
+      />
+        <main className="app-page confess-page">
       <div className="app-grain" aria-hidden="true" />
       <AppNav username={user.username} />
       <div className="confess-content">
@@ -82,6 +90,8 @@ export default function Confess() {
         </div>
       </div>
     </main>
+    </>
+  
   );
 }
 

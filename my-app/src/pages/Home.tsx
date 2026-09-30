@@ -42,6 +42,8 @@ import {
   addReactionNotification,
 } from "../app/confession-wall/logic";
 import "../style/home.css";
+import SEO from "@/components/SEO";
+import { SEO_CONFIG } from "@/seo/seoConfig";
 
 const TREE_STAGE_NAMES: Record<string, string> = {
   seed: "Tahap Benih",
@@ -313,6 +315,13 @@ export default function Home() {
   };
 
   return (
+    <>
+     <SEO
+        title={SEO_CONFIG.home.title}
+        description={SEO_CONFIG.home.description}
+        canonicalPath={SEO_CONFIG.home.canonicalPath}
+      />
+
     <div className="light relative min-h-screen font-body text-text-primary bg-[#d2ebde] overflow-x-hidden selection:bg-[#4e9b7c]/20">
       <div className="home-grain" aria-hidden="true" />
 
@@ -955,5 +964,7 @@ export default function Home() {
         />
       )}
     </div>
+    </>
+    
   );
 }

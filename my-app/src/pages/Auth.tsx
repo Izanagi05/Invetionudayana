@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { loginUser, registerUser } from "../lib/auth";
+import SEO from "@/components/SEO";
+import { SEO_CONFIG } from "@/seo/seoConfig";
 
 interface AuthProps {
   mode: "login" | "register";
@@ -125,7 +127,13 @@ export default function Auth({ mode: initialMode }: AuthProps) {
   };
 
   return (
-    <div className="relative min-h-screen w-full bg-[#d2ebde] text-[#203028] flex flex-col justify-between overflow-x-hidden selection:bg-[#4e9b7c] selection:text-[#f8f6ea]">
+    <>
+     <SEO
+        title={SEO_CONFIG.login.title}
+        description={SEO_CONFIG.login.description}
+        canonicalPath={SEO_CONFIG.login.canonicalPath}
+      />
+      <div className="relative min-h-screen w-full bg-[#d2ebde] text-[#203028] flex flex-col justify-between overflow-x-hidden selection:bg-[#4e9b7c] selection:text-[#f8f6ea]">
       {/* ── Top Navigation Bar ───────────────────────────────────────────── */}
       <header className="relative z-30 flex items-center justify-between px-6 py-4 md:px-12">
         <a
@@ -395,5 +403,7 @@ export default function Auth({ mode: initialMode }: AuthProps) {
         © {new Date().getFullYear()} Karma Bumi • Invetion Udayana. Hak Cipta Dilindungi.
       </footer>
     </div>
+    </>
+    
   );
 }

@@ -9,13 +9,21 @@ import { AnimatedFooter } from "../components/ui/AnimatedFooter";
 import { CircularTestimonials } from "../components/ui/CircularTestimonials";
 import SlideActionButton from "../components/ui/slide-action-button";
 import { X, Globe, GitBranch, Mail } from "lucide-react";
+import SEO from "@/components/SEO";
+import { SEO_CONFIG } from "@/seo/seoConfig";
 
 const CashMindSteps = lazy(() => import("../components/Cashmindsteps"));
 const MissionFeed = lazy(() => import("../components/MissionFeed"));
 
 export default function Index() {
   return (
-    <div className="light relative min-h-screen font-body text-text-primary overflow-x-hidden">
+    <>
+      <SEO
+        title={SEO_CONFIG.home.title}
+        description={SEO_CONFIG.home.description}
+        canonicalPath={SEO_CONFIG.home.canonicalPath}
+      />
+       <div className="light relative min-h-screen font-body text-text-primary overflow-x-hidden">
       <div className="hero">
         <div className="grain-overlay" />
         <PlantMascot
@@ -398,5 +406,7 @@ export default function Index() {
         creatorUrl="https://github.com"
       />
     </div>
+    </>
+   
   );
 }
