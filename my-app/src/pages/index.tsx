@@ -136,11 +136,14 @@ export default function Index() {
               filledColor="#203028"
               emptyColor="#5c7d6c"
               lines={[
-                "Setiap pilihan meninggalkan jejak.",
-                "Karma Bumi menimbang beban ekologismu —",
-                "dari mandi 40 menit hingga sampah plastik.",
-                "Akui dosamu secara jujur dan anonim,",
-                "lalu tebus dengan aksi nyata untuk bumi kita.",
+                "Karma Bumi adalah perjalanan digital",
+                "untuk memahami, memperbaiki, dan",
+                "menumbuhkan kembali hubungan",
+                "manusia dengan bumi. Melalui refleksi, ",
+                "penebusan, dan aksi nyata, Karma Bumi",
+                "mengajak kita bersama menciptakan",
+                "kebiasaan ramah lingkungan yang",
+                "berkelanjutan",
               ]}
             />
 
