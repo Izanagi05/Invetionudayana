@@ -13,9 +13,9 @@ interface KarmaCardProps {
 function getShareText({ redemption, level, karmaDebt }: KarmaCardProps) {
   const progress = Math.min(
     Math.round((redemption.karmaRecovered / Math.max(karmaDebt, 1)) * 100),
-    100,
+    100
   );
-  return `KARMA BUMI / REDEMPTION COMPLETE\n\n"${redemption.confession}"\n\n-${redemption.karmaRecovered} karma redeemed via ${redemption.actionLabel}.\nAchievement: ${level} / ${progress}% lighter.`;
+  return `KARMA BUMI / AKSI PEMULIHAN TERTANAM\n\n"${redemption.confession}"\n\n-${redemption.karmaRecovered} karma berhasil dipulihkan melalui aksi: ${redemption.actionLabel}.\nAkar pohon virtual kini bertumbuh ${progress}% lebih kuat!`;
 }
 
 export default function KarmaCard({
@@ -28,7 +28,7 @@ export default function KarmaCard({
   const [copied, setCopied] = useState(false);
   const progress = Math.min(
     Math.round((redemption.karmaRecovered / Math.max(karmaDebt, 1)) * 100),
-    100,
+    100
   );
   const shareText = getShareText({
     redemption,
@@ -41,75 +41,77 @@ export default function KarmaCard({
   const copyCard = async () => {
     await navigator.clipboard?.writeText(shareText);
     setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
+    window.setTimeout(() => setCopied(false), 2000);
   };
 
   const shareCard = async () => {
     if (navigator.share) {
-      await navigator.share({
-        title: "Karma Bumi redemption",
-        text: shareText,
-      });
-      return;
+      try {
+        await navigator.share({
+          title: "Karma Bumi — Aksi Pemulihan",
+          text: shareText,
+        });
+        return;
+      } catch {
+        // Fallback to copy
+      }
     }
     await copyCard();
   };
 
   return (
-    <section className="karma-share-card" aria-label="Shareable Karma Card">
-      <div className="karma-share-card-noise" aria-hidden="true" />
-      <div className="karma-share-card-topline">
-        <span>
-          <Leaf size={14} /> KARMA BUMI
+    <div className="bg-[#f0faf4] border-2 border-[#4e9b7c]/40 rounded-2xl p-5 my-4 flex flex-col gap-3.5 shadow-sm">
+      {/* Top Header */}
+      <div className="flex items-center justify-between text-xs font-mono font-bold text-[#34735a]">
+        <span className="flex items-center gap-1.5">
+          <Leaf size={14} className="text-[#4e9b7c]" /> KARTU KARMA BUMI
         </span>
-        <span>
-          ACHIEVEMENT {String(achievementNumber).padStart(2, "0")} /{" "}
-          {String(achievementTotal).padStart(2, "0")}
+        <span className="bg-white/80 px-2.5 py-0.5 rounded-full border border-[#4e9b7c]/20">
+          AKSI #{String(achievementNumber).padStart(2, "0")} / {String(achievementTotal).padStart(2, "0")}
         </span>
       </div>
-      <div className="karma-share-card-orbit" aria-hidden="true">
-        <Sparkles size={18} />
-        <strong>-{redemption.karmaRecovered}</strong>
-        <small>
-          KARMA
-          <br />
-          REDEEMED
-        </small>
-      </div>
-      <p className="karma-share-card-kicker">THE WEIGHT HAS SHIFTED</p>
-      <blockquote>“{redemption.confession}”</blockquote>
-      <div className="karma-share-card-action">
-        <span>REDEMPTION ACTION</span>
-        <strong>{redemption.actionLabel}</strong>
-      </div>
-      <div className="karma-share-card-progress">
-        <div>
-          <span>EARTHWARD PROGRESS</span>
-          <b>{progress}% LIGHTER</b>
+
+      {/* Recovery Highlight */}
+      <div className="flex items-center justify-between p-3 rounded-xl bg-[#dcf2eb] border border-[#4e9b7c]/25">
+        <span className="text-xs font-mono font-bold text-[#34735a] uppercase">
+          KARMA DIPULIHKAN
+        </span>
+        <div className="flex items-center gap-1.5 text-[#2e6b52]">
+          <Sparkles size={14} className="text-[#f5a623]" />
+          <strong className="text-lg font-black font-mono">
+            -{redemption.karmaRecovered} PTS
+          </strong>
         </div>
-        <i>
-          <em style={{ width: `${progress}%` }} />
-        </i>
       </div>
-      <div className="karma-share-card-footer">
-        <span>{level} WEIGHT / ROOTS REMEMBER</span>
-        <span>
-          {new Date(redemption.completedAt).toLocaleDateString("id-ID")}
+
+      {/* Quote */}
+      <blockquote className="text-xs sm:text-sm font-semibold text-[#203028] bg-white/70 p-3 rounded-xl border border-[#4e9b7c]/20 italic">
+        &ldquo;{redemption.confession}&rdquo;
+      </blockquote>
+
+      {/* Action Name */}
+      <div>
+        <span className="text-[10px] font-mono font-bold text-[#556e60] uppercase tracking-wider block">
+          AKSI NYATA YANG DILAKUKAN:
         </span>
+        <strong className="text-sm font-bold text-[#203028] block mt-0.5">
+          {redemption.actionLabel}
+        </strong>
       </div>
-      <div className="karma-share-card-actions">
-        <button type="button" onClick={copyCard}>
-          <Copy size={15} /> {copied ? "COPIED" : "COPY CARD"}
-        </button>
-        <button type="button" onClick={shareCard}>
-          <Share2 size={15} /> SHARE
-        </button>
+
+      {/* Progress Bar */}
+      <div>
+        <div className="flex justify-between text-xs font-mono font-bold text-[#556e60] mb-1">
+          <span>PEMULIHAN BEBAN</span>
+          <span>{progress}% BERKURANG</span>
+        </div>
+        <div className="h-2 w-full bg-[#d2ebde] rounded-full overflow-hidden">
+          <div
+            className="h-full bg-gradient-to-r from-[#4e9b7c] to-[#34735a] rounded-full"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
       </div>
-      {copied && (
-        <p className="karma-share-card-status" role="status">
-          <Check size={13} /> Karma Card copied to clipboard.
-        </p>
-      )}
-    </section>
+    </div>
   );
 }

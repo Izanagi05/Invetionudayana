@@ -22,9 +22,14 @@ export default function PasswordField({
   const errorId = `${id}-error`;
 
   return (
-    <div className="auth-field">
-      <label htmlFor={id}>{label}</label>
-      <div className={`auth-input-wrap ${error ? "has-error" : ""}`}>
+    <div className="flex flex-col gap-1.5">
+      <label
+        htmlFor={id}
+        className="text-xs font-mono font-bold text-[#385244] uppercase tracking-wider"
+      >
+        {label}
+      </label>
+      <div className="relative">
         <input
           id={id}
           name={id}
@@ -34,22 +39,27 @@ export default function PasswordField({
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
           onChange={(event) => onChange(event.target.value)}
+          className={`w-full bg-white border-2 rounded-xl px-4 py-2.5 pr-11 text-xs text-[#203028] placeholder:text-[#748c7d] transition-all focus:outline-none ${
+            error
+              ? "border-[#ef4444] focus:border-[#b91c1c]"
+              : "border-[#4e9b7c]/35 focus:border-[#34735a]"
+          }`}
         />
         <button
           type="button"
-          className="auth-password-toggle"
           aria-label={
             visible
-              ? `Hide ${label.toLowerCase()}`
-              : `Show ${label.toLowerCase()}`
+              ? `Sembunyikan ${label.toLowerCase()}`
+              : `Tampilkan ${label.toLowerCase()}`
           }
           onClick={() => setVisible((current) => !current)}
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#556e60] hover:text-[#203028] p-1 transition-colors cursor-pointer"
         >
           {visible ? <EyeOff size={16} /> : <Eye size={16} />}
         </button>
       </div>
       {error && (
-        <p id={errorId} className="auth-error">
+        <p id={errorId} className="text-xs font-mono text-[#b91c1c] font-medium" role="alert">
           {error}
         </p>
       )}

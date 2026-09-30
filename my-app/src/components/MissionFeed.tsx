@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -21,8 +21,8 @@ const ACHIEVEMENTS: Achievement[] = [
     id: 1,
     user: "Saman Malik",
     avatar: "SM",
-    role: "Customer Support Lead",
-    mission: "Melakukan penebusan 400k hari ini. Rekor pribadi terbaru! 🔥",
+    role: "Aktivis Komunitas",
+    mission: "Melakukan penebusan 400 poin hari ini dengan memungut sampah di pantai! 🔥",
     badge: "Rekor Harian",
     badgeColor: "#f97316",
     time: "2 menit lalu",
@@ -32,8 +32,8 @@ const ACHIEVEMENTS: Achievement[] = [
     id: 2,
     user: "Bilal Ahmed",
     avatar: "BA",
-    role: "IT Manager",
-    mission: "Tidak berbuat dosa keuangan selama 30 hari berturut-turut. Konsisten!",
+    role: "Spesialis Konservasi",
+    mission: "Konsisten 30 hari tanpa sedotan dan kantong plastik sekali pakai!",
     badge: "Streak 30 Hari",
     badgeColor: "#6366f1",
     time: "8 menit lalu",
@@ -43,8 +43,8 @@ const ACHIEVEMENTS: Achievement[] = [
     id: 3,
     user: "Aliza Khan",
     avatar: "AK",
-    role: "Business Analyst",
-    mission: "Berhasil menabung 1 juta bulan ini tanpa melebihi anggaran.",
+    role: "Relawan Lingkungan",
+    mission: "Berhasil mengolah 15kg sampah organik dapur menjadi kompos subur.",
     badge: "Misi Selesai",
     badgeColor: "#22c55e",
     time: "15 menit lalu",
@@ -54,9 +54,9 @@ const ACHIEVEMENTS: Achievement[] = [
     id: 4,
     user: "Omar Raza",
     avatar: "OR",
-    role: "CEO",
-    mission: "Menyelesaikan misi 'Zero Hutang' dengan melunasi cicilan terakhir.",
-    badge: "Bebas Hutang",
+    role: "Koordinator Gerakan",
+    mission: "Menyelesaikan misi 'Bebas Emisi' dengan bersepeda ke tempat kerja selama 2 minggu.",
+    badge: "Pahlawan Hijau",
     badgeColor: "#ec4899",
     time: "22 menit lalu",
     points: 1000,
@@ -65,9 +65,9 @@ const ACHIEVEMENTS: Achievement[] = [
     id: 5,
     user: "Briana Patton",
     avatar: "BP",
-    role: "Operations Manager",
-    mission: "Investasi otomatis berjalan sempurna selama 7 minggu tanpa gangguan.",
-    badge: "Auto Invest",
+    role: "Penggiat Daur Ulang",
+    mission: "Bank sampah lingkungan berhasil mengumpulkan 80kg plastik daur ulang.",
+    badge: "Daur Ulang",
     badgeColor: "#818cf8",
     time: "31 menit lalu",
     points: 250,
@@ -76,9 +76,9 @@ const ACHIEVEMENTS: Achievement[] = [
     id: 6,
     user: "Farhan Siddiqui",
     avatar: "FS",
-    role: "Marketing Director",
-    mission: "Penebusan 250k reward points untuk cashback. Dipakai bijak!",
-    badge: "Smart Redeem",
+    role: "Duta Pohon",
+    mission: "Menukar 250 poin karma untuk penanaman 5 bibit mangrove di pesisir.",
+    badge: "Tebus Cerdas",
     badgeColor: "#f59e0b",
     time: "45 menit lalu",
     points: 250,
@@ -87,9 +87,9 @@ const ACHIEVEMENTS: Achievement[] = [
     id: 7,
     user: "Sana Sheikh",
     avatar: "SS",
-    role: "Sales Manager",
-    mission: "Dana darurat 6 bulan akhirnya tercapai setelah 11 bulan menabung.",
-    badge: "Dana Darurat",
+    role: "Penyuluh Kehutanan",
+    mission: "Target adopsi 20 bibit pohon lokal akhirnya tercapai bulan ini!",
+    badge: "Adopsi Pohon",
     badgeColor: "#14b8a6",
     time: "1 jam lalu",
     points: 600,
@@ -98,9 +98,9 @@ const ACHIEVEMENTS: Achievement[] = [
     id: 8,
     user: "Zainab Hussain",
     avatar: "ZH",
-    role: "Project Manager",
-    mission: "Tidak ada pengeluaran impulsif selama 2 minggu. Disiplin total.",
-    badge: "Disiplin",
+    role: "Penghemat Energi",
+    mission: "Hemat listrik 35% bulan ini dengan memanfaatkan ventilasi alami dan mematikan AC.",
+    badge: "Hemat Energi",
     badgeColor: "#8b5cf6",
     time: "1 jam lalu",
     points: 200,
@@ -109,9 +109,9 @@ const ACHIEVEMENTS: Achievement[] = [
     id: 9,
     user: "Hassan Ali",
     avatar: "HA",
-    role: "E-commerce Manager",
-    mission: "Misi tabungan liburan tercapai 3 bulan lebih cepat dari target.",
-    badge: "Target Tercapai",
+    role: "Penggerak Pemuda",
+    mission: "Aksi bersih aliran sungai sukses melibatkan 50 warga sekitar.",
+    badge: "Aksi Kolektif",
     badgeColor: "#06b6d4",
     time: "2 jam lalu",
     points: 350,
@@ -120,9 +120,9 @@ const ACHIEVEMENTS: Achievement[] = [
     id: 10,
     user: "Rina Dewi",
     avatar: "RD",
-    role: "Financial Analyst",
-    mission: "Laporan bulanan selesai dengan surplus 15% dari estimasi awal.",
-    badge: "Surplus",
+    role: "Analis Lingkungan",
+    mission: "Audit jejak karbon pribadi turun 20% dibandingkan bulan sebelumnya.",
+    badge: "Karbon Rendah",
     badgeColor: "#84cc16",
     time: "2 jam lalu",
     points: 175,
@@ -131,9 +131,9 @@ const ACHIEVEMENTS: Achievement[] = [
     id: 11,
     user: "Kevin Santoso",
     avatar: "KS",
-    role: "Freelancer",
-    mission: "Pertama kali menebus reward di atas 100k dalam satu hari. Milestone!",
-    badge: "Milestone",
+    role: "Pecinta Alam",
+    mission: "Pertama kali menuntaskan tantangan 'Zero Waste' selama satu pekan penuh!",
+    badge: "Pencapaian Baru",
     badgeColor: "#f97316",
     time: "3 jam lalu",
     points: 100,
@@ -142,9 +142,9 @@ const ACHIEVEMENTS: Achievement[] = [
     id: 12,
     user: "Maya Putri",
     avatar: "MP",
-    role: "Content Creator",
-    mission: "Berhasil melewati bulan tanpa utang kartu kredit untuk pertama kalinya.",
-    badge: "Pertama Kali",
+    role: "Kreator Peduli Bumi",
+    mission: "Mengajak 100 pengikut media sosial mulai membawa wadah makan dan tumbler sendiri.",
+    badge: "Inspirasi Hijau",
     badgeColor: "#e11d48",
     time: "3 jam lalu",
     points: 450,
@@ -166,12 +166,12 @@ function AchievementCard({ item, index }: { item: Achievement; index: number }) 
   return (
     <div
       style={{
-        background: "#fff",
+        background: "#f8f6ea",
         borderRadius: 18,
         padding: "18px 20px",
-        border: "1px solid rgba(226,232,240,0.8)",
-        boxShadow: "0 4px 20px rgba(15,23,42,0.06)",
-        marginBottom: 12,
+        border: "2px solid #4e9b7c",
+        boxShadow: "0 5px 0 #34735a, 0 10px 24px rgba(32,48,40,0.08)",
+        marginBottom: 16,
         width: "100%",
       }}
     >
@@ -181,8 +181,8 @@ function AchievementCard({ item, index }: { item: Achievement; index: number }) 
           display: "inline-flex",
           alignItems: "center",
           gap: 5,
-          background: `${item.badgeColor}14`,
-          border: `1px solid ${item.badgeColor}30`,
+          background: "#dcf2eb",
+          border: `1.5px solid ${item.badgeColor}`,
           borderRadius: 999,
           padding: "3px 10px",
           marginBottom: 10,
@@ -200,9 +200,10 @@ function AchievementCard({ item, index }: { item: Achievement; index: number }) 
         <span
           style={{
             fontSize: 10,
-            fontWeight: 700,
+            fontWeight: 800,
             color: item.badgeColor,
-            letterSpacing: "0.2px",
+            fontFamily: "var(--font-mono, 'Space Mono', monospace)",
+            letterSpacing: "0.5px",
           }}
         >
           {item.badge}
@@ -214,9 +215,10 @@ function AchievementCard({ item, index }: { item: Achievement; index: number }) 
         style={{
           fontSize: 13,
           lineHeight: 1.6,
-          color: "#334155",
+          color: "#203028",
           fontStyle: "italic",
           margin: "0 0 14px",
+          fontWeight: 500,
         }}
       >
         "{item.mission}"
@@ -244,10 +246,10 @@ function AchievementCard({ item, index }: { item: Achievement; index: number }) 
             {item.avatar}
           </div>
           <div>
-            <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>
+            <div style={{ fontSize: 13, fontWeight: 800, color: "#203028" }}>
               {item.user}
             </div>
-            <div style={{ fontSize: 11, color: "#6366f1", fontWeight: 600 }}>
+            <div style={{ fontSize: 11, color: "#385244", fontWeight: 600 }}>
               {item.role}
             </div>
           </div>
@@ -258,13 +260,14 @@ function AchievementCard({ item, index }: { item: Achievement; index: number }) 
           <div
             style={{
               fontSize: 13,
-              fontWeight: 800,
-              color: "#22c55e",
+              fontWeight: 900,
+              color: "#24634c",
+              fontFamily: "var(--font-mono, 'Space Mono', monospace)",
             }}
           >
-            +{item.points.toLocaleString()} pts
+            +{item.points.toLocaleString()} poin
           </div>
-          <div style={{ fontSize: 10, color: "#94a3b8", marginTop: 2 }}>
+          <div style={{ fontSize: 10, color: "#405c4d", marginTop: 2, fontWeight: 600, fontFamily: "var(--font-mono, 'Space Mono', monospace)" }}>
             {item.time}
           </div>
         </div>
@@ -277,7 +280,7 @@ function AchievementCard({ item, index }: { item: Achievement; index: number }) 
 
 function ScrollColumn({
   items,
-  speed = 40,
+  speed = 14,
   reversed = false,
 }: {
   items: Achievement[];
@@ -321,6 +324,8 @@ function ScrollColumn({
       style={{ overflow: "hidden", flex: 1, minWidth: 0 }}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
+      onTouchStart={() => setPaused(true)}
+      onTouchEnd={() => setPaused(false)}
     >
       <div ref={colRef} style={{ willChange: "transform" }}>
         {doubled.map((item, i) => (
@@ -341,11 +346,10 @@ export default function MissionFeed() {
 
   return (
     <div
+      className="w-full py-8 sm:py-12 md:py-16 px-4 sm:px-6 md:px-[10%]"
       style={{
-        width: "100%",
-        fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
-        background: "#f8fafc",
-        padding: "64px 20px",
+        fontFamily: "var(--font-body, system-ui, sans-serif)",
+        background: "#d2ebde",
       }}
     >
       {/* Header */}
@@ -355,62 +359,64 @@ export default function MissionFeed() {
             display: "inline-flex",
             alignItems: "center",
             gap: 6,
-            background: "#fff",
-            border: "1px solid #e0e7ff",
+            background: "#f8f6ea",
+            border: "2px solid #4e9b7c",
             borderRadius: 999,
-            padding: "5px 14px",
-            fontSize: 11,
-            fontWeight: 700,
-            color: "#6366f1",
-            letterSpacing: "0.5px",
-            marginBottom: 20,
+            padding: "6px 16px",
+            fontSize: 10,
+            fontWeight: 900,
+            color: "#24634c",
+            letterSpacing: "1.2px",
+            boxShadow: "0 3px 0 #34735a",
+            marginBottom: 16,
           }}
         >
           <span
             style={{
-              width: 6,
-              height: 6,
+              width: 7,
+              height: 7,
               borderRadius: "50%",
-              background: "#22c55e",
+              background: "#4e9b7c",
               display: "inline-block",
-              boxShadow: "0 0 0 2px #dcfce7",
+              boxShadow: "0 0 0 2px #dcf2eb",
               animation: "livePulse 2s ease-in-out infinite",
             }}
           />
-          Live Pencapaian
+          LIVE PENCAPAIAN KOMUNITAS
         </div>
 
         <h2
+          className="font-display"
           style={{
-            fontSize: "clamp(28px, 5vw, 44px)",
-            fontWeight: 800,
-            color: "#0f172a",
+            fontSize: "clamp(28px, 4.5vw, 48px)",
+            color: "#203028",
             margin: "0 0 14px",
-            letterSpacing: "-0.8px",
             lineHeight: 1.15,
+            textTransform: "uppercase",
           }}
         >
-          Ribuan misi diselesaikan
-          <br />setiap harinya.
+          RIBUAN PENEBUSAN DISELESAIKAN
+          <br /><span style={{ color: "#4e9b7c" }}>SETIAP HARINYA.</span>
         </h2>
 
         <p
           style={{
-            fontSize: 15,
-            color: "#64748b",
-            maxWidth: 460,
+            fontSize: 16,
+            color: "#385244",
+            maxWidth: 480,
             margin: "0 auto",
-            lineHeight: 1.7,
+            lineHeight: 1.65,
+            fontWeight: 500,
           }}
         >
-          Lihat pencapaian nyata dari pengguna CashMind — penebusan, rekor, dan misi keuangan yang berhasil ditaklukkan.
+          Lihat aksi nyata penebusan dosa dan misi lingkungan yang berhasil diselesaikan oleh para penggiat Karma Bumi.
         </p>
       </div>
 
       {/* Columns */}
       <div
         style={{
-          maxWidth: 1060,
+          maxWidth: "100%",
           margin: "0 auto",
           position: "relative",
         }}
@@ -423,7 +429,7 @@ export default function MissionFeed() {
             left: 0,
             right: 0,
             height: 80,
-            background: "linear-gradient(to bottom, #f8fafc, transparent)",
+            background: "linear-gradient(to bottom, #d2ebde, transparent)",
             zIndex: 10,
             pointerEvents: "none",
           }}
@@ -436,32 +442,36 @@ export default function MissionFeed() {
             left: 0,
             right: 0,
             height: 80,
-            background: "linear-gradient(to top, #f8fafc, transparent)",
+            background: "linear-gradient(to top, #d2ebde, transparent)",
             zIndex: 10,
             pointerEvents: "none",
           }}
         />
 
         <div
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
           style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(3, 1fr)",
-            gap: 16,
             height: 580,
             overflow: "hidden",
           }}
         >
-          <ScrollColumn items={col1} speed={38} reversed={false} />
-          <ScrollColumn items={col2} speed={50} reversed={true} />
-          <ScrollColumn items={col3} speed={43} reversed={false} />
+          <div className="h-full overflow-hidden flex flex-col">
+            <ScrollColumn items={col1} speed={14} reversed={false} />
+          </div>
+          <div className="hidden md:flex h-full overflow-hidden flex-col">
+            <ScrollColumn items={col2} speed={18} reversed={true} />
+          </div>
+          <div className="hidden lg:flex h-full overflow-hidden flex-col">
+            <ScrollColumn items={col3} speed={15} reversed={false} />
+          </div>
         </div>
       </div>
 
       {/* Keyframes */}
       <style>{`
         @keyframes livePulse {
-          0%, 100% { box-shadow: 0 0 0 2px #dcfce7; }
-          50%       { box-shadow: 0 0 0 4px #bbf7d0; }
+          0%, 100% { box-shadow: 0 0 0 2px #dcf2eb; }
+          50%       { box-shadow: 0 0 0 4px #82c3aa; }
         }
       `}</style>
     </div>

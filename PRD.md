@@ -1,405 +1,823 @@
 # PRD — Karma Bumi
+## The Eco-Confession Engine
 
-## 1. Ringkasan Produk
+---
 
-Karma Bumi adalah pengalaman web interaktif yang membantu pengguna memahami dampak lingkungan dari kebiasaan sehari-hari melalui metafora timbangan karma.
+## 1. Product Overview
 
-Pengguna diajak untuk:
+**Karma Bumi** adalah aplikasi gamifikasi bertema lingkungan yang mengajak pengguna mengakui kebiasaan atau tindakan yang berdampak buruk terhadap lingkungan melalui sistem:
 
-1. Mengakui kebiasaan yang berdampak buruk bagi lingkungan.
-2. Menimbang dampak tersebut melalui interactive karma scale.
-3. Melihat penilaian atau tingkat environmental karma.
-4. Menyeimbangkan dampak dengan tindakan positif.
-5. Memilih misi penebusan yang dapat dilakukan di dunia nyata.
+**Confession → Karma → Redemption → Quest → Tree Progression**
 
-Produk menggunakan gaya visual dark eco-tech dengan aksen hijau, animasi ringan, ilustrasi timbangan, dan bahasa yang sedikit provokatif tetapi tidak menghakimi.
+Pengguna tidak hanya mendapatkan skor, tetapi diarahkan untuk melakukan tindakan positif melalui sistem **Redeem & Quest**. Setiap quest yang berhasil diselesaikan akan berkontribusi terhadap pertumbuhan pohon virtual pengguna.
 
-## 2. Masalah
+### Core Concept
 
-Informasi tentang dampak lingkungan sering disampaikan sebagai ceramah, angka, atau daftar larangan. Format tersebut mudah diabaikan dan tidak selalu membuat pengguna merasa terlibat.
+> **Akui dosamu → Tebus karmamu → Lakukan aksimu → Tumbuhkan bumimu.**
 
-Karma Bumi mencoba mengubah edukasi lingkungan menjadi pengalaman personal dan interaktif. Pengguna tidak hanya membaca dampak, tetapi memasukkan kebiasaannya, melihat bobotnya, lalu mendapat langkah konkret untuk memperbaikinya.
+---
 
-## 3. Tujuan Produk
+## 2. Product Goals
 
-### Tujuan utama
+Karma Bumi dirancang untuk:
 
-Membuat pengguna memahami bahwa kebiasaan sehari-hari memiliki konsekuensi lingkungan dan mendorong mereka mengambil setidaknya satu tindakan perbaikan.
+1. Membuat pengguna lebih sadar terhadap kebiasaan buruk terhadap lingkungan.
+2. Mengubah aktivitas refleksi lingkungan menjadi pengalaman yang interaktif dan menyenangkan.
+3. Memberikan konsekuensi gamifikasi melalui Karma Score.
+4. Mendorong pengguna melakukan aksi positif melalui sistem Quest.
+5. Memberikan motivasi berkelanjutan melalui Tree Progress dan Achievement.
+6. Menciptakan pengalaman sosial melalui Confession Wall.
 
-### Tujuan MVP
+---
 
-- Pengguna memahami konsep Karma Bumi dalam beberapa detik pertama.
-- Pengguna dapat memasukkan atau memilih kebiasaan lingkungan.
-- Pengguna dapat menyeret kebiasaan ke sisi timbangan yang sesuai.
-- Sistem menampilkan total karma dan status keseimbangan.
-- Pengguna dapat melihat penjelasan singkat untuk setiap kebiasaan.
-- Pengguna dapat memilih misi redeem setelah melihat hasil penimbangan.
-- Pengalaman tetap dapat digunakan di desktop dan mobile.
+## 3. Target Experience
 
-### Bukan tujuan MVP
+Pengalaman yang ingin dibangun:
 
-- Autentikasi pengguna.
-- Sinkronisasi akun lintas perangkat.
-- Kalkulasi emisi yang bersifat ilmiah atau tersertifikasi.
-- Integrasi pembayaran.
-- Upload bukti ke server.
-- Komunitas real-time.
-- Dashboard historis pengguna.
+- Playful
+- Interactive
+- Eco-conscious
+- Non-judgmental
+- Gamified
+- Visually engaging
+- Easy to understand
 
-## 4. Target Pengguna
+Karma Bumi tidak dibuat sebagai aplikasi yang menghakimi pengguna.
 
-### Primary user
+Konsep **"We Don't Judge"** menjadi salah satu identitas utama produk.
 
-Pengguna internet usia 16–35 tahun yang peduli pada isu lingkungan, tetapi lebih tertarik pada pengalaman visual dan interaktif daripada materi edukasi panjang.
+---
 
-### Secondary user
+## 4. Core Gameplay Loop
 
-- Pelajar atau mahasiswa yang membutuhkan cara ringan untuk mempelajari dampak kebiasaan.
-- Komunitas lingkungan yang membutuhkan media kampanye.
-- Brand atau organisasi yang ingin membuat aktivasi environmental awareness.
-
-### Kebutuhan pengguna
-
-- Memahami dampak tanpa membaca penjelasan panjang.
-- Mendapat feedback yang langsung dan mudah dipahami.
-- Tidak merasa dipermalukan karena kebiasaan buruk.
-- Mendapat tindakan perbaikan yang jelas dan realistis.
-- Bisa menggunakan pengalaman tanpa harus membuat akun.
-
-## 5. Positioning dan Prinsip Pengalaman
-
-Karma Bumi bukan kalkulator emisi formal. Produk ini adalah interactive awareness experience yang menggunakan karma sebagai bahasa visual dan emosional.
-
-Prinsip pengalaman:
-
-- **Playful accountability:** pengguna diajak bercermin tanpa dipermalukan.
-- **Immediate feedback:** setiap pilihan langsung memengaruhi timbangan atau skor.
-- **Concrete redemption:** hasil akhir selalu diarahkan ke tindakan nyata.
-- **Anonymous by default:** tidak membutuhkan data pribadi untuk mencoba.
-- **Short but memorable:** satu sesi idealnya selesai dalam 2–5 menit.
-
-## 6. User Journey
-
-### Journey utama
-
-1. Pengguna membuka halaman dan melihat headline tentang beratnya environmental karma.
-2. Pengguna melihat timbangan dengan kartu kebiasaan di kedua sisi.
-3. Pengguna memilih kartu kebiasaan seperti mandi lama, AC seharian, sampah makanan, atau penggunaan plastik.
-4. Pengguna menyeret kartu ke sisi `SIN` atau `EARTH DEED`.
-5. Timbangan bergerak mengikuti total karma dari kedua sisi.
-6. Pengguna dapat mengklik orb atau kartu untuk melihat detail dampak.
-7. HUD menampilkan status seperti `IN BALANCE`, `SINS OUTWEIGH`, atau `FULLY REDEEMED`.
-8. Pengguna melanjutkan ke bagian penjelasan dan tutorial.
-9. Pengguna memilih satu misi redeem.
-10. Pengguna mendapat call to action untuk memulai tindakan nyata.
-
-### Journey alternatif
-
-- Pengguna membaca bagian `ABOUT` tanpa berinteraksi dengan timbangan.
-- Pengguna membuka menu navigasi mobile dan melompat ke section tertentu.
-- Pengguna memilih orb yang sudah diletakkan di plate untuk membaca detail.
-- Pengguna melakukan reset dan mencoba kombinasi kebiasaan lain.
-
-## 7. Struktur Halaman
-
-### 7.1 Navigation
-
-Isi:
-
-- Logo Karma Bumi dengan ikon timbangan.
-- Link ke Cara Kerja.
-- Link ke Komunitas atau section sosial di masa depan.
-- Link ke Tentang.
-- CTA `Mulai Mengaku`.
-- Menu collapse untuk mobile.
-
-Kebutuhan teknis:
-
-- Semua anchor harus menuju section yang benar.
-- Logo harus kembali ke bagian paling atas.
-- Menu mobile harus dapat dibuka dan ditutup dengan keyboard.
-- Navigasi harus memiliki focus state yang jelas.
-
-### 7.2 Hero
-
-Isi:
-
-- Eyebrow: `ENVIRONMENTAL KARMA ENGINE — V.01`.
-- Headline: `HOW HEAVY IS YOUR ENVIRONMENTAL KARMA?`.
-- Penjelasan singkat mengenai kebiasaan dan dampaknya.
-- CTA utama untuk mulai mengaku.
-- CTA sekunder untuk melihat cara kerja.
-- Interactive karma scale sebagai visual utama.
-
-Success signal:
-
-Pengguna memahami bahwa halaman ini adalah pengalaman interaktif untuk mengevaluasi kebiasaan lingkungan, bukan artikel biasa.
-
-### 7.3 Interactive Karma Scale
-
-Komponen utama harus menyediakan:
-
-- Dua sisi: `SIN` dan `EARTH DEED`.
-- Kartu kebiasaan yang dapat di-drag.
-- Plate yang menerima kartu.
-- Animasi tilt berdasarkan perbedaan nilai.
-- Orb yang muncul setelah kartu diletakkan.
-- Palette tray untuk orb yang dipindahkan dari plate.
-- Modal detail ketika orb diklik.
-- HUD untuk total poin dan verdict.
-- Tombol reset.
-
-Contoh data awal:
-
-| Kategori | Item | Karma |
-|---|---|---:|
-| Sin | 40 min shower | 15 |
-| Sin | AC on 24h | 30 |
-| Sin | Food waste | 20 |
-| Sin | Plastic bag | 8 |
-| Sin | Long drive | 25 |
-| Earth deed | Plant a tree | 18 |
-| Earth deed | Bike to work | 12 |
-| Earth deed | Solar panel | 30 |
-| Earth deed | No meat day | 10 |
-
-Aturan:
-
-- Setiap kartu hanya dapat ditempatkan satu kali sampai reset.
-- Poin sisi `SIN` menambah beban negatif.
-- Poin sisi `EARTH DEED` menambah penyeimbang.
-- Tilt dibatasi agar visual tetap terbaca.
-- Pengguna dapat melihat detail item sebelum atau sesudah meletakkannya.
-- Drag harus memiliki fallback klik atau keyboard untuk perangkat tanpa pointer.
-
-### 7.4 About / Scroll Fill
-
-Bagian ini menjelaskan ide Karma Bumi secara singkat menggunakan animasi teks yang terisi mengikuti scroll.
-
-Copy harus konsisten dengan produk Karma Bumi dan tidak menggunakan copy sisa produk lain seperti CashMind.
-
-### 7.5 Forest Parallax
-
-Bagian ini memperkuat asosiasi dengan alam melalui scene hutan berlapis.
-
-Kebutuhan:
-
-- Layer jauh bergerak lebih lambat daripada layer dekat.
-- Scene tidak menghalangi teks utama.
-- Asset harus aman saat production build.
-- Animasi dihentikan atau dikurangi ketika `prefers-reduced-motion` aktif.
-- Gambar dekoratif harus memiliki alt kosong atau alt deskriptif sesuai konteks.
-
-### 7.6 How It Works
-
-Tutorial terdiri dari empat tahap:
-
-1. `CONFESS` — akui kebiasaan.
-2. `WEIGH` — lihat bobot dampaknya.
-3. `JUDGE` — baca tingkat environmental karma.
-4. `REDEEM` — pilih tindakan penebusan.
-
-Kebutuhan:
-
-- Pengguna dapat berpindah tahap secara manual.
-- Tahap berjalan otomatis dengan progress indicator.
-- Pengguna dapat memahami tahap aktif tanpa bergantung pada warna saja.
-- Animasi tidak boleh mengganggu pembacaan konten.
-
-### 7.7 Final CTA
-
-Final section mengajak pengguna memulai perjalanan karmanya.
-
-Isi:
-
-- Headline yang mengikat kembali tema pengakuan dan penebusan.
-- CTA utama.
-- Social proof hanya boleh digunakan jika angkanya benar-benar didukung sumber atau data aktual.
-- Tombol bantuan harus memiliki fungsi yang jelas atau dihapus dari MVP.
-
-## 8. Functional Requirements
-
-### FR-01 — Page loading
-
-Halaman harus dapat dimuat melalui Vite development server dan production build tanpa error TypeScript.
-
-### FR-02 — Navigation
-
-Semua link navigasi dan CTA harus mengarah ke section yang tersedia.
-
-### FR-03 — Scale interaction
-
-Pengguna dapat memindahkan kartu ke plate menggunakan mouse dan touch.
-
-### FR-04 — Score calculation
-
-Sistem menghitung total poin untuk `SIN` dan `EARTH DEED` secara real-time.
-
-### FR-05 — Tilt feedback
-
-Sudut timbangan berubah berdasarkan selisih total poin kedua sisi.
-
-### FR-06 — Detail item
-
-Pengguna dapat membuka modal berisi nama, nilai karma, dan detail dampak item.
-
-### FR-07 — Reset
-
-Pengguna dapat mengembalikan timbangan ke kondisi awal tanpa reload halaman.
-
-### FR-08 — Tutorial
-
-Pengguna dapat memilih tahap tutorial dan melihat visual serta deskripsi yang sesuai.
-
-### FR-09 — Responsive layout
-
-Konten utama harus tetap terbaca pada lebar mobile, tablet, dan desktop.
-
-### FR-10 — Reduced motion
-
-Animasi dekoratif dan interaktif harus dikurangi ketika sistem pengguna meminta reduced motion.
-
-## 9. Non-Functional Requirements
-
-### Performance
-
-- Tidak ada animation loop yang terus aktif ketika tidak diperlukan.
-- Update posisi dan tilt menggunakan `requestAnimationFrame` secara terkontrol.
-- Asset gambar dan font tidak dimuat berulang kali.
-- Interaksi utama tetap responsif pada perangkat mobile kelas menengah.
-
-### Accessibility
-
-- Semua button memiliki accessible name.
-- Semua kontrol dapat digunakan dengan keyboard.
-- Focus state terlihat jelas.
-- Kontras teks memenuhi standar WCAG AA untuk teks utama.
-- Informasi penting tidak disampaikan melalui warna saja.
-- Modal dapat ditutup dengan tombol Escape dan mengatur focus dengan benar.
-
-### Reliability
-
-- Production build harus berhasil.
-- Asset harus tersedia setelah `vite build`.
-- Tidak ada anchor yang menunjuk ke ID yang tidak ada.
-- Tidak ada error runtime ketika pengguna melakukan reset atau drag cepat.
-
-### Browser support
-
-Target utama:
-
-- Chrome dan Edge versi terbaru.
-- Safari versi terbaru.
-- Firefox versi terbaru.
-- Mobile Chrome dan Safari.
-
-## 10. Data dan Model Karma
-
-Versi MVP menggunakan data statis di frontend.
-
-Setiap item memiliki:
-
-```ts
-interface KarmaItem {
-  id: string;
-  label: string;
-  karma: number;
-  detail: string;
-  category: "sin" | "earth";
-}
+```text
+Confession
+    ↓
+Karma Added
+    ↓
+Redeem
+    ↓
+Spin
+    ↓
+Quest
+    ↓
+Complete Quest
+    ↓
+Tree Progress
+    ↓
+Tree Achievement
 ```
 
-Catatan penting:
+### Confession
+User mengakui tindakan atau kebiasaan buruk terhadap lingkungan.
 
-- Nilai karma adalah skor pengalaman, bukan klaim pengukuran emisi presisi.
-- Copy dampak harus ditinjau ulang agar angka tidak menyesatkan.
-- Setiap klaim faktual sebaiknya memiliki sumber internal untuk proses editorial.
+### Karma
+Confession memberikan tambahan nilai pada timbangan Karma.
 
-## 11. Success Metrics
+### Redeem
+User menebus dosa yang telah dikumpulkan.
 
-### MVP metrics
+### Spin
+User melakukan spin untuk menentukan Quest.
 
-- Persentase pengguna yang menekan CTA utama.
-- Persentase pengguna yang menaruh minimal satu kartu ke timbangan.
-- Rata-rata jumlah kartu yang digunakan per sesi.
-- Persentase pengguna yang mencapai bagian redeem.
-- Persentase pengguna yang memilih satu misi redeem.
-- Completion rate pada mobile dan desktop.
-- Error rate ketika drag, reset, dan modal digunakan.
+### Quest
+User mendapatkan aksi positif yang harus dilakukan.
 
-### Target awal yang dapat diuji
+### Tree Progress
+Quest yang berhasil diselesaikan meningkatkan progress pohon.
 
-- Minimal 60% pengguna hero melihat atau mencoba timbangan.
-- Minimal 40% pengguna memasukkan setidaknya satu item.
-- Minimal 25% pengguna mencapai bagian redeem.
-- Tidak ada error build atau error runtime pada alur utama.
+### Achievement
+Pohon yang telah selesai akan disimpan sebagai achievement.
 
-Angka tersebut adalah hipotesis awal dan harus disesuaikan setelah analytics tersedia.
+---
 
-## 12. Scope Prioritas
+# 5. Page Structure
 
-### P0 — Wajib sebelum demo atau deploy
+Karma Bumi terdiri dari:
 
-- Perbaiki seluruh error TypeScript di `BalanceScaleHero`.
-- Pastikan `npm run build` berhasil.
-- Pastikan semua anchor navigation bekerja.
-- Pastikan asset forest bekerja setelah production build.
-- Ubah copy `CashMind` menjadi copy Karma Bumi.
-- Pastikan drag/drop tidak crash pada mouse, touch, dan reset.
+1. Landing Page
+2. Login / Register
+3. Home Page
+4. Redeem Page
+5. Tree Page
+6. Profile Page
 
-### P1 — Wajib untuk MVP yang layak dipakai
+---
 
-- Tambahkan keyboard fallback untuk item interaktif.
-- Tambahkan modal accessibility dan Escape handling.
-- Tambahkan `prefers-reduced-motion`.
-- Rapikan CSS yang tidak digunakan dan satukan sumber token global.
-- Tambahkan analytics event dasar.
-- Tambahkan validasi responsive pada viewport mobile.
+# 6. Landing Page
 
-### P2 — Pengembangan berikutnya
+Landing Page berfungsi sebagai halaman pengenalan konsep Karma Bumi sebelum user masuk ke aplikasi.
 
-- Penyimpanan hasil sesi secara lokal.
-- Shareable karma result.
-- Misi redeem yang dipersonalisasi.
-- Community leaderboard atau aggregate impact.
-- Akun pengguna dan histori.
-- Backend untuk menyimpan proof atau progres.
+## 6.1 Navbar — Before Login
 
-## 13. Acceptance Criteria
+Navbar sebelum user melakukan login.
 
-Produk dianggap siap untuk MVP jika:
+Elemen utama:
 
-- `npm run build` selesai tanpa error.
-- `npm run lint` tidak menghasilkan warning baru yang berkaitan dengan perubahan.
-- Hero menampilkan headline, CTA, dan timbangan dengan benar.
-- Pengguna dapat memilih atau menyeret kartu ke kedua plate.
-- Nilai karma dan tilt berubah sesuai item yang dipilih.
-- Modal detail dapat dibuka dan ditutup.
-- Reset menghapus seluruh item dan mengembalikan nilai ke kondisi awal.
-- Navigasi desktop dan mobile menuju section yang benar.
-- Layout tidak overflow secara horizontal pada viewport mobile.
-- Forest asset tampil pada development dan production build.
-- Reduced motion tetap menyisakan konten dan fungsi utama.
-- Tidak ada copy `CashMind` yang tersisa di pengalaman Karma Bumi.
+- Karma Bumi Logo
+- Navigation
+- Login
+- Register / CTA
 
-## 14. Risiko dan Mitigasi
+## 6.2 Hero Section
 
-| Risiko | Dampak | Mitigasi |
-|---|---|---|
-| Drag interaction sulit di mobile | Pengguna tidak menyelesaikan journey | Sediakan tap/select fallback dan tombol aksi alternatif |
-| Terlalu banyak animasi | Performa buruk | Batasi RAF, pause saat offscreen, dukung reduced motion |
-| Klaim dampak lingkungan tidak akurat | Hilangnya kepercayaan | Review sumber dan gunakan framing sebagai skor pengalaman |
-| Tone terasa menghakimi | Pengguna menolak produk | Gunakan humor ringan dan selalu berikan tindakan redeem |
-| Asset gagal di production | Section visual rusak | Gunakan import asset Vite dan uji `vite preview` |
-| Navigation tidak terhubung | Journey terputus | Tambahkan ID section dan smoke test anchor |
+Hero menjadi pengenalan utama terhadap Karma Bumi.
 
-## 15. Open Questions
+Tujuan:
 
-- Apakah Karma Bumi ditujukan sebagai campaign microsite, produk edukasi, atau aplikasi jangka panjang?
-- Apakah istilah `karma` akan dipertahankan untuk semua audiens dan pasar?
-- Apakah pengguna perlu login untuk menyimpan misi redeem?
-- Dari mana sumber angka dampak setiap item?
-- Apakah komunitas akan benar-benar tersedia pada MVP atau hanya placeholder navigasi?
-- Apakah social proof `24.182 pendosa` merupakan data nyata atau hanya placeholder visual?
-- Apakah pengguna dapat menambahkan kebiasaan custom?
-- Apakah hasil akhir perlu dapat dibagikan ke media sosial?
+- Menjelaskan konsep secara singkat.
+- Menarik perhatian pengguna.
+- Mengarahkan pengguna untuk mencoba Karma Bumi.
+
+## 6.3 Parallax Text Section
+
+Section menggunakan efek **parallax text** untuk memberikan transisi visual yang lebih dinamis ketika user melakukan scrolling.
+
+Fokus:
+
+- Storytelling
+- Environmental messaging
+- Visual movement
+
+## 6.4 Scroll Expand Section
+
+Section menggunakan mekanisme **scroll-driven expansion**.
+
+Elemen visual akan berkembang atau berubah berdasarkan posisi scroll pengguna.
+
+Tujuan:
+
+- Memberikan pengalaman eksploratif.
+- Membuat transisi antar-section lebih engaging.
+- Memperkuat storytelling visual.
+
+## 6.5 We Don't Judge Section
+
+Section yang memperkenalkan filosofi:
+
+> **We Don't Judge.**
+
+User tidak dibuat merasa bersalah secara negatif ketika melakukan confession.
+
+Tujuan:
+
+- Membuat confession terasa aman.
+- Memberikan pendekatan humor/playful.
+- Menjelaskan bahwa sistem membantu user mengenali kebiasaan buruknya.
+
+## 6.6 KarmaActionWheel Section
+
+Menampilkan konsep hubungan antara:
+
+**Karma → Action → Impact**
+
+Section memperkenalkan mekanisme utama gamifikasi Karma Bumi melalui visual wheel atau interaction yang merepresentasikan aksi pengguna.
+
+## 6.7 Tutor Section
+
+Section tutorial yang menjelaskan bagaimana Karma Bumi bekerja.
+
+Contoh tahapan:
+
+```text
+1. Confess
+2. Redeem
+3. Spin
+4. Complete Quest
+5. Grow Your Tree
+```
+
+## 6.8 CTA Section
+
+CTA menjadi penghubung dari Landing Page menuju aplikasi.
+
+```text
+CTA
+ ↓
+Login / Register
+ ↓
+Home
+```
+
+## 6.9 Footer
+
+Footer berisi informasi umum Karma Bumi dan navigasi tambahan.
+
+---
+
+# 7. Login / Register
+
+Halaman Login dan Register **sudah memiliki basecode**.
+
+Requirements:
+
+- Mempertahankan base functionality yang sudah ada.
+- Tidak melakukan redesign besar jika tidak diperlukan.
+- Setelah authentication berhasil → user diarahkan ke **Home Page**.
+
+---
+
+# 8. Home Page
+
+Home merupakan halaman utama setelah user berhasil login.
+
+Tujuan utama Home:
+
+- Melakukan confession.
+- Melihat perkembangan Karma.
+- Melihat confession pengguna lain.
+- Menjadi pusat aktivitas utama user.
+
+## 8.1 Navbar — After Login
+
+Navbar setelah user login sudah tersedia.
+
+Untuk **desktop**, dilakukan modifikasi:
+
+### User Dropdown
+
+Menu `Settings` dan `Logout` dipindahkan ke dropdown pada nama/profile user.
+
+Struktur:
+
+```text
+User
+ ↓
+Profile
+Settings
+Logout
+```
+
+### Requirements
+
+- Hanya melakukan perubahan pada desktop navbar.
+- Layout/functionality mobile yang sudah ada tetap dipertahankan.
+- Tidak melakukan redesign total navbar.
+
+---
+
+# 9. Karma Scale / Confession Section
+
+Bagian utama Home menggunakan sistem timbangan Karma.
+
+Elemen:
+
+- Karma Scale / Timbangan
+- Category selector
+- Confession input
+- Karma progress
+- Mascot / visual feedback jika tersedia
+
+## 9.1 Category Selection
+
+User **wajib memilih kategori dosa terlebih dahulu** sebelum dapat mengisi confession.
+
+Contoh kategori:
+
+- Waste
+- Energy
+- Water
+- Transportation
+- Consumption
+- Pollution
+- Other
+
+Kategori dapat dikembangkan sesuai kebutuhan implementasi.
+
+## 9.2 Confession Input
+
+Setelah memilih kategori, user dapat memasukkan confession.
+
+Confession kemudian diproses oleh sistem untuk menentukan tambahan Karma.
+
+## 9.3 Karma Added Popup / Modal
+
+Setelah confession berhasil ditambahkan, sistem menampilkan popup/modal.
+
+Modal memberikan informasi bahwa:
+
+- Confession berhasil ditambahkan.
+- Karma bertambah.
+- Timbangan otomatis mengalami peningkatan.
+- User dapat memilih tindakan selanjutnya.
+
+Terdapat dua pilihan:
+
+```text
+[ Redeem Sekarang ]
+
+[ Nanti Saja ]
+```
+
+## 9.4 Redeem Sekarang
+
+Jika user memilih **Redeem Sekarang**, user langsung diarahkan ke proses redemption.
+
+```text
+Confession
+ ↓
+Karma Added
+ ↓
+Redeem
+```
+
+## 9.5 Nanti Saja
+
+Jika user memilih **Nanti Saja**, user kembali dapat melakukan confession.
+
+```text
+Popup
+ ↓
+Nanti Saja
+ ↓
+Home
+ ↓
+Pilih Kategori
+ ↓
+Isi Confession
+ ↓
+Popup
+```
+
+Proses dapat terus dilakukan selama timbangan belum mencapai batas maksimum.
+
+## 9.6 Maximum Karma
+
+Ketika timbangan mencapai **100%**, user tidak dapat menambahkan dosa/confession baru sebelum melakukan redemption.
+
+```text
+Karma 100%
+ ↓
+Redeem Required
+ ↓
+User harus melakukan Redeem
+```
+
+Dengan demikian, sistem mencegah user terus mengisi confession tanpa melakukan aksi penebusan.
+
+---
+
+# 10. Home Parallax / Interactive Section
+
+Home memiliki section visual tambahan berupa:
+
+- Parallax
+- Cursor interaction
+- Animated environment
+- Floating elements
+- Mascot interaction
+
+Section ini bertujuan memberikan pengalaman visual yang lebih hidup setelah user berinteraksi dengan Karma Scale.
+
+---
+
+# 11. Confession Wall
+
+Confession Wall dipindahkan dan menjadi bagian dari **Home Page**.
+
+Confession Wall berfungsi sebagai area sosial tempat user dapat melihat confession dari pengguna lain.
+
+Features:
+
+- Anonymous confession
+- Animated confession cards/cloud
+- Reaction
+- Comment
+- Interactive elements
+- Notification/feedback
+
+Confession Wall tetap menggunakan pendekatan non-judgmental dan playful.
+
+---
+
+# 12. Home Footer
+
+Footer menjadi bagian terakhir Home Page.
+
+---
+
+# 13. Redeem Page
+
+Redeem Page merupakan halaman untuk melakukan proses penebusan dosa dan mendapatkan Quest.
+
+## 13.1 Text + Hero Section
+
+Hero menjelaskan konsep redemption.
+
+Fokus:
+
+- Karma yang telah dikumpulkan.
+- Konsep menebus dosa.
+- Hubungan antara redemption dan environmental action.
+
+---
+
+# 14. List Dosa Section
+
+Menampilkan daftar dosa/confession yang dimiliki user dan dapat digunakan dalam proses redemption.
+
+User dapat:
+
+- Melihat daftar dosa.
+- Memilih dosa.
+- Melakukan redemption terhadap dosa tertentu.
+
+---
+
+# 15. Redeem Gameplay Section
+
+Layout menggunakan **two-column grid**.
+
+```text
+┌───────────────────────┬─────────────────────────┐
+│                       │                         │
+│       SPIN GRID       │       QUEST CARD        │
+│                       │                         │
+│       [ SPIN ]        │   Quest Information    │
+│                       │   Progress / Action     │
+│                       │                         │
+└───────────────────────┴─────────────────────────┘
+```
+
+### Left Grid — Spin
+
+Berisi:
+
+- Spin mechanism
+- Spin button
+- Animation
+- Hasil spin
+
+### Right Grid — Quest
+
+Berisi:
+
+- Quest terpilih
+- Quest information
+- Requirement
+- Progress
+- Completion state
+
+---
+
+# 16. Tree Page
+
+Tree Page berfungsi sebagai sistem **progression dan achievement**.
+
+User dapat melihat perkembangan pohon berdasarkan jumlah Quest yang telah diselesaikan.
+
+## 16.1 Text + Hero Section
+
+Hero menjelaskan hubungan antara aksi positif user dan pertumbuhan pohon.
+
+---
+
+# 17. Tree Progression
+
+Setiap Quest yang berhasil diselesaikan akan meningkatkan:
+
+> **Tree Progress +1**
+
+Setiap **5 redemption/quest completion** akan menyebabkan pertumbuhan daun pada pohon.
+
+Contoh progression:
+
+```text
+5
+ ↓
+Leaf Growth
+
+10
+ ↓
+More Leaves
+
+15
+ ↓
+More Growth
+
+20
+ ↓
+Tree Complete
+```
+
+## 17.1 Tree Completion
+
+Ketika pohon mencapai kondisi penuh:
+
+```text
+Tree Complete
+ ↓
+Masuk Achievement
+ ↓
+New Tree
+```
+
+Pohon berikutnya menggunakan **gaya visual yang berbeda**.
+
+Dengan demikian, user dapat mengumpulkan berbagai jenis pohon.
+
+---
+
+# 18. Achievement List
+
+Tree yang telah selesai akan masuk ke dalam Achievement List.
+
+Contoh:
+
+```text
+Ancient Forest
+20/20
+Completed
+
+Evergreen
+20/20
+Completed
+
+Tropical Tree
+20/20
+Completed
+```
+
+Konsep:
+
+> **Current Tree = pohon yang sedang dikembangkan**
+
+> **Achievement = koleksi pohon yang sudah selesai**
+
+---
+
+# 19. Tree Footer
+
+Footer menjadi bagian terakhir Tree Page.
+
+---
+
+# 20. Profile Page
+
+Profile Page mempertahankan struktur yang sudah tersedia.
+
+Halaman ini digunakan untuk:
+
+- Melihat informasi profile.
+- Mengelola account.
+- Mengakses settings.
+
+---
+
+# 21. Settings
+
+Settings ditambahkan ke Profile Page.
+
+Contoh pengaturan:
+
+- Account
+- Appearance
+- Password
+- Notification
+- Privacy
+- Pengaturan lainnya
+
+---
+
+# 22. Home Flow
+
+Flow utama Home:
+
+```text
+HOME
+ ↓
+Pilih Kategori
+ ↓
+Isi Confession
+ ↓
+Popup / Modal
+ ↓
+Informasi bahwa dosa berhasil ditambahkan
+dan otomatis menambah progress pada timbangan
+ ↓
+┌──────────────────────┐
+│  Redeem Sekarang     │
+│  Nanti Saja          │
+└──────────────────────┘
+```
+
+Jika memilih **Nanti Saja**:
+
+```text
+Nanti Saja
+ ↓
+Kembali ke Home
+ ↓
+Pilih Kategori
+ ↓
+Isi Confession
+ ↓
+Popup
+```
+
+Flow tersebut dapat diulangi sampai timbangan mencapai 100%.
+
+Ketika mencapai 100%:
+
+```text
+Timbangan 100%
+ ↓
+REDEEM
+ ↓
+Pilih Dosa
+ ↓
+SPIN
+ ↓
+Quest Terpilih
+ ↓
+Quest Modal
+ ↓
+Complete Quest
+ ↓
+Tree Progress +1
+```
+
+---
+
+# 23. Redeem Flow
+
+Redeem juga dapat dilakukan langsung dari Home/Navbar tanpa harus melakukan confession terlebih dahulu.
+
+```text
+HOME
+ ↓
+REDEEM
+ ↓
+Pilih Dosa
+ ↓
+SPIN
+ ↓
+Quest Terpilih
+ ↓
+Quest Modal
+ ↓
+Complete Quest
+ ↓
+Tree Progress +1
+```
+
+---
+
+# 24. Tree Progress Flow
+
+Setiap Quest yang berhasil diselesaikan:
+
+```text
+Complete Quest
+ ↓
+Tree Progress +1
+ ↓
+Cek jumlah redemption
+ ↓
+Setiap 5 redemption
+ ↓
+Tree mendapatkan pertumbuhan daun
+ ↓
+Tree mencapai batas maksimal
+ ↓
+Tree Completed
+ ↓
+Masuk Achievement
+ ↓
+New Tree
+ ↓
+Progress dimulai kembali
+```
+
+---
+
+# 25. Visual & Design Direction
+
+## Overall Style
+
+Karma Bumi menggunakan visual:
+
+**Dark Eco-Tech + Organic Gamification**
+
+Karakter visual:
+
+- Modern
+- Playful
+- Premium
+- Organic
+- Interactive
+- Environmental
+- Tidak terlalu cyberpunk
+
+### Primary Visual Direction
+
+Aksen hijau:
+
+```text
+#1DFF8C
+#00C961
+#0DBF68
+```
+
+Digunakan bersama dark background dan neutral surfaces.
+
+Warna hijau digunakan sebagai **accent dan feedback**, bukan memenuhi seluruh layar.
+
+---
+
+# 26. Mascot System
+
+Mascot Karma Bumi menjadi bagian dari identitas visual dan feedback system.
+
+Mascot dapat berubah berdasarkan perkembangan Karma user.
+
+Contoh:
+
+```text
+0–20%
+Clean / Healthy
+
+30–60%
+Beginning Stain
+
+65–100%
+Heavy Karma
+```
+
+Mascot dapat memiliki berbagai reaction berdasarkan interaction user seperti:
+
+- User mulai mengetik confession.
+- Confession berhasil.
+- Karma bertambah.
+- User melakukan redeem.
+- Spin.
+- Quest complete.
+- Tree growth.
+
+Mascot dapat menggunakan:
+
+- Direction sprites
+- Reaction sprites
+- Cursor interaction
+- State-based animation
+
+---
+
+# 27. Gamification System
+
+Core gamification terdiri dari:
+
+### Karma
+Menunjukkan akumulasi dosa user.
+
+### Redeem
+Mekanisme untuk menebus dosa.
+
+### Spin
+Menentukan Quest.
+
+### Quest
+Aksi positif yang harus dilakukan user.
+
+### Tree
+Visualisasi progress redemption.
+
+### Achievement
+Koleksi Tree yang telah selesai.
+
+---
+
+# 28. Technical Scope
+
+Karma Bumi menggunakan pendekatan **frontend/static application**.
+
+Stack:
+
+- React 19
+- TypeScript
+- Vite
+- Tailwind CSS
+
+Data dan state dapat menggunakan:
+
+- LocalStorage
+- Mock data
+- Client-side state
+
+Project **tidak bergantung pada backend/database/API eksternal** untuk core functionality saat ini.
+
+Authentication yang sudah tersedia dapat tetap menggunakan base implementation yang sudah ada.
+
+---
+
+# 29. Core Product Principle
+
+Karma Bumi harus selalu mempertahankan prinsip:
+
+> **Confession should feel fun, not shameful.**
+
+Sistem tidak boleh membuat user merasa diserang atau dihakimi.
+
+User melakukan confession → mendapatkan Karma → melakukan redemption → menyelesaikan aksi positif → melihat dampaknya melalui pertumbuhan Tree.
+
+Dengan begitu, Karma Bumi bukan hanya sekadar **"menghitung dosa"**, tetapi mengubah kebiasaan buruk menjadi **aksi positif yang divisualisasikan dan dikembangkan melalui gamifikasi**.

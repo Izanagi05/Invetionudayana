@@ -19,6 +19,55 @@ interface Step {
 
 const STEP_DURATION = 4800;
 
+// ─── Design tokens (from reference image) ────────────────────────────────────
+// Primary green accent from image
+const C = {
+  green:      "rgb(78, 155, 124)",
+  greenDark:  "rgb(52, 115, 90)",
+  greenLight: "rgb(130, 195, 170)",
+  greenPale:  "rgb(220, 242, 235)",
+  greenBg:    "rgb(200, 232, 218)",
+  cream:      "rgb(248, 246, 234)",   // card background
+  creamDark:  "rgb(238, 234, 212)",   // card bottom shadow
+  ink:        "rgb(32, 48, 40)",      // main text
+  inkMid:     "rgb(56, 82, 68)",      // secondary text (>7:1 contrast)
+  inkLight:   "rgb(68, 98, 83)",      // muted text (>5.7:1 contrast)
+  border:     "rgb(78, 155, 124)",    // card border
+  bg:         "rgb(210, 235, 222)",   // page / panel bg
+};
+
+// ─── Card base style (reference: cream card, thick border, bottom-shadow) ─────
+const card = (rotate = "0deg", extraStyle: React.CSSProperties = {}): React.CSSProperties => ({
+  background: C.cream,
+  borderRadius: 18,
+  border: `2.5px solid ${C.border}`,
+  boxShadow: `0 6px 0 ${C.greenDark}, 0 10px 24px rgba(32,48,40,0.14)`,
+  overflow: "hidden",
+  transform: `rotate(${rotate})`,
+  ...extraStyle,
+});
+
+// ─── Label pill (BAD HABIT / GOOD DEED style) ─────────────────────────────────
+function Pill({ children, color = C.greenDark }: { children: React.ReactNode; color?: string }) {
+  return (
+    <div style={{
+      display: "inline-flex",
+      alignItems: "center",
+      padding: "4px 10px",
+      borderRadius: 999,
+      background: C.greenPale,
+      border: `1.5px solid ${color}55`,
+      fontSize: 9,
+      fontWeight: 900,
+      letterSpacing: "1px",
+      color,
+      marginBottom: 6,
+    }}>
+      {children}
+    </div>
+  );
+}
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -38,10 +87,7 @@ function useAnimatedNumber(target: number, duration = 1200, delay = 0) {
       };
       frameId = requestAnimationFrame(animate);
     }, delay);
-    return () => {
-      clearTimeout(timeoutId);
-      cancelAnimationFrame(frameId);
-    };
+    return () => { clearTimeout(timeoutId); cancelAnimationFrame(frameId); };
   }, [target, duration, delay]);
   return value;
 }
@@ -49,15 +95,15 @@ function useAnimatedNumber(target: number, duration = 1200, delay = 0) {
 // ─── VISUAL 1: CONFESS ────────────────────────────────────────────────────────
 
 const SINS = [
-  { icon: "🚿", label: "Mandi 40 Menit", karma: "+15", delay: 0 },
-  { icon: "❄️", label: "AC 24 Jam", karma: "+30", delay: 120 },
-  { icon: "🍔", label: "Buang Makanan", karma: "+20", delay: 240 },
+  { icon: "🚿", label: "Mandi 40 Menit",       karma: "+15", delay: 0   },
+  { icon: "❄️", label: "AC 24 Jam",             karma: "+30", delay: 120 },
+  { icon: "🍔", label: "Buang Makanan",          karma: "+20", delay: 240 },
   { icon: "🛍️", label: "Plastik Sekali Pakai", karma: "+10", delay: 360 },
 ];
 
 function ConfessVisual() {
   const [visible, setVisible] = useState(false);
-  const [typed, setTyped] = useState("");
+  const [typed, setTyped]     = useState("");
   const fullText = "Aku menyalakan AC seharian...";
 
   useEffect(() => {
@@ -68,80 +114,102 @@ function ConfessVisual() {
       setTyped(fullText.slice(0, i));
       if (i >= fullText.length) clearInterval(interval);
     }, 55);
-    return () => {
-      cancelAnimationFrame(frame);
-      clearInterval(interval);
-    };
+    return () => { cancelAnimationFrame(frame); clearInterval(interval); };
   }, []);
 
   return (
-    <div className="relative w-full max-w-[340px] px-3 pt-4 pb-4">
-      {/* Manual input box */}
-      <div
-        style={{
-          background: "rgba(255,255,255,0.06)",
-          border: "1px solid rgba(134,239,172,0.25)",
-          borderRadius: 14,
-          padding: "12px 14px",
-          marginBottom: 14,
-          opacity: visible ? 1 : 0,
-          transform: visible ? "translateY(0)" : "translateY(-12px)",
-          transition: "all 0.55s cubic-bezier(.16,1,.3,1)",
-        }}
-      >
-        <div style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.8px", color: "#6ee7b7", marginBottom: 6 }}>
-          AKUI DOSAMU
-        </div>
-        <div style={{ fontSize: 13, color: "#e2e8f0", minHeight: 20 }}>
+    <div style={{ width: "100%", maxWidth: 340, padding: "12px 10px" }}>
+      {/* Input card */}
+      <div style={{
+        ...card("-0.5deg"),
+        padding: "13px 15px",
+        marginBottom: 14,
+        opacity: visible ? 1 : 0,
+        transform: visible ? "translateY(0) rotate(-0.5deg)" : "translateY(-12px) scale(0.94)",
+        transition: "all 0.55s cubic-bezier(.16,1,.3,1)",
+      }}>
+        <Pill>AKUI DOSAMU</Pill>
+        <div style={{ fontSize: 13, fontWeight: 700, color: C.ink, minHeight: 20 }}>
           {typed}
-          <span style={{ borderRight: "2px solid #6ee7b7", marginLeft: 2, animation: "cursorBlink 1s infinite" }} />
+          <span style={{ borderRight: `2px solid ${C.green}`, marginLeft: 2, animation: "cursorBlink 1s infinite" }} />
         </div>
+        <div style={{ position: "absolute", width: 28, height: 28, right: -8, top: -8, borderRadius: "50%", background: C.greenPale }} />
       </div>
 
       {/* Sin cards grid */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-        {SINS.map((sin) => (
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+        {SINS.map((sin, i) => (
           <div
             key={sin.label}
             style={{
-              position: "relative",
-              background: "rgba(255,255,255,0.05)",
-              border: "1px solid rgba(134,239,172,0.15)",
-              borderRadius: 13,
-              padding: "12px 10px",
-              textAlign: "center",
-              opacity: visible ? 1 : 0,
-              transform: visible ? "translateY(0) scale(1)" : "translateY(20px) scale(0.85)",
-              transition: `all 0.6s cubic-bezier(.16,1,.3,1) ${sin.delay + 200}ms`,
-              cursor: "grab",
+              ...card(i % 2 === 0 ? "-2deg" : "2deg", {
+                padding: "14px 12px 13px",
+                textAlign: "center",
+                opacity: visible ? 1 : 0,
+                transform: visible
+                  ? `translateY(0) rotate(${i % 2 === 0 ? "-2deg" : "2deg"})`
+                  : "translateY(20px) scale(0.82)",
+                transition: `all 0.6s cubic-bezier(.16,1,.3,1) ${sin.delay + 200}ms`,
+                cursor: "grab",
+              }),
+            }}
+            onMouseEnter={e => {
+              e.currentTarget.style.transform = "translateY(-5px) rotate(0deg) scale(1.03)";
+              e.currentTarget.style.boxShadow = `0 10px 0 ${C.greenDark}, 0 18px 28px rgba(32,48,40,0.20)`;
+            }}
+            onMouseLeave={e => {
+              e.currentTarget.style.transform = `translateY(0) rotate(${i % 2 === 0 ? "-2deg" : "2deg"})`;
+              e.currentTarget.style.boxShadow = `0 6px 0 ${C.greenDark}, 0 10px 24px rgba(32,48,40,0.14)`;
             }}
           >
-            <div style={{ fontSize: 22, marginBottom: 5 }}>{sin.icon}</div>
-            <div style={{ fontSize: 9, fontWeight: 700, color: "#94a3b8", marginBottom: 3 }}>{sin.label}</div>
-            <div style={{ fontSize: 10, fontWeight: 800, color: "#f87171" }}>{sin.karma} Karma</div>
-            {/* Drag indicator */}
+            {/* Top stripe */}
+            <div style={{ position: "absolute", top: 0, left: "15%", right: "15%", height: 4, borderRadius: "0 0 8px 8px", background: C.green }} />
+
+            {/* Drag dots */}
+            <div style={{ position: "absolute", top: 8, right: 9, fontSize: 10, color: C.inkLight, fontWeight: 900 }}>⠿</div>
+
+            {/* Label */}
+            <div style={{ marginBottom: 6 }}>
+              <Pill>KEBIASAAN BURUK</Pill>
+            </div>
+
+            {/* Title */}
+            <div style={{ fontSize: 16, fontWeight: 900, color: C.ink, letterSpacing: "-0.3px", lineHeight: 1.1, marginBottom: 6 }}>
+              {sin.label.toUpperCase()}
+            </div>
+
+            {/* Karma badge */}
             <div style={{
-              position: "absolute", top: 6, right: 6,
-              fontSize: 7, color: "rgba(134,239,172,0.4)", fontWeight: 700
-            }}>⠿</div>
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 4,
+              padding: "5px 11px",
+              borderRadius: 999,
+              background: C.greenPale,
+              border: `1.5px solid ${C.green}55`,
+              fontSize: 15,
+              fontWeight: 900,
+              color: C.green,
+              marginBottom: 4,
+            }}>
+              {sin.karma}
+            </div>
+
+            {/* Drag hint */}
+            <div style={{ fontSize: 9, color: C.inkLight, fontWeight: 700, marginTop: 4 }}>
+              tarik ke piring ↗
+            </div>
+
+            {/* Emoji */}
+            <div style={{ position: "absolute", bottom: 10, right: 10, fontSize: 18, opacity: 0.35 }}>
+              {sin.icon}
+            </div>
           </div>
         ))}
       </div>
 
-      {/* Instruction */}
-      <div
-        style={{
-          marginTop: 12,
-          textAlign: "center",
-          fontSize: 9,
-          color: "rgba(148,163,184,0.6)",
-          fontWeight: 600,
-          letterSpacing: "0.5px",
-          opacity: visible ? 1 : 0,
-          transition: "opacity 0.6s ease 800ms",
-        }}
-      >
-        drag ke timbangan ↓ atau ketik manual
+      <div style={{ marginTop: 12, textAlign: "center", fontSize: 9, color: C.inkLight, fontWeight: 700, letterSpacing: "0.4px", opacity: visible ? 1 : 0, transition: "opacity 0.6s ease 800ms" }}>
+        tarik ke timbangan ↓ atau ketik manual
       </div>
     </div>
   );
@@ -160,85 +228,54 @@ function WeighVisual() {
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []);
 
-  // Thermometer fill based on karma
-  const thermoPct = Math.min((karma / 100) * 100, 100);
-
   return (
-    <div className="flex w-full max-w-[340px] flex-col items-center p-4">
-      {/* Karma counter */}
+    <div style={{ width: "100%", maxWidth: 340, display: "flex", flexDirection: "column", alignItems: "center", padding: 16 }}>
+      {/* Label */}
+      <Pill>KARMA LINGKUNGAN</Pill>
+
+      {/* Big number */}
       <div style={{
-        fontSize: 11, fontWeight: 800, letterSpacing: "1.2px",
-        color: "#6ee7b7", marginBottom: 10, opacity: karma > 0 ? 1 : 0,
-        transition: "opacity 0.3s ease",
-      }}>
-        ENVIRONMENTAL KARMA
-      </div>
-      <div style={{
-        fontSize: 48, fontWeight: 900, color: karma > 60 ? "#f87171" : karma > 30 ? "#fbbf24" : "#6ee7b7",
-        lineHeight: 1, marginBottom: 4,
+        fontSize: 56,
+        fontWeight: 950,
+        color: karma > 60 ? "#c0392b" : karma > 30 ? "#d4881c" : C.green,
+        lineHeight: 1,
+        marginBottom: 8,
         transition: "color 0.6s ease",
-        textShadow: `0 0 30px ${karma > 60 ? "rgba(248,113,113,0.4)" : "rgba(110,231,183,0.3)"}`,
-      }}>
-        {karma}
-      </div>
+        letterSpacing: "-2px",
+      }}>{karma}</div>
 
       {/* Scale SVG */}
       <svg width="200" height="110" viewBox="0 0 200 110" style={{ overflow: "visible" }}>
-        <defs>
-          <filter id="scaleGlow">
-            <feGaussianBlur stdDeviation="2" result="blur" />
-            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-          </filter>
-        </defs>
-        {/* Pole */}
-        <rect x="98" y="20" width="4" height="70" rx="2" fill="rgba(134,239,172,0.4)" />
-        {/* Base */}
-        <rect x="70" y="88" width="60" height="6" rx="3" fill="rgba(134,239,172,0.3)" />
-        {/* Beam */}
+        <rect x="98" y="20" width="4" height="70" rx="2" fill={C.green} opacity="0.6" />
+        <rect x="70" y="88" width="60" height="7" rx="3.5" fill={C.green} opacity="0.5" />
         <g transform={`rotate(${tilt} 100 30)`} style={{ transition: "transform 1.2s cubic-bezier(.34,1.2,.64,1)" }}>
-          <rect x="30" y="28" width="140" height="4" rx="2" fill="rgba(134,239,172,0.6)" filter="url(#scaleGlow)" />
-          {/* Left pan (lighter) */}
-          <line x1="40" y1="32" x2="40" y2="55" stroke="rgba(134,239,172,0.4)" strokeWidth="1.5" />
-          <ellipse cx="40" cy="58" rx="20" ry="6" fill="rgba(134,239,172,0.15)" stroke="rgba(134,239,172,0.4)" strokeWidth="1" />
-          {/* Right pan (heavier - sins) */}
-          <line x1="160" y1="32" x2="160" y2="55" stroke="rgba(248,113,113,0.5)" strokeWidth="1.5" />
-          <ellipse cx="160" cy="58" rx="20" ry="6" fill="rgba(248,113,113,0.15)" stroke="rgba(248,113,113,0.4)" strokeWidth="1" />
-          {/* Sin icons on right pan */}
+          <rect x="30" y="27" width="140" height="6" rx="3" fill={C.greenLight} opacity="0.95" />
+          <line x1="40" y1="33" x2="40" y2="55" stroke={C.green} strokeWidth="2" strokeLinecap="round" />
+          <ellipse cx="40" cy="58" rx="20" ry="6" fill={C.greenPale} stroke={C.green} strokeWidth="1.5" opacity="0.9" />
+          <line x1="160" y1="33" x2="160" y2="55" stroke="#c0392b" strokeWidth="2" strokeLinecap="round" />
+          <ellipse cx="160" cy="58" rx="20" ry="6" fill="#fde8e8" stroke="#c0392b" strokeWidth="1.5" opacity="0.95" />
           <text x="154" y="54" fontSize="10" textAnchor="middle">🚿❄️</text>
         </g>
       </svg>
 
-      {/* Thermometer + smoke */}
+      {/* Status card */}
       <div style={{ display: "flex", alignItems: "flex-end", gap: 14, marginTop: 8 }}>
-        {/* Thermo */}
+        {/* Thermometer */}
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
-          <div style={{ fontSize: 8, color: "#94a3b8", fontWeight: 700, letterSpacing: "0.5px" }}>SUHU BUMI</div>
-          <div style={{
-            width: 10, height: 60, background: "rgba(255,255,255,0.08)",
-            borderRadius: 999, overflow: "hidden", position: "relative",
-            border: "1px solid rgba(134,239,172,0.2)"
-          }}>
-            <div style={{
-              position: "absolute", bottom: 0, left: 0, right: 0,
-              height: `${thermoPct}%`,
-              background: `linear-gradient(to top, #f87171, #fbbf24)`,
-              transition: "height 1.5s cubic-bezier(.16,1,.3,1) 300ms",
-            }} />
+          <div style={{ fontSize: 8, color: C.inkMid, fontWeight: 800, letterSpacing: "0.5px" }}>SUHU BUMI</div>
+          <div style={{ width: 12, height: 60, background: C.greenPale, borderRadius: 999, overflow: "hidden", position: "relative", border: `2px solid ${C.border}`, boxShadow: `0 2px 0 ${C.greenDark}` }}>
+            <div style={{ position: "absolute", bottom: 0, left: 1, right: 1, height: `${Math.min((karma / 100) * 100, 100)}%`, borderRadius: 999, background: "linear-gradient(to top, #c0392b, #d4881c)", transition: "height 1.5s cubic-bezier(.16,1,.3,1) 300ms" }} />
           </div>
-          <div style={{ fontSize: 8, color: "#f87171", fontWeight: 800 }}>+{Math.round(thermoPct * 0.04)}°C</div>
+          <div style={{ fontSize: 8, color: "#c0392b", fontWeight: 900 }}>+{Math.round(Math.min((karma / 100) * 100, 100) * 0.04)}°C</div>
         </div>
 
-        {/* Status tag */}
-        <div style={{
-          background: karma > 60 ? "rgba(248,113,113,0.12)" : "rgba(110,231,183,0.1)",
-          border: `1px solid ${karma > 60 ? "rgba(248,113,113,0.3)" : "rgba(110,231,183,0.2)"}`,
-          borderRadius: 10, padding: "8px 12px",
-          opacity: karma > 0 ? 1 : 0, transition: "opacity 0.5s ease 1s",
-        }}>
-          <div style={{ fontSize: 10, fontWeight: 700, color: karma > 60 ? "#f87171" : "#6ee7b7" }}>
-            {karma > 60 ? "🌡️ Earth Is Watching" : karma > 30 ? "⚠️ Minor Offender" : "✦ Still Forgivable"}
+        {/* Status card */}
+        <div style={{ ...card("1deg", { padding: "9px 12px", opacity: karma > 0 ? 1 : 0, transition: "opacity 0.5s ease 1s" }) }}>
+          <Pill color={karma > 60 ? "#c0392b" : C.green}>{karma > 60 ? "DOSA BESAR" : "MASIH AMAN"}</Pill>
+          <div style={{ fontSize: 11, fontWeight: 900, color: karma > 60 ? "#c0392b" : C.green }}>
+            {karma > 60 ? "🌡️ Bumi Mengawasimu" : karma > 30 ? "⚠️ Pelanggar Ringan" : "✦ Masih Diampuni"}
           </div>
-          <div style={{ fontSize: 8, color: "#64748b", marginTop: 2 }}>
+          <div style={{ fontSize: 9, color: C.inkMid, marginTop: 3, lineHeight: 1.35 }}>
             {smoke ? '"Bumi mulai mempertimbangkan\nuntuk memblokirmu."' : "Menimbang..."}
           </div>
         </div>
@@ -250,15 +287,15 @@ function WeighVisual() {
 // ─── VISUAL 3: JUDGE ─────────────────────────────────────────────────────────
 
 const TIERS = [
-  { label: "Earth Angel",         range: "0–20",   color: "#6ee7b7", active: false },
-  { label: "Still Forgivable",    range: "21–40",  color: "#a3e635", active: false },
-  { label: "Minor Offender",      range: "41–60",  color: "#fbbf24", active: false },
-  { label: "Earth Is Watching",   range: "61–80",  color: "#fb923c", active: true  },
-  { label: "Environmental Menace",range: "81–100", color: "#f87171", active: false },
+  { label: "Malaikat Bumi",         range: "0–20",   active: false },
+  { label: "Masih Diampuni",        range: "21–40",  active: false },
+  { label: "Pelanggar Ringan",      range: "41–60",  active: false },
+  { label: "Bumi Mengawasimu",      range: "61–80",  active: true  },
+  { label: "Perusak Lingkungan",    range: "81–100", active: false },
 ];
 
 function JudgeVisual() {
-  const [revealed, setRevealed] = useState(false);
+  const [revealed,    setRevealed]    = useState(false);
   const [showVerdict, setShowVerdict] = useState(false);
   const score = useAnimatedNumber(74, 1600, 200);
 
@@ -269,62 +306,57 @@ function JudgeVisual() {
   }, []);
 
   return (
-    <div className="flex w-full max-w-[340px] flex-col items-center px-3 py-4">
-      {/* Verdict header */}
-      <div style={{
-        fontSize: 9, fontWeight: 800, letterSpacing: "1.5px",
-        color: "rgba(148,163,184,0.6)", marginBottom: 4,
-      }}>
-        ⚖️ KARMA HAS BEEN WEIGHED
-      </div>
-      <div style={{
-        fontSize: 52, fontWeight: 900, color: "#fb923c",
-        textShadow: "0 0 40px rgba(251,146,60,0.4)",
-        lineHeight: 1, marginBottom: 8,
-      }}>
+    <div style={{ width: "100%", maxWidth: 340, display: "flex", flexDirection: "column", alignItems: "center", padding: "12px 10px" }}>
+      <Pill>⚖️ KARMA TELAH DITIMBANG</Pill>
+
+      <div style={{ fontSize: 58, fontWeight: 950, color: "#d4881c", letterSpacing: "-2px", lineHeight: 1, marginBottom: 10 }}>
         {score}
       </div>
 
-      {/* Tier list */}
-      <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 4 }}>
+      <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 6 }}>
         {TIERS.map((tier, i) => (
           <div
             key={tier.label}
             style={{
-              display: "flex", alignItems: "center", justifyContent: "space-between",
-              padding: "7px 12px", borderRadius: 10,
-              background: tier.active ? `${tier.color}18` : "rgba(255,255,255,0.03)",
-              border: `1px solid ${tier.active ? tier.color + "50" : "rgba(255,255,255,0.06)"}`,
-              opacity: revealed ? 1 : 0,
-              transform: revealed ? "translateX(0)" : "translateX(-20px)",
-              transition: `all 0.5s cubic-bezier(.16,1,.3,1) ${i * 80}ms`,
-              boxShadow: tier.active ? `0 0 20px ${tier.color}20` : "none",
+              ...card(
+                i % 2 === 0 ? "-0.5deg" : "0.5deg",
+                {
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: "10px 14px",
+                  opacity: revealed ? 1 : 0,
+                  transform: revealed
+                    ? `translateX(0) rotate(${i % 2 === 0 ? "-0.5deg" : "0.5deg"})`
+                    : "translateX(-20px) scale(0.94)",
+                  transition: `all 0.5s cubic-bezier(.16,1,.3,1) ${i * 80}ms`,
+                  background: tier.active ? C.greenPale : C.cream,
+                  border: tier.active ? `2.5px solid ${C.border}` : `2px solid ${C.creamDark}`,
+                  boxShadow: tier.active
+                    ? `0 6px 0 ${C.greenDark}, 0 10px 22px rgba(32,48,40,0.14)`
+                    : `0 4px 0 ${C.creamDark}, 0 7px 14px rgba(32,48,40,0.08)`,
+                }
+              ),
             }}
           >
-            <span style={{ fontSize: 10, fontWeight: tier.active ? 800 : 600, color: tier.active ? tier.color : "#475569" }}>
+            <span style={{ fontSize: 11, fontWeight: tier.active ? 900 : 600, color: tier.active ? C.green : C.inkMid }}>
               {tier.active ? "▶ " : ""}{tier.label}
             </span>
-            <span style={{ fontSize: 8, color: tier.active ? tier.color : "#334155", fontWeight: 700 }}>
-              {tier.range}
-            </span>
+            <span style={{ fontSize: 9, color: tier.active ? C.green : C.inkLight, fontWeight: 800 }}>{tier.range}</span>
           </div>
         ))}
       </div>
 
-      {/* Joke verdict */}
-      <div style={{
-        marginTop: 12, padding: "8px 14px",
-        background: "rgba(251,146,60,0.08)",
-        border: "1px solid rgba(251,146,60,0.2)",
-        borderRadius: 10, textAlign: "center",
-        opacity: showVerdict ? 1 : 0,
-        transform: showVerdict ? "translateY(0)" : "translateY(10px)",
-        transition: "all 0.5s cubic-bezier(.34,1.56,.64,1)",
-      }}>
-        <div style={{ fontSize: 10, color: "#fb923c", fontWeight: 700, fontStyle: "italic" }}>
-          "Bumi sedang mempertimbangkan<br/>untuk memblokirmu."
+      {showVerdict && (
+        <div style={{
+          ...card("-1deg", { marginTop: 12, padding: "10px 14px", textAlign: "center", animation: "visualEnter 0.4s cubic-bezier(.16,1,.3,1) both" }),
+        }}>
+          <Pill color="#d4881c">VONIS</Pill>
+          <div style={{ fontSize: 10, color: "#d4881c", fontWeight: 800, fontStyle: "italic", lineHeight: 1.5 }}>
+            "Bumi sedang mempertimbangkan<br/>untuk memblokirmu."
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -332,15 +364,15 @@ function JudgeVisual() {
 // ─── VISUAL 4: REDEEM ─────────────────────────────────────────────────────────
 
 const QUESTS = [
-  { icon: "🚶", title: "Earth Walker",   desc: "Jalan kaki 30 menit hari ini.", diff: "MEDIUM", color: "#6ee7b7" },
-  { icon: "🥤", title: "Plastic Detox",  desc: "Hindari plastik sekali pakai 24 jam.", diff: "EASY",   color: "#a3e635" },
-  { icon: "💡", title: "Power Fasting",  desc: "Kurangi listrik selama 2 jam.",  diff: "HARD",   color: "#fbbf24" },
+  { icon: "🚶", title: "Pejalan Bumi",  desc: "Jalan kaki 30 menit hari ini tanpa kendaraan.", diff: "SEDANG" },
+  { icon: "🥤", title: "Detoks Plastik", desc: "Hindari kemasan plastik sekali pakai 24 jam.",  diff: "MUDAH"   },
+  { icon: "💡", title: "Puasa Listrik", desc: "Matikan peralatan listrik tak terpakai 2 jam.",  diff: "SULIT"   },
 ];
 
 function RedeemVisual() {
   const [spinning, setSpinning] = useState(false);
   const [revealed, setRevealed] = useState(false);
-  const [chosen, setChosen] = useState<number | null>(null);
+  const [chosen,   setChosen]   = useState<number | null>(null);
 
   useEffect(() => {
     const t1 = setTimeout(() => setSpinning(true), 300);
@@ -348,61 +380,88 @@ function RedeemVisual() {
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []);
 
+  const diffColor = (d: string) =>
+    d === "MUDAH" ? C.green : d === "SEDANG" ? "#d4881c" : "#c0392b";
+
   return (
-    <div className="flex w-full max-w-[340px] flex-col items-center px-3 py-4">
-      {/* Slot header */}
-      <div style={{
-        display: "flex", alignItems: "center", gap: 8, marginBottom: 14,
-        opacity: 1,
-      }}>
-        <div style={{
-          fontSize: 9, fontWeight: 800, letterSpacing: "1.2px",
-          color: "rgba(148,163,184,0.7)",
-        }}>
-          🎰 REDEMPTION SPIN
-        </div>
+    <div style={{ width: "100%", maxWidth: "100%", display: "flex", flexDirection: "column", alignItems: "center", padding: "8px 4px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+        <Pill>PUTAR PENEBUSAN</Pill>
         {spinning && (
-          <div style={{
-            width: 8, height: 8, borderRadius: "50%",
-            background: "#6ee7b7",
-            animation: "spinPulse 0.4s ease-in-out infinite alternate",
-          }} />
+          <div style={{ width: 8, height: 8, borderRadius: "50%", background: C.green, animation: "spinPulse 0.4s ease-in-out infinite alternate", boxShadow: `0 2px 6px ${C.green}55` }} />
         )}
       </div>
 
-      {/* Quest cards */}
       <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 8 }}>
         {QUESTS.map((q, i) => (
           <div
             key={q.title}
             onClick={() => { if (revealed && chosen === null) setChosen(i); }}
             style={{
-              display: "flex", alignItems: "center", gap: 12,
-              padding: "12px 14px", borderRadius: 13,
-              background: chosen === i
-                ? `${q.color}18`
-                : spinning ? "rgba(255,255,255,0.03)" : "rgba(255,255,255,0.05)",
-              border: `1px solid ${chosen === i ? q.color + "60" : spinning ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.1)"}`,
-              opacity: spinning ? 0.3 : revealed ? 1 : 0,
-              transform: revealed
-                ? chosen !== null && chosen !== i ? "scale(0.95)" : "scale(1)"
-                : "translateY(15px)",
-              transition: `all 0.5s cubic-bezier(.16,1,.3,1) ${i * 100}ms`,
-              cursor: revealed && chosen === null ? "pointer" : "default",
-              boxShadow: chosen === i ? `0 0 20px ${q.color}25` : "none",
+              ...card(
+                i === 0 ? "-1deg" : i === 2 ? "1deg" : "0deg",
+                {
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  padding: "10px 10px",
+                  opacity: spinning ? 0.3 : revealed ? 1 : 0,
+                  transform: revealed
+                    ? chosen !== null && chosen !== i
+                      ? "scale(0.94)"
+                      : `scale(1) rotate(${i === 0 ? "-1deg" : i === 2 ? "1deg" : "0deg"})`
+                    : "translateY(15px) scale(0.88)",
+                  transition: `all 0.5s cubic-bezier(.16,1,.3,1) ${i * 100}ms`,
+                  cursor: revealed && chosen === null ? "pointer" : "default",
+                  background: chosen === i ? C.greenPale : C.cream,
+                  border: chosen === i ? `2.5px solid ${C.border}` : `2.5px solid ${C.border}`,
+                  boxShadow: chosen === i
+                    ? `0 6px 0 ${C.greenDark}, 0 12px 20px rgba(32,48,40,0.16)`
+                    : `0 4px 0 ${C.greenDark}, 0 8px 16px rgba(32,48,40,0.12)`,
+                }
+              ),
+            }}
+            onMouseEnter={e => {
+              if (!revealed || chosen !== null) return;
+              e.currentTarget.style.transform = "translateY(-3px) scale(1.01) rotate(0deg)";
+              e.currentTarget.style.boxShadow = `0 8px 0 ${C.greenDark}, 0 14px 22px rgba(32,48,40,0.18)`;
+            }}
+            onMouseLeave={e => {
+              if (!revealed || chosen !== null) return;
+              e.currentTarget.style.transform = `scale(1) rotate(${i === 0 ? "-1deg" : i === 2 ? "1deg" : "0deg"})`;
+              e.currentTarget.style.boxShadow = `0 4px 0 ${C.greenDark}, 0 8px 16px rgba(32,48,40,0.12)`;
             }}
           >
-            <div style={{ fontSize: 24, flexShrink: 0 }}>{q.icon}</div>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 11, fontWeight: 800, color: chosen === i ? q.color : "#e2e8f0" }}>
-                {q.title}
-              </div>
-              <div style={{ fontSize: 9, color: "#64748b", marginTop: 2 }}>{q.desc}</div>
+            {/* Left stripe */}
+            <div style={{ position: "absolute", left: 0, top: "18%", bottom: "18%", width: 4, borderRadius: "0 5px 5px 0", background: C.green }} />
+
+            {/* Icon */}
+            <div style={{ width: 38, height: 38, flexShrink: 0, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", background: C.greenPale, border: `1.5px solid ${C.border}55`, boxShadow: `0 2px 0 ${C.greenDark}33` }}>
+              <div style={{ fontSize: 20 }}>{q.icon}</div>
             </div>
+
+            {/* Text */}
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ marginBottom: 2 }}>
+                <Pill color={C.green}>AKSI BAIK</Pill>
+              </div>
+              <div style={{ fontSize: 13, fontWeight: 900, color: chosen === i ? C.green : C.ink, letterSpacing: "-0.2px" }}>
+                {q.title.toUpperCase()}
+              </div>
+              <div style={{ fontSize: 9, color: C.inkMid, marginTop: 2, lineHeight: 1.35 }}>{q.desc}</div>
+            </div>
+
+            {/* Difficulty */}
             <div style={{
-              fontSize: 7, fontWeight: 800, letterSpacing: "0.5px",
-              color: q.color, padding: "3px 7px",
-              border: `1px solid ${q.color}40`, borderRadius: 999,
+              flexShrink: 0,
+              fontSize: 8,
+              fontWeight: 900,
+              letterSpacing: "0.5px",
+              color: diffColor(q.diff),
+              padding: "4px 8px",
+              background: `${diffColor(q.diff)}18`,
+              border: `1.5px solid ${diffColor(q.diff)}44`,
+              borderRadius: 999,
               opacity: revealed ? 1 : 0,
               transition: `opacity 0.3s ease ${i * 100 + 400}ms`,
             }}>
@@ -412,28 +471,13 @@ function RedeemVisual() {
         ))}
       </div>
 
-      {/* Hint */}
-      <div style={{
-        marginTop: 12, fontSize: 9, color: "rgba(100,116,139,0.7)",
-        fontWeight: 600, textAlign: "center",
-        opacity: revealed && chosen === null ? 1 : 0,
-        transition: "opacity 0.5s ease 600ms",
-      }}>
+      <div style={{ marginTop: 12, fontSize: 9, color: C.inkLight, fontWeight: 700, textAlign: "center", opacity: revealed && chosen === null ? 1 : 0, transition: "opacity 0.5s ease 600ms" }}>
         pilih satu · tidak bisa diulang
       </div>
 
-      {/* Chosen state */}
       {chosen !== null && (
-        <div style={{
-          marginTop: 10, padding: "8px 16px",
-          background: `${QUESTS[chosen].color}15`,
-          border: `1px solid ${QUESTS[chosen].color}40`,
-          borderRadius: 10, textAlign: "center",
-          animation: "visualEnter 0.4s cubic-bezier(.16,1,.3,1) both",
-        }}>
-          <div style={{ fontSize: 10, fontWeight: 800, color: QUESTS[chosen].color }}>
-            ✓ Misi dipilih — nasibmu sudah ditentukan.
-          </div>
+        <div style={{ ...card("-0.5deg", { marginTop: 10, padding: "9px 16px", textAlign: "center", animation: "visualEnter 0.4s cubic-bezier(.16,1,.3,1) both" }) }}>
+          <div style={{ fontSize: 11, fontWeight: 900, color: C.green }}>✓ Misi dipilih — nasibmu sudah ditentukan.</div>
         </div>
       )}
     </div>
@@ -445,51 +489,49 @@ function RedeemVisual() {
 const STEPS: Step[] = [
   {
     id: 1,
-    tag: "01 — CONFESS",
+    tag: "01 — PENGAKUAN",
     title: "Akui dosa lingkunganmu",
-    description:
-      "Tulis sendiri atau pilih dari daftar dosa yang tersedia. Tidak ada penghakiman di sini — hanya kejujuran.",
+    description: "Tulis sendiri atau pilih dari daftar kebiasaan buruk yang tersedia. Tidak ada penghakiman di sini — hanya kejujuran.",
     visual: <ConfessVisual />,
   },
   {
     id: 2,
-    tag: "02 — WEIGH",
-    title: "Drag dosamu ke timbangan karma",
-    description:
-      "Semakin banyak dosa yang ditambahkan, semakin berat timbangan, semakin gelap duniamu. Rasakan konsekuensinya secara visual.",
+    tag: "02 — PENIMBANGAN",
+    title: "Tarik dosamu ke timbangan karma",
+    description: "Semakin banyak dosa yang ditambahkan, semakin berat timbangan, semakin muram duniamu. Rasakan konsekuensinya secara visual.",
     visual: <WeighVisual />,
   },
   {
     id: 3,
-    tag: "03 — JUDGE",
+    tag: "03 — PENGHAKIMAN",
     title: "Hadapi hasil timbanganmu",
-    description:
-      "Karma kamu sudah dihitung. Sistem akan menentukan seberapa parah kerusakanmu — dengan sedikit dark humor sebagai bonus.",
+    description: "Karma kamu sudah dihitung. Sistem akan menentukan seberapa parah kerusakanmu — dengan sedikit evaluasi yang jujur.",
     visual: <JudgeVisual />,
   },
   {
     id: 4,
-    tag: "04 — REDEEM",
-    title: "Spin, pilih, dan tebus dosamu",
-    description:
-      "Tiga misi penebusan muncul secara acak. Pilih satu — tidak ada reroll. Selesaikan, upload bukti, dan biarkan pohonmu tumbuh.",
+    tag: "04 — PENEBUSAN",
+    title: "Putar, pilih, dan tebus dosamu",
+    description: "Tiga misi penebusan muncul secara acak. Pilih satu tanpa pengulangan. Selesaikan, unggah bukti, dan biarkan pohonmu tumbuh.",
     visual: <RedeemVisual />,
   },
 ];
 
 // ─── ProgressBar ──────────────────────────────────────────────────────────────
 
-function ProgressBar({ progress }: { progress: number }) {
+function ProgressBar({ stepKey }: { stepKey: number }) {
   return (
-    <div style={{ marginTop: 14, height: 2, overflow: "hidden", borderRadius: 999, background: "rgba(255,255,255,0.08)" }}>
+    <div style={{ marginTop: 14, height: 5, overflow: "hidden", borderRadius: 999, background: C.greenPale, border: `1.5px solid ${C.border}44` }}>
       <div
+        key={stepKey}
         style={{
           height: "100%",
-          width: `${progress}%`,
-          background: "linear-gradient(90deg, #6ee7b7, #34d399)",
+          width: "0%",
+          background: `linear-gradient(90deg, ${C.green}, ${C.greenLight})`,
           borderRadius: 99,
-          transition: "width .08s linear",
-          boxShadow: "0 0 10px rgba(110,231,183,0.5)",
+          animation: `fillStepLinear ${STEP_DURATION}ms linear forwards`,
+          boxShadow: `0 2px 8px ${C.green}55`,
+          willChange: "width",
         }}
       />
     </div>
@@ -499,215 +541,165 @@ function ProgressBar({ progress }: { progress: number }) {
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export default function KarmaBumiSteps() {
-  const [active, setActive] = useState(1);
-  const [visualKey, setVisualKey] = useState(0);
-  const [progress, setProgress] = useState(0);
-
-  const progressFrame = useRef<number | null>(null);
-  const startTime = useRef<number | null>(null);
+  const [active,     setActive]     = useState(1);
+  const [visualKey,  setVisualKey]  = useState(0);
 
   const advanceStep = useCallback(() => {
-    setActive((cur) => (cur >= STEPS.length ? 1 : cur + 1));
-    setVisualKey((k) => k + 1);
+    setActive(cur => cur >= STEPS.length ? 1 : cur + 1);
+    setVisualKey(k => k + 1);
   }, []);
 
   useEffect(() => {
-    startTime.current = null;
-    setProgress(0);
-    const animate = (time: number) => {
-      if (!startTime.current) startTime.current = time;
-      const elapsed = time - startTime.current;
-      const percent = Math.min((elapsed / STEP_DURATION) * 100, 100);
-      setProgress(percent);
-      if (percent >= 100) { advanceStep(); return; }
-      progressFrame.current = requestAnimationFrame(animate);
-    };
-    progressFrame.current = requestAnimationFrame(animate);
-    return () => {
-      if (progressFrame.current) cancelAnimationFrame(progressFrame.current);
-    };
+    const timer = setTimeout(() => {
+      advanceStep();
+    }, STEP_DURATION);
+    return () => clearTimeout(timer);
   }, [active, advanceStep]);
 
   const handleClick = (id: number) => {
     if (id === active) return;
-    if (progressFrame.current) cancelAnimationFrame(progressFrame.current);
-    setProgress(0);
     setActive(id);
-    setVisualKey((k) => k + 1);
+    setVisualKey(k => k + 1);
   };
 
-  const activeStep = STEPS.find((s) => s.id === active)!;
+  const activeStep = STEPS.find(s => s.id === active)!;
 
   return (
     <div
-      className="w-full font-sans"
-      style={{
-        background: "linear-gradient(135deg, #0a0f0a 0%, #0f1a12 50%, #0a0e14 100%)",
-        minHeight: "100vh",
-        padding: "40px 20px",
-      }}
+      className="w-full font-sans py-8 sm:py-12 md:py-16 px-4 sm:px-6 md:px-[10%]"
+      style={{ background: C.bg }}
     >
       <style>{`
+        @keyframes fillStepLinear {
+          from { width: 0%; }
+          to   { width: 100%; }
+        }
+        @keyframes fillTimelineHeight {
+          from { height: 0%; }
+          to   { height: 100%; }
+        }
+        @keyframes fillTimelineDot {
+          from { top: -3px; }
+          to   { top: calc(100% - 3px); }
+        }
         @keyframes visualEnter {
-          from { opacity: 0; transform: translateY(28px) scale(.96); filter: blur(5px); }
-          to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+          from { opacity: 0; transform: translateY(16px); }
+          to   { opacity: 1; transform: translateY(0); }
         }
         @keyframes activeGlow {
-          0%, 100% { box-shadow: 0 4px 18px rgba(110,231,183,0.2); }
-          50%       { box-shadow: 0 8px 28px rgba(110,231,183,0.45); }
+          0%,100% { box-shadow: 0 6px 0 ${C.greenDark}, 0 10px 22px ${C.green}30; }
+          50%      { box-shadow: 0 8px 0 ${C.greenDark}, 0 14px 30px ${C.green}55; }
         }
-        @keyframes cursorBlink {
-          0%, 100% { opacity: 1; }
-          50%       { opacity: 0; }
-        }
-        @keyframes spinPulse {
-          from { transform: scale(1); opacity: 0.6; }
-          to   { transform: scale(1.4); opacity: 1; }
-        }
-        @keyframes leafFloat {
-          0%, 100% { transform: translateY(0) rotate(0deg); }
-          50%       { transform: translateY(-8px) rotate(5deg); }
-        }
+        @keyframes cursorBlink { 0%,100%{opacity:1} 50%{opacity:0} }
+        @keyframes spinPulse   { from{transform:scale(1);opacity:.6} to{transform:scale(1.4);opacity:1} }
       `}</style>
 
       {/* Header */}
       <div style={{ textAlign: "center", marginBottom: 48 }}>
-        <div style={{
-          display: "inline-block",
-          fontSize: 10, fontWeight: 800, letterSpacing: "2px",
-          color: "rgba(110,231,183,0.6)",
-          border: "1px solid rgba(110,231,183,0.2)",
-          borderRadius: 999, padding: "5px 14px", marginBottom: 16,
-        }}>
-          🌍 KARMA BUMI
+        <div style={{ display: "inline-flex", alignItems: "center", background: C.cream, border: `2px solid ${C.border}`, borderRadius: 999, padding: "6px 18px", marginBottom: 16, fontSize: 12, fontWeight: 700, letterSpacing: "1.5px", color: C.green, boxShadow: `0 3px 0 ${C.greenDark}`, textTransform: "uppercase" }}>
+          CARA KERJA SISTEM
         </div>
-        <h2 style={{
-          fontSize: "clamp(22px, 4vw, 32px)", fontWeight: 900,
-          color: "#e2e8f0", margin: 0, lineHeight: 1.2,
-          letterSpacing: "-0.5px",
-        }}>
-          The Eco-Confession Engine
+        <h2 className="font-display" style={{ fontSize: "clamp(28px, 4.5vw, 48px)", color: C.ink, margin: 0, lineHeight: 1.15, textTransform: "uppercase" }}>
+          SISTEM PENGAKUAN <span style={{ color: C.green }}>DOSA EKOLOGIS.</span>
         </h2>
-        <p style={{
-          marginTop: 8, fontSize: 13, color: "#475569", maxWidth: 420, marginInline: "auto",
-        }}>
-          Akui dosamu. Timbang konsekuensinya. Hadapi penghakiman. Lalu tebus semuanya.
+        <p style={{ marginTop: 14, fontSize: 16, color: C.inkMid, maxWidth: 520, marginInline: "auto", lineHeight: 1.65, fontWeight: 500 }}>
+          Akui dosamu secara jujur. Biarkan timbangan mengukur beban ekologismu, dan tebus semuanya lewat aksi nyata.
         </p>
       </div>
 
-     <div className="mx-auto grid w-full max-w-[960px] grid-cols-1 items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(320px,1fr)] md:gap-10">
-        {/* ── Left: Step List ── */}
-        <div style={{ display: "flex", flexDirection: "column" }}>
+      <div className="w-full grid grid-cols-1 md:grid-cols-[55fr_45fr] items-center gap-8 md:gap-12">
+
+        {/* ── Left: Step List (55%) ── */}
+        <div className="w-full flex flex-col">
           {STEPS.map((step, index) => {
             const isActive = step.id === active;
             const isDone   = step.id < active;
-
             return (
               <div key={step.id} style={{ display: "flex" }}>
-                {/* Timeline column */}
+                {/* Timeline */}
                 <div style={{ marginRight: 16, display: "flex", width: 38, flexShrink: 0, flexDirection: "column", alignItems: "center" }}>
                   <button
                     onClick={() => handleClick(step.id)}
                     style={{
-                      width: 36, height: 36, borderRadius: "50%", border: "none",
+                      width: 36, height: 36, borderRadius: "50%",
+                      border: `2.5px solid ${isActive ? C.green : isDone ? C.border : C.creamDark}`,
                       cursor: "pointer",
-                      background: isActive
-                        ? "linear-gradient(135deg,#22c55e,#6ee7b7)"
-                        : isDone ? "rgba(110,231,183,0.15)" : "rgba(255,255,255,0.05)",
-                      color: isActive ? "#0a0f0a" : isDone ? "#6ee7b7" : "#475569",
-                      fontWeight: 800, fontSize: 11,
+                      background: isActive ? C.green : isDone ? C.greenPale : C.cream,
+                      color: isActive ? "#fff" : isDone ? C.green : C.inkLight,
+                      fontWeight: 900, fontSize: 11,
+                      fontFamily: "var(--font-mono, 'Space Mono', monospace)",
                       display: "flex", alignItems: "center", justifyContent: "center",
                       transform: isActive ? "scale(1.1)" : "scale(1)",
                       transition: "all .45s cubic-bezier(.34,1.56,.64,1)",
                       animation: isActive ? "activeGlow 2s ease-in-out infinite" : "none",
                       position: "relative", zIndex: 2,
+                      boxShadow: isActive ? `0 5px 0 ${C.greenDark}` : `0 3px 0 ${C.creamDark}`,
                     }}
                   >
                     {isDone ? "✓" : `0${step.id}`}
                   </button>
 
                   {index < STEPS.length - 1 && (
-                    <div style={{
-                      width: 2, flex: 1, minHeight: 38, margin: "5px 0",
-                      background: "rgba(255,255,255,0.06)", position: "relative",
-                      overflow: "hidden", borderRadius: 999,
-                    }}>
-                      <div style={{
-                        position: "absolute", top: 0, left: 0, width: "100%",
-                        height: step.id < active
-                          ? "100%"
-                          : step.id === active ? `${progress}%` : "0%",
-                        background: "linear-gradient(to bottom,#22c55e,#6ee7b7)",
-                        transition: step.id === active
-                          ? "height .08s linear"
-                          : "height .55s cubic-bezier(.16,1,.3,1)",
-                        boxShadow: step.id <= active ? "0 0 8px rgba(110,231,183,0.35)" : "none",
-                      }} />
+                    <div style={{ width: 3, flex: 1, minHeight: 38, margin: "5px 0", background: C.creamDark, position: "relative", overflow: "hidden", borderRadius: 999 }}>
+                      <div
+                        key={`tl-fill-${step.id}-${active}`}
+                        style={{
+                          position: "absolute",
+                          top: 0,
+                          left: 0,
+                          width: "100%",
+                          height: step.id < active ? "100%" : step.id === active ? "0%" : "0%",
+                          background: `linear-gradient(to bottom,${C.green},${C.greenLight})`,
+                          animation: step.id === active ? `fillTimelineHeight ${STEP_DURATION}ms linear forwards` : "none",
+                          transition: step.id < active ? "height .35s ease" : "none",
+                          boxShadow: step.id <= active ? `0 0 8px ${C.green}55` : "none",
+                          willChange: "height",
+                        }}
+                      />
                       {step.id === active && (
-                        <div style={{
-                          position: "absolute", width: 6, height: 6, borderRadius: "50%",
-                          background: "#6ee7b7",
-                          left: -2, top: `calc(${progress}% - 3px)`,
-                          transition: "top .08s linear", zIndex: 2,
-                        }} />
+                        <div
+                          key={`tl-dot-${step.id}-${active}`}
+                          style={{
+                            position: "absolute",
+                            width: 7,
+                            height: 7,
+                            borderRadius: "50%",
+                            background: C.cream,
+                            border: `2px solid ${C.green}`,
+                            left: -2,
+                            top: -3,
+                            animation: `fillTimelineDot ${STEP_DURATION}ms linear forwards`,
+                            zIndex: 2,
+                            willChange: "top",
+                          }}
+                        />
                       )}
                     </div>
                   )}
                 </div>
 
-                {/* Step content */}
+                {/* Content */}
                 <div style={{ flex: 1, paddingBottom: index < STEPS.length - 1 ? 28 : 0 }}>
                   {isActive ? (
-                    <div style={{
-                      background: "rgba(255,255,255,0.04)",
-                      borderRadius: 16, padding: 20,
-                      border: "1px solid rgba(110,231,183,0.2)",
-                      boxShadow: "0 12px 32px rgba(0,0,0,0.3), 0 0 0 1px rgba(110,231,183,0.05)",
-                      animation: "visualEnter .5s cubic-bezier(.16,1,.3,1) both",
-                    }}>
-                      <div style={{
-                        fontSize: 9, fontWeight: 800, letterSpacing: "1px",
-                        color: "#6ee7b7", marginBottom: 6,
-                      }}>
-                        {step.tag}
-                      </div>
-                      <div style={{
-                        fontSize: 17, fontWeight: 750, lineHeight: 1.3,
-                        color: "#e2e8f0", marginBottom: 8, letterSpacing: "-0.2px",
-                      }}>
+                    <div style={{ ...card("-0.5deg", { padding: "18px 20px", animation: "visualEnter .45s cubic-bezier(.16,1,.3,1) both", willChange: "transform, opacity" }) }}>
+                      <Pill>{step.tag}</Pill>
+                      <div style={{ fontSize: 18, fontWeight: 900, lineHeight: 1.25, color: C.ink, marginBottom: 8, letterSpacing: "-0.2px", fontFamily: "var(--font-display, 'Stojam', sans-serif)", textTransform: "uppercase" }}>
                         {step.title}
                       </div>
-                      <div style={{ fontSize: 13, lineHeight: 1.6, color: "#64748b" }}>
+                      <div style={{ fontSize: 13.5, lineHeight: 1.6, color: C.inkMid, fontFamily: "var(--font-body, 'Manrope', sans-serif)" }}>
                         {step.description}
                       </div>
-                      <ProgressBar progress={progress} />
+                      <ProgressBar stepKey={active} />
                     </div>
                   ) : (
                     <button
                       onClick={() => handleClick(step.id)}
-                      style={{
-                        width: "100%", border: "none", background: "transparent",
-                        padding: "10px 0", textAlign: "left", fontFamily: "inherit",
-                        cursor: "pointer", transition: "all .3s ease",
-                      }}
-                      onMouseEnter={(e) => {
-                        (e.currentTarget.querySelector(".step-title") as HTMLElement)!.style.color = "#6ee7b7";
-                      }}
-                      onMouseLeave={(e) => {
-                        (e.currentTarget.querySelector(".step-title") as HTMLElement)!.style.color = isDone ? "#475569" : "#1e293b";
-                      }}
+                      style={{ width: "100%", border: "none", background: "transparent", padding: "10px 0", textAlign: "left", fontFamily: "inherit", cursor: "pointer", transition: "all .3s ease" }}
+                      onMouseEnter={e => { (e.currentTarget.querySelector(".step-title") as HTMLElement).style.color = C.green; }}
+                      onMouseLeave={e => { (e.currentTarget.querySelector(".step-title") as HTMLElement).style.color = isDone ? C.inkMid : C.inkLight; }}
                     >
-                      <div style={{ fontSize: 8, fontWeight: 800, letterSpacing: "1px", color: "#1e293b", marginBottom: 2 }}>
-                        {step.tag}
-                      </div>
-                      <div
-                        className="step-title"
-                        style={{
-                          fontSize: 15, fontWeight: isDone ? 600 : 500,
-                          color: isDone ? "#475569" : "#1e293b",
-                          transition: "color .25s ease",
-                        }}
-                      >
+                      <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: "1px", color: C.inkLight, marginBottom: 2, fontFamily: "var(--font-mono, 'Space Mono', monospace)", textTransform: "uppercase" }}>{step.tag}</div>
+                      <div className="step-title" style={{ fontSize: 15, fontWeight: isDone ? 800 : 600, color: isDone ? C.inkMid : C.inkLight, transition: "color .25s ease", fontFamily: "var(--font-display, 'Stojam', sans-serif)", textTransform: "uppercase" }}>
                         {step.title}
                       </div>
                     </button>
@@ -718,75 +710,51 @@ export default function KarmaBumiSteps() {
           })}
         </div>
 
-        {/* ── Right: Visual Card ── */}
-        <div style={{
-          position: "relative", minHeight: 420, overflow: "hidden",
-          borderRadius: 28,
-          border: "1px solid rgba(110,231,183,0.15)",
-          background: "linear-gradient(145deg, #0d1a10 0%, #0a1218 60%, #0d1520 100%)",
-          boxShadow: "0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(110,231,183,0.08)",
-          display: "flex", flexDirection: "column",
-        }}>
-          {/* Corner glow */}
-          <div style={{
-            position: "absolute", width: 200, height: 200, borderRadius: "50%",
-            top: -100, right: -80,
-            background: "rgba(110,231,183,0.07)", filter: "blur(50px)",
-            pointerEvents: "none",
-          }} />
-
-          {/* Grain overlay */}
-          <div style={{
-            position: "absolute", inset: 0, borderRadius: 28,
-            backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E\")",
-            opacity: 0.4, pointerEvents: "none", zIndex: 1,
-          }} />
-
-          {/* Visual area */}
+        {/* ── Right: Visual Card (45%) ── */}
+        <div className="w-full flex justify-center md:justify-end">
           <div
-            key={visualKey}
+            className="w-full min-h-[400px] sm:min-h-[460px] md:min-h-[500px]"
             style={{
-              position: "relative", flex: 1, zIndex: 2,
-              display: "flex", alignItems: "center", justifyContent: "center",
-              padding: 18,
-              animation: "visualEnter .6s cubic-bezier(.16,1,.3,1) both",
+              position: "relative",
+              overflow: "hidden",
+              borderRadius: 28,
+              border: `3px solid ${C.border}`,
+              background: C.greenPale,
+              boxShadow: `0 12px 0 ${C.greenDark}, 0 20px 40px rgba(32,48,40,0.18)`,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              transform: "translateZ(0)",
             }}
           >
-            {activeStep.visual}
-          </div>
+            {/* Top stripe accent */}
+            <div style={{ position: "absolute", top: 0, left: "10%", right: "10%", height: 5, borderRadius: "0 0 10px 10px", background: `linear-gradient(90deg, ${C.green}, ${C.greenLight}, ${C.green})`, zIndex: 5 }} />
 
-          {/* Footer */}
-          <div style={{
-            position: "relative", zIndex: 2,
-            background: "rgba(0,0,0,0.4)",
-            backdropFilter: "blur(14px)",
-            padding: "16px 22px",
-            borderTop: "1px solid rgba(110,231,183,0.1)",
-          }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-              <div>
-                <div style={{ fontSize: 14, fontWeight: 750, color: "#e2e8f0", letterSpacing: "-0.2px" }}>
-                  {activeStep.title}
-                </div>
-                <div style={{ marginTop: 3, fontSize: 8, fontWeight: 800, letterSpacing: "1.2px", color: "#6ee7b7" }}>
-                  {activeStep.tag} — KARMA BUMI
-                </div>
-              </div>
+            {/* Background glow using lightweight radial gradient instead of runtime blur filter */}
+            <div style={{ position: "absolute", width: 220, height: 220, borderRadius: "50%", top: -80, right: -80, background: `radial-gradient(circle, ${C.green}35 0%, transparent 70%)`, pointerEvents: "none" }} />
 
-              {/* Dot indicators */}
-              <div style={{ display: "flex", gap: 5 }}>
-                {STEPS.map((step) => (
-                  <button
-                    key={step.id}
-                    onClick={() => handleClick(step.id)}
-                    style={{
-                      width: step.id === active ? 18 : 6, height: 6,
-                      borderRadius: 99, border: "none", padding: 0, cursor: "pointer",
-                      background: step.id === active ? "#6ee7b7" : "rgba(255,255,255,0.15)",
-                      transition: "all .35s cubic-bezier(.34,1.56,.64,1)",
-                    }}
-                  />
-                ))}
+            {/* Visual */}
+            <div key={visualKey} style={{ position: "relative", flex: 1, minHeight: 0, zIndex: 2, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px 8px", animation: "visualEnter .45s cubic-bezier(.16,1,.3,1) both", willChange: "transform, opacity" }}>
+              {activeStep.visual}
+            </div>
+
+            {/* Footer */}
+            <div style={{ position: "relative", zIndex: 2, background: C.cream, borderTop: `2px solid ${C.border}55`, padding: "14px 20px", flexShrink: 0 }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+                <div>
+                  <div style={{ fontSize: 14, fontWeight: 800, color: C.ink, letterSpacing: "-0.2px" }}>{activeStep.title}</div>
+                  <div style={{ marginTop: 3, fontSize: 8, fontWeight: 900, letterSpacing: "1.2px", color: C.green }}>{activeStep.tag} — KARMA BUMI</div>
+                </div>
+                <div style={{ display: "flex", gap: 5 }}>
+                  {STEPS.map(step => (
+                    <button
+                      key={step.id}
+                      onClick={() => handleClick(step.id)}
+                      aria-label={`Buka langkah ${step.id}: ${step.title}`}
+                      style={{ width: step.id === active ? 18 : 6, height: 6, borderRadius: 99, border: "none", padding: 0, cursor: "pointer", background: step.id === active ? C.green : C.greenPale, border: `1.5px solid ${C.border}`, boxShadow: step.id === active ? `0 2px 0 ${C.greenDark}` : "none", transition: "all .35s cubic-bezier(.34,1.56,.64,1)" } as React.CSSProperties}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
           </div>

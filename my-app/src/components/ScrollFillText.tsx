@@ -13,20 +13,20 @@ interface ScrollFillTextProps {
 }
 
 const ScrollFillText: React.FC<ScrollFillTextProps> = ({
-  eyebrow = "ABOUT",
+  eyebrow = "TENTANG KARMA BUMI",
   lines = [
-    "Powered by intelligent insights,",
-    "CashMind monitors every financial flow",
-    "across your accounts — helping you",
-    "save smarter, spend wiser,",
-    "and take full control of your financial future.",
+    "Setiap pilihan meninggalkan jejak.",
+    "Karma Bumi menimbang beban ekologismu —",
+    "dari mandi 40 menit hingga sampah plastik.",
+    "Akui dosamu secara jujur dan anonim,",
+    "lalu tebus dengan aksi nyata untuk bumi kita.",
   ],
-  height = 70,
-  scrollRoom = 150,
-  textSize = "text-4xl md:text-5xl",
+  height = 100,
+  scrollRoom = 110,
+  textSize = "text-2xl sm:text-3xl md:text-4xl lg:text-5xl",
   maxWidth = "max-w-4xl",
-  filledColor = "#ffffff",
-  emptyColor = "#2a2a2a",
+  filledColor = "#203028",
+  emptyColor = "#5c7d6c",
   className = "",
 }) => {
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -86,7 +86,7 @@ const ScrollFillText: React.FC<ScrollFillTextProps> = ({
   return (
     <div
       ref={wrapperRef}
-      className={`relative ${className}`}
+      className={`relative ${className} bg-[#f8f6ea]`}
       style={{ height: `${totalHeight}vh` }}
     >
       <div
@@ -98,21 +98,24 @@ const ScrollFillText: React.FC<ScrollFillTextProps> = ({
           right: 0,
           height: `${height}vh`,
           display: "flex",
+          flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          padding: "0 1.5rem",
+          padding: "clamp(24px, 4vh, 48px) clamp(16px, 4vw, 10%) clamp(48px, 8vh, 96px) clamp(16px, 4vw, 10%)",
+          boxSizing: "border-box",
           zIndex: phase === "active" ? 10 : "auto",
         }}
       >
-        <div className={`w-full ${maxWidth} text-center`}>
+        <div className={`w-full mx-auto ${maxWidth} text-center`}>
           {eyebrow && (
-            <div className="mb-8 flex justify-center">
+            <div className="mb-3 sm:mb-4 md:mb-5 flex justify-center">
               <span
-                className="rounded-full px-4 py-1.5 text-xs font-semibold tracking-[0.18em]"
+                className="rounded-full px-4 py-1.5 text-xs font-bold tracking-[0.18em]"
                 style={{
-                  border: "1px solid rgba(255,255,255,0.15)",
-                  backgroundColor: "rgba(255,255,255,0.06)",
-                  color: "rgba(255,255,255,0.5)",
+                  border: "1.5px solid #4e9b7c",
+                  backgroundColor: "#dcf2eb",
+                  color: "#235c46",
+                  boxShadow: "0 2px 0 #34735a",
                 }}
               >
                 {eyebrow}
@@ -120,7 +123,7 @@ const ScrollFillText: React.FC<ScrollFillTextProps> = ({
             </div>
           )}
 
-          <div className={`${textSize} font-medium leading-[1.25] tracking-[-0.04em]`}>
+          <div className={`${textSize} font-medium leading-[1.3] sm:leading-[1.25] tracking-[-0.03em] sm:tracking-[-0.04em] flex flex-col gap-1 sm:gap-1.5`}>
             {lines.map((line, index) => {
               const start = index / lines.length;
               const end = (index + 1) / lines.length;
