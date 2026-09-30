@@ -1,6 +1,5 @@
 import type { Redemption } from "../../lib/redemptions";
-
-export type TreeStage = "seed" | "sprout" | "growing" | "mature" | "bloom";
+import { FRUITS_PER_TREE, MAX_REDEMPTIONS, MAX_TREES } from "./treeData";
 
 export interface CompletedTree {
   id: string;
@@ -10,7 +9,9 @@ export interface CompletedTree {
   completedAt: string;
 }
 
-export const REDEMPTIONS_PER_TREE = 4;
+// 1 aksi penebusan = 1 buah. 1 pohon = 9 buah. Total 7 pohon.
+export const REDEMPTIONS_PER_TREE = FRUITS_PER_TREE;
+
 const TREE_HISTORY_KEY = "karmaBumiTreeHistory";
 const TREE_GROWTH_EVENT_KEY = "karmaBumiTreeGrowthEvent";
 
@@ -18,15 +19,30 @@ export interface TreeGrowthEvent {
   username: string;
   redemptionCount: number;
   treeNumber: number;
-  stage: TreeStage;
+  fruitCount: number;
   occurredAt: string;
 }
 
 export interface TreePlot {
   id: string;
   treeNumber: number;
-  stage: TreeStage;
+  fruitCount: number;
   status: "growing" | "waiting";
+}
+
+/** Pohon aktif & jumlah buah, sama seperti logic RedemptionTree */
+function getFruitState(redeemedCount: number) {
+  const count = Math.min(Math.max(redeemedCount, 0), MAX_REDEMPTIONS);
+  const activeTreeIndex =
+    count === 0
+      ? 0
+      : Math.min(Math.floor((count - 1) / FRUITS_PER_TREE), MAX_TREES - 1);
+  const fruitCount = count === 0 ? 0 : ((count - 1) % FRUITS_PER_TREE) + 1;
+  const completedCount = Math.min(
+    Math.floor(count / FRUITS_PER_TREE),
+    MAX_TREES,
+  );
+  return { count, activeTreeIndex, fruitCount, completedCount };
 }
 
 function readTreeHistory(): CompletedTree[] {
@@ -52,77 +68,64 @@ export function syncTreeHistory(
 ): CompletedTree[] {
   const allTrees = readTreeHistory();
   const userTrees = allTrees.filter((tree) => tree.username === username);
-  const completedCount = Math.floor(redeemedCount / REDEMPTIONS_PER_TREE);
+  const { completedCount } = getFruitState(redeemedCount);
   const missingTrees = Array.from(
     { length: Math.max(completedCount - userTrees.length, 0) },
     (_, index) => ({
       id: `tree-${Date.now()}-${userTrees.length + index + 1}`,
       username,
       treeNumber: userTrees.length + index + 1,
-      redeemedSins: (userTrees.length + index + 1) * REDEMPTIONS_PER_TREE,
+      redeemedSins: (userTrees.length + index + 1) * FRUITS_PER_TREE,
       completedAt: new Date().toISOString(),
     }),
   );
 
   if (missingTrees.length === 0) return userTrees;
 
-  const nextTrees = [...allTrees, ...missingTrees];
-  localStorage.setItem(TREE_HISTORY_KEY, JSON.stringify(nextTrees));
+  localStorage.setItem(
+    TREE_HISTORY_KEY,
+    JSON.stringify([...allTrees, ...missingTrees]),
+  );
   return [...userTrees, ...missingTrees];
 }
 
-export function getTreeStage(progress: number): TreeStage {
-  if (progress >= 3) return "mature";
-  if (progress >= 2) return "growing";
-  if (progress >= 1) return "sprout";
-  return "seed";
-}
-
 export function getTreeProgress(redemptions: Redemption[]) {
-  const redeemedCount = redemptions.length;
-  const progress = redeemedCount % REDEMPTIONS_PER_TREE;
+  const { count, activeTreeIndex, fruitCount, completedCount } = getFruitState(
+    redemptions.length,
+  );
   return {
-    redeemedCount,
-    progress,
-    progressPercent: Math.round((progress / REDEMPTIONS_PER_TREE) * 100),
-    stage: getTreeStage(progress),
-    completedCount: Math.floor(redeemedCount / REDEMPTIONS_PER_TREE),
+    redeemedCount: count,
+    treeNumber: activeTreeIndex + 1,
+    fruitCount,
+    progressPercent: Math.round((fruitCount / FRUITS_PER_TREE) * 100),
+    completedCount,
+    isTreeFull: fruitCount === FRUITS_PER_TREE,
+    isAllComplete: completedCount >= MAX_TREES,
   };
 }
 
+/** Pohon aktif + 2 pohon berikutnya */
 export function getTreeForest(redeemedCount: number): TreePlot[] {
-  const completedCount = Math.floor(redeemedCount / REDEMPTIONS_PER_TREE);
-  const currentProgress = redeemedCount % REDEMPTIONS_PER_TREE;
+  const { activeTreeIndex, fruitCount } = getFruitState(redeemedCount);
 
-  return [
-    {
-      id: `tree-plot-${completedCount + 1}`,
-      treeNumber: completedCount + 1,
-      stage: getTreeStage(currentProgress),
-      status: "growing",
-    },
-    {
-      id: `tree-plot-${completedCount + 2}`,
-      treeNumber: completedCount + 2,
-      stage: "sprout",
-      status: "waiting",
-    },
-    {
-      id: `tree-plot-${completedCount + 3}`,
-      treeNumber: completedCount + 3,
-      stage: "growing",
-      status: "waiting",
-    },
-  ];
+  return [0, 1, 2]
+    .map((offset) => activeTreeIndex + offset)
+    .filter((index) => index < MAX_TREES)
+    .map((index, position) => ({
+      id: `tree-plot-${index + 1}`,
+      treeNumber: index + 1,
+      fruitCount: position === 0 ? fruitCount : 0,
+      status: position === 0 ? ("growing" as const) : ("waiting" as const),
+    }));
 }
 
 export function recordTreeGrowth(username: string, redeemedCount: number): void {
-  const progress = redeemedCount % REDEMPTIONS_PER_TREE;
+  const { count, activeTreeIndex, fruitCount } = getFruitState(redeemedCount);
   const event: TreeGrowthEvent = {
     username,
-    redemptionCount: redeemedCount,
-    treeNumber: Math.floor(redeemedCount / REDEMPTIONS_PER_TREE) + 1,
-    stage: getTreeStage(progress),
+    redemptionCount: count,
+    treeNumber: activeTreeIndex + 1,
+    fruitCount,
     occurredAt: new Date().toISOString(),
   };
   localStorage.setItem(TREE_GROWTH_EVENT_KEY, JSON.stringify(event));

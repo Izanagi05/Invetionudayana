@@ -1,4 +1,9 @@
-import { useMemo } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 interface HomeKarmaScaleProps {
   tiltDeg: number;
@@ -6,203 +11,621 @@ interface HomeKarmaScaleProps {
   activeSinDebt?: number;
 }
 
+const ASSET_BASE = "/parallaxsvg";
+
+const asset = (name: string) =>
+  `${ASSET_BASE}/${name}.svg`;
+
+const NERACA_ASSETS = {
+  tiangGabung: asset("tiang"),
+  tiangAtas: asset("tiangatas"),
+  plateKiri: asset("piringkiri"),
+  plateKanan: asset("piringkanan"),
+};
+
+const DESIGN_WIDTH = 1000;
+const DESIGN_HEIGHT = 420;
+
+const MAX_TILT = 18;
+const MAX_PLATE_MOVE = 68;
+
+const SCALE_LAYOUT = {
+  stand: {
+    left: 410,
+    bottom: 0,
+    width: 180,
+    height: 390,
+  },
+
+  beam: {
+    left: 350,
+    top: 0,
+    width: 300,
+    height: 82,
+  },
+
+  leftPlate: {
+    left: 120,
+    top: 58,
+    width: 280,
+    height: 225,
+  },
+
+  rightPlate: {
+    left: 600,
+    top: 58,
+    width: 280,
+    height: 225,
+  },
+
+  leftWeightArea: {
+    left: 120,
+    top: 58,
+    width: 280,
+    height: 225,
+  },
+
+  rightWeightArea: {
+    left: 600,
+    top: 58,
+    width: 280,
+    height: 225,
+  },
+
+  pivot: {
+    left: 500,
+    top: 0,
+  },
+};
+
+function clamp(
+  value: number,
+  min: number,
+  max: number
+) {
+  return Math.max(
+    min,
+    Math.min(max, value)
+  );
+}
+
 export default function HomeKarmaScale({
   tiltDeg,
   isSubmitting = false,
   activeSinDebt = 0,
 }: HomeKarmaScaleProps) {
-  // Clamp tilt within sensible limits for aesthetic balance
+  const containerRef =
+    useRef<HTMLDivElement | null>(null);
+
+  const [scale, setScale] = useState(1);
+
+  useEffect(() => {
+    const element =
+      containerRef.current;
+
+    if (!element) {
+      return;
+    }
+
+    const updateScale = () => {
+      const availableWidth =
+        element.clientWidth;
+
+      if (!availableWidth) {
+        return;
+      }
+
+      const nextScale = Math.min(
+        1,
+        availableWidth / DESIGN_WIDTH
+      );
+
+      setScale(nextScale);
+    };
+
+    updateScale();
+
+    const resizeObserver =
+      new ResizeObserver(() => {
+        updateScale();
+      });
+
+    resizeObserver.observe(element);
+
+    return () => {
+      resizeObserver.disconnect();
+    };
+  }, []);
+
   const displayTilt = useMemo(() => {
-    return Math.max(-18, Math.min(18, tiltDeg));
+    return clamp(
+      tiltDeg,
+      -MAX_TILT,
+      MAX_TILT
+    );
   }, [tiltDeg]);
 
-  // Calculate plate offsets based on tilt
-  const radians = (displayTilt * Math.PI) / 180;
-  const beamHalfLength = 160;
-  const leftDrop = Math.sin(radians) * beamHalfLength;
-  const rightRise = -leftDrop;
+  const balanceRatio = useMemo(() => {
+    return displayTilt / MAX_TILT;
+  }, [displayTilt]);
+
+  const leftPlateY = useMemo(() => {
+    return (
+      -balanceRatio *
+      MAX_PLATE_MOVE
+    );
+  }, [balanceRatio]);
+
+  const rightPlateY = useMemo(() => {
+    return (
+      balanceRatio *
+      MAX_PLATE_MOVE
+    );
+  }, [balanceRatio]);
+
+  const beamTransition = isSubmitting
+    ? "transform 0.4s cubic-bezier(0.34,1.56,0.64,1)"
+    : "transform 0.72s cubic-bezier(.16,1,.3,1)";
+
+  const plateTransition = isSubmitting
+    ? "transform 0.4s cubic-bezier(0.34,1.56,0.64,1)"
+    : "transform 0.72s cubic-bezier(.16,1,.3,1)";
+
+  const hasSinDebt =
+    activeSinDebt > 0;
 
   return (
-    <div className="home-scale-container" aria-label="Visual Timbangan Karma">
-      {/* Subtle organic ambient glow */}
-      <div className="home-scale-glow" />
-
-      {/* Floating organic nature particles */}
-      <div className="home-scale-particles" aria-hidden="true">
-        <span className="scale-leaf leaf-1">🍃</span>
-        <span className="scale-leaf leaf-2">🌱</span>
-        <span className="scale-leaf leaf-3">✨</span>
-      </div>
-
-      <svg
-        viewBox="0 0 500 480"
-        className={`home-scale-svg ${isSubmitting ? "is-weighing" : ""}`}
-        xmlns="http://www.w3.org/2000/svg"
+    <div
+      ref={containerRef}
+      aria-label="Visual Timbangan Karma"
+      style={{
+        position: "relative",
+        width: "100%",
+        height: `${DESIGN_HEIGHT * scale}px`,
+        minHeight: `${DESIGN_HEIGHT * scale}px`,
+        overflow: "visible",
+        pointerEvents: "none",
+        userSelect: "none",
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          width: `${DESIGN_WIDTH}px`,
+          height: `${DESIGN_HEIGHT}px`,
+          left: "50%",
+          top: 0,
+          transform: `translateX(-50%) scale(${scale})`,
+          transformOrigin: "top center",
+          overflow: "visible",
+          pointerEvents: "none",
+        }}
       >
-        <defs>
-          <linearGradient id="beamGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#76c86d" />
-            <stop offset="50%" stopColor="#4f9f4c" />
-            <stop offset="100%" stopColor="#2e642d" />
-          </linearGradient>
-
-          <linearGradient id="plateEarthGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#89d784" />
-            <stop offset="100%" stopColor="#58a855" />
-          </linearGradient>
-
-          <linearGradient id="plateSinGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#f5b86b" />
-            <stop offset="100%" stopColor="#d97738" />
-          </linearGradient>
-
-          <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#203028" floodOpacity="0.12" />
-          </filter>
-
-          <filter id="weightGlow" x="-30%" y="-30%" width="160%" height="160%">
-            <feDropShadow dx="0" dy="0" stdDeviation="8" floodColor="#f5a623" floodOpacity="0.5" />
-          </filter>
-        </defs>
-
-        {/* Base Shadow */}
-        <ellipse cx="250" cy="445" rx="140" ry="18" fill="#203028" opacity="0.1" />
-
-        {/* Central Stand / Pedestal */}
-        <g filter="url(#softShadow)">
-          {/* Base bottom */}
-          <rect x="175" y="420" width="150" height="24" rx="12" fill="#2d5732" stroke="#1d3b20" strokeWidth="3" />
-          <rect x="190" y="412" width="120" height="12" rx="6" fill="#4f9f4c" />
-          
-          {/* Main vertical column */}
-          <path
-            d="M 238 160 L 262 160 L 268 415 L 232 415 Z"
-            fill="url(#beamGrad)"
-            stroke="#1d3b20"
-            strokeWidth="3"
-          />
-          <line x1="250" y1="168" x2="250" y2="410" stroke="#8ae280" strokeWidth="2" opacity="0.6" strokeDasharray="6 4" />
-          
-          {/* Center fulcrum pivot hub */}
-          <circle cx="250" cy="155" r="22" fill="#214224" stroke="#8ae280" strokeWidth="3.5" />
-          <circle cx="250" cy="155" r="9" fill="#8ae280" />
-          <circle cx="250" cy="155" r="3" fill="#1d3b20" />
-        </g>
-
-        {/* Rotating Beam Assembly */}
-        <g
+        <div
           style={{
-            transformOrigin: "250px 155px",
-            transform: `rotate(${displayTilt}deg)`,
-            transition: isSubmitting ? "transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)" : "transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1)",
+            position: "relative",
+            width: `${DESIGN_WIDTH}px`,
+            height: `${DESIGN_HEIGHT}px`,
+            overflow: "visible",
           }}
         >
-          {/* The main wooden/metal beam */}
-          <rect
-            x="80"
-            y="148"
-            width="340"
-            height="14"
-            rx="7"
-            fill="url(#beamGrad)"
-            stroke="#1d3b20"
-            strokeWidth="3"
-            filter="url(#softShadow)"
+          <img
+            src={NERACA_ASSETS.tiangGabung}
+            alt=""
+            draggable={false}
+            style={{
+              position: "absolute",
+              left: `${SCALE_LAYOUT.stand.left}px`,
+              bottom: `${SCALE_LAYOUT.stand.bottom}px`,
+              width: `${SCALE_LAYOUT.stand.width}px`,
+              height: `${SCALE_LAYOUT.stand.height}px`,
+              display: "block",
+              objectFit: "fill",
+              pointerEvents: "none",
+              userSelect: "none",
+            }}
           />
 
-          {/* Left hanging ring (Earth / Balance side) */}
-          <circle cx="100" cy="155" r="7" fill="#8ae280" stroke="#1d3b20" strokeWidth="2.5" />
-
-          {/* Right hanging ring (Sin / Burden side) */}
-          <circle cx="400" cy="155" r="7" fill={activeSinDebt > 0 ? "#f5a623" : "#8ae280"} stroke="#1d3b20" strokeWidth="2.5" />
-
-          {/* Scale pointer / needle */}
-          <polygon points="248,155 252,155 250,95" fill="#f5c242" stroke="#1d3b20" strokeWidth="1.5" />
-        </g>
-
-        {/* LEFT PLATE (Earth / Pure Deeds) */}
-        <g
-          style={{
-            transform: `translate(0px, ${leftDrop}px)`,
-            transition: isSubmitting ? "transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)" : "transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1)",
-          }}
-        >
-          {/* Hanging cords */}
-          <line x1="100" y1="162" x2="60" y2="285" stroke="#325b36" strokeWidth="2" />
-          <line x1="100" y1="162" x2="140" y2="285" stroke="#325b36" strokeWidth="2" />
-          <line x1="100" y1="162" x2="100" y2="285" stroke="#325b36" strokeWidth="1.5" strokeDasharray="3 3" />
-
-          {/* Plate bowl */}
-          <path
-            d="M 50 285 Q 100 325 150 285 Z"
-            fill="url(#plateEarthGrad)"
-            stroke="#1d3b20"
-            strokeWidth="3"
-            filter="url(#softShadow)"
-          />
-          <ellipse cx="100" cy="285" rx="50" ry="8" fill="#a4e89e" stroke="#1d3b20" strokeWidth="2.5" />
-
-          {/* Living sprout / leaves on earth plate */}
-          <g transform="translate(100, 275)">
-            <path d="M 0 0 Q -10 -15 -18 -8 Q -10 -3 0 0" fill="#2d6a31" />
-            <path d="M 0 0 Q 10 -18 18 -10 Q 10 -3 0 0" fill="#449e49" />
-            <path d="M 0 0 L 0 -12" stroke="#1d3b20" strokeWidth="2" />
-          </g>
-          <text
-            x="100"
-            y="340"
-            textAnchor="middle"
-            fill="#2d5732"
-            style={{ fontSize: "11px", fontWeight: 700, letterSpacing: "0.12em", fontFamily: "monospace" }}
+          <div
+            style={{
+              position: "absolute",
+              left: 0,
+              top: 0,
+              width: `${DESIGN_WIDTH}px`,
+              height: `${SCALE_LAYOUT.beam.height}px`,
+              transform: `rotate(${displayTilt}deg)`,
+              transformOrigin: "500px 0px",
+              transition: beamTransition,
+              willChange: "transform",
+              pointerEvents: "none",
+              zIndex: 20,
+            }}
           >
-            BUMI SEIMBANG
-          </text>
-        </g>
+            <img
+              src={NERACA_ASSETS.tiangAtas}
+              alt=""
+              draggable={false}
+              style={{
+                position: "absolute",
+                left: `${SCALE_LAYOUT.beam.left}px`,
+                top: `${SCALE_LAYOUT.beam.top}px`,
+                width: `${SCALE_LAYOUT.beam.width}px`,
+                height: `${SCALE_LAYOUT.beam.height}px`,
+                display: "block",
+                objectFit: "fill",
+                pointerEvents: "none",
+                userSelect: "none",
+              }}
+            />
+          </div>
 
-        {/* RIGHT PLATE (Dosa Lingkungan / Sin Burden) */}
-        <g
-          style={{
-            transform: `translate(0px, ${rightRise}px)`,
-            transition: isSubmitting ? "transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)" : "transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1)",
-          }}
-        >
-          {/* Hanging cords */}
-          <line x1="400" y1="162" x2="360" y2="285" stroke="#5a3d22" strokeWidth="2" />
-          <line x1="400" y1="162" x2="440" y2="285" stroke="#5a3d22" strokeWidth="2" />
-          <line x1="400" y1="162" x2="400" y2="285" stroke="#5a3d22" strokeWidth="1.5" strokeDasharray="3 3" />
-
-          {/* Plate bowl */}
-          <path
-            d="M 350 285 Q 400 325 450 285 Z"
-            fill="url(#plateSinGrad)"
-            stroke="#452712"
-            strokeWidth="3"
-            filter={activeSinDebt > 0 ? "url(#weightGlow)" : "url(#softShadow)"}
-          />
-          <ellipse cx="400" cy="285" rx="50" ry="8" fill="#fbd198" stroke="#452712" strokeWidth="2.5" />
-
-          {/* Burden stones / weights on sin plate */}
-          <g transform="translate(400, 275)">
-            <ellipse cx="0" cy="2" rx="18" ry="8" fill="#543621" stroke="#2d1d12" strokeWidth="1.5" />
-            <ellipse cx="-7" cy="-5" rx="12" ry="6" fill="#784f33" stroke="#2d1d12" strokeWidth="1.5" />
-            <ellipse cx="8" cy="-6" rx="10" ry="5" fill="#664128" stroke="#2d1d12" strokeWidth="1.5" />
-          </g>
-          <text
-            x="400"
-            y="340"
-            textAnchor="middle"
-            fill="#8a4b18"
-            style={{ fontSize: "11px", fontWeight: 700, letterSpacing: "0.12em", fontFamily: "monospace" }}
+          <div
+            style={{
+              position: "absolute",
+              left: `${SCALE_LAYOUT.leftPlate.left}px`,
+              top: `${SCALE_LAYOUT.leftPlate.top}px`,
+              width: `${SCALE_LAYOUT.leftPlate.width}px`,
+              height: `${SCALE_LAYOUT.leftPlate.height}px`,
+              transform: `translateY(${leftPlateY}px)`,
+              transition: plateTransition,
+              willChange: "transform",
+              pointerEvents: "none",
+              zIndex: 30,
+            }}
           >
-            BEBAN DOSA
-          </text>
-        </g>
-      </svg>
+            <img
+              src={NERACA_ASSETS.plateKiri}
+              alt=""
+              draggable={false}
+              style={{
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                display: "block",
+                objectFit: "fill",
+                pointerEvents: "none",
+                userSelect: "none",
+              }}
+            />
 
-      {/* Scale status footer tag */}
-      <div className="home-scale-badge">
-        <span className="scale-pulse-dot" />
-        <span>TIMBANGAN AKTIF</span>
+            <div
+              style={{
+                position: "absolute",
+                left: "50%",
+                top: "76%",
+                transform: "translate(-50%, -50%)",
+                width: "74px",
+                height: "62px",
+                pointerEvents: "none",
+              }}
+            >
+              <svg
+                width="74"
+                height="62"
+                viewBox="0 0 74 62"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M37 53 Q33 37 37 20"
+                  stroke="#1d3b20"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  fill="none"
+                />
+
+                <path
+                  d="M37 36 Q25 22 14 26 Q16 38 37 36Z"
+                  fill="#2d6a31"
+                />
+
+                <path
+                  d="M37 30 Q48 12 62 19 Q59 32 37 30Z"
+                  fill="#449e49"
+                />
+
+                <path
+                  d="M37 22 Q35 9 25 8 Q23 19 37 22Z"
+                  fill="#68b95f"
+                />
+
+                <path
+                  d="M37 20 Q45 5 54 7 Q55 18 37 20Z"
+                  fill="#347d38"
+                />
+              </svg>
+            </div>
+          </div>
+
+          <div
+            style={{
+              position: "absolute",
+              left: `${SCALE_LAYOUT.rightPlate.left}px`,
+              top: `${SCALE_LAYOUT.rightPlate.top}px`,
+              width: `${SCALE_LAYOUT.rightPlate.width}px`,
+              height: `${SCALE_LAYOUT.rightPlate.height}px`,
+              transform: `translateY(${rightPlateY}px)`,
+              transition: plateTransition,
+              willChange: "transform",
+              pointerEvents: "none",
+              zIndex: 30,
+            }}
+          >
+            <img
+              src={NERACA_ASSETS.plateKanan}
+              alt=""
+              draggable={false}
+              style={{
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                display: "block",
+                objectFit: "fill",
+                pointerEvents: "none",
+                userSelect: "none",
+                filter: hasSinDebt
+                  ? "drop-shadow(0 0 14px rgba(245,166,35,0.45))"
+                  : "none",
+                transition:
+                  "filter 0.25s ease",
+              }}
+            />
+          </div>
+
+          <div
+            style={{
+              position: "absolute",
+              left: `${SCALE_LAYOUT.rightWeightArea.left}px`,
+              top: `${SCALE_LAYOUT.rightWeightArea.top}px`,
+              width: `${SCALE_LAYOUT.rightWeightArea.width}px`,
+              height: `${SCALE_LAYOUT.rightWeightArea.height}px`,
+              transform: `translateY(${rightPlateY}px)`,
+              transition: plateTransition,
+              pointerEvents: "none",
+              zIndex: 40,
+            }}
+          >
+            {hasSinDebt && (
+              <div
+                style={{
+                  position: "absolute",
+                  left: "50%",
+                  top: "56%",
+                  transform:
+                    "translate(-50%, -50%)",
+                  width: "86px",
+                  height: "68px",
+                  pointerEvents: "none",
+                }}
+              >
+                <div
+                  style={{
+                    position: "absolute",
+                    left: "50%",
+                    bottom: "2px",
+                    width: "58px",
+                    height: "24px",
+                    transform:
+                      "translateX(-50%) rotate(-2deg)",
+                    borderRadius: "50%",
+                    background:
+                      "linear-gradient(145deg, #785036 0%, #543621 58%, #3b2518 100%)",
+                    border:
+                      "2px solid #2d1d12",
+                    boxShadow:
+                      "0 5px 10px rgba(30,16,5,0.25)",
+                  }}
+                />
+
+                <div
+                  style={{
+                    position: "absolute",
+                    left: "10px",
+                    top: "17px",
+                    width: "34px",
+                    height: "20px",
+                    transform:
+                      "rotate(-11deg)",
+                    borderRadius: "50%",
+                    background:
+                      "linear-gradient(145deg, #8a5b3a 0%, #684329 60%, #452a1b 100%)",
+                    border:
+                      "2px solid #2d1d12",
+                    boxShadow:
+                      "0 4px 8px rgba(30,16,5,0.22)",
+                  }}
+                />
+
+                <div
+                  style={{
+                    position: "absolute",
+                    right: "10px",
+                    top: "16px",
+                    width: "30px",
+                    height: "19px",
+                    transform:
+                      "rotate(9deg)",
+                    borderRadius: "50%",
+                    background:
+                      "linear-gradient(145deg, #795032 0%, #5f3d25 60%, #402718 100%)",
+                    border:
+                      "2px solid #2d1d12",
+                    boxShadow:
+                      "0 4px 8px rgba(30,16,5,0.22)",
+                  }}
+                />
+
+                <div
+                  style={{
+                    position: "absolute",
+                    left: "25px",
+                    top: "18px",
+                    width: "7px",
+                    height: "4px",
+                    borderRadius: "50%",
+                    background:
+                      "rgba(255,220,180,0.28)",
+                    transform:
+                      "rotate(-20deg)",
+                  }}
+                />
+
+                <div
+                  style={{
+                    position: "absolute",
+                    left: "45px",
+                    top: "13px",
+                    width: "5px",
+                    height: "3px",
+                    borderRadius: "50%",
+                    background:
+                      "rgba(255,220,180,0.2)",
+                    transform:
+                      "rotate(15deg)",
+                  }}
+                />
+              </div>
+            )}
+
+            {hasSinDebt && (
+              <div
+                style={{
+                  position: "absolute",
+                  left: "50%",
+                  bottom: "7px",
+                  transform:
+                    "translateX(-50%)",
+                  padding: "5px 13px",
+                  borderRadius: 999,
+                  background:
+                    "rgba(95,35,12,0.86)",
+                  border:
+                    "1px solid rgba(251,146,60,0.28)",
+                  color: "#fed7aa",
+                  fontSize: "11px",
+                  lineHeight: 1,
+                  fontWeight: 900,
+                  letterSpacing: "1px",
+                  whiteSpace: "nowrap",
+                  textAlign: "center",
+                  boxShadow:
+                    "0 4px 12px rgba(0,0,0,0.18)",
+                }}
+              >
+                BEBAN DOSA
+              </div>
+            )}
+          </div>
+
+          {hasSinDebt && (
+            <div
+              style={{
+                position: "absolute",
+                left: "740px",
+                top: "304px",
+                transform:
+                  "translateX(-50%)",
+                padding: "4px 10px",
+                borderRadius: 999,
+                background:
+                  "rgba(95,35,12,0.88)",
+                border:
+                  "1px solid rgba(251,146,60,0.25)",
+                color: "#fdba74",
+                fontSize: "11px",
+                lineHeight: 1,
+                fontWeight: 900,
+                whiteSpace: "nowrap",
+                textAlign: "center",
+                boxShadow:
+                  "0 3px 10px rgba(0,0,0,0.18)",
+              }}
+            >
+              {activeSinDebt.toLocaleString()}
+            </div>
+          )}
+
+          <div
+            style={{
+              position: "absolute",
+              left: "195px",
+              top: "42px",
+              width: "16px",
+              height: "16px",
+              borderRadius: "50%",
+              background: "#8ae280",
+              border:
+                "2.5px solid #1d3b20",
+              boxSizing: "border-box",
+              zIndex: 45,
+              pointerEvents: "none",
+            }}
+          />
+
+          <div
+            style={{
+              position: "absolute",
+              left: "789px",
+              top: "42px",
+              width: "16px",
+              height: "16px",
+              borderRadius: "50%",
+              background: hasSinDebt
+                ? "#f5a623"
+                : "#8ae280",
+              border:
+                "2.5px solid #1d3b20",
+              boxSizing: "border-box",
+              boxShadow: hasSinDebt
+                ? "0 0 12px rgba(245,166,35,0.48)"
+                : "none",
+              transition:
+                "background 0.25s ease, box-shadow 0.25s ease",
+              zIndex: 45,
+              pointerEvents: "none",
+            }}
+          />
+
+          <div
+            style={{
+              position: "absolute",
+              left: `${SCALE_LAYOUT.pivot.left}px`,
+              top: `${SCALE_LAYOUT.pivot.top}px`,
+              transform:
+                "translate(-50%, -50%)",
+              width: "18px",
+              height: "18px",
+              borderRadius: "50%",
+              background:
+                "rgba(255,255,255,0.96)",
+              boxShadow:
+                "0 3px 10px rgba(0,0,0,0.28)",
+              zIndex: 60,
+              pointerEvents: "none",
+            }}
+          />
+
+          <div
+            style={{
+              position: "absolute",
+              left: `${SCALE_LAYOUT.pivot.left}px`,
+              top: "0px",
+              width: "4px",
+              height: "62px",
+              transform:
+                "translateX(-50%)",
+              background:
+                "#f5c242",
+              border:
+                "1px solid #1d3b20",
+              clipPath:
+                "polygon(50% 0%, 100% 100%, 0% 100%)",
+              zIndex: 55,
+              pointerEvents: "none",
+            }}
+          />
+        </div>
       </div>
     </div>
   );

@@ -4,10 +4,10 @@ import {
   Check,
   Crown,
   Leaf,
+  Lock,
   Share2,
   Sparkles,
   Sprout,
-  TreePine,
   Trees,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -16,6 +16,7 @@ import { AnimatedFooter } from "../../components/ui/AnimatedFooter";
 import { getCurrentUser } from "../../lib/auth";
 import { getRedemptions } from "../../lib/redemptions";
 import TreeAchievement from "./TreeAchievement";
+import TreeCard from "./TreeCard";
 import TreeShareModal, { type TreeShareData } from "./TreeShareModal";
 import {
   getTreeHistory,
@@ -25,26 +26,10 @@ import {
   REDEMPTIONS_PER_TREE,
   syncTreeHistory,
   type CompletedTree,
-  type TreeStage,
 } from "./logic";
+import { getTreeSpecies, MAX_TREES, TREE_SPECIES } from "./treeData";
 import TreeVisual from "./TreeVisual";
 import "../../style/home.css";
-
-const STAGE_LABELS_ID: Record<TreeStage, string> = {
-  seed: "Benih",
-  sprout: "Tunas Muda",
-  growing: "Bertumbuh",
-  mature: "Pohon Rindang",
-  bloom: "Mekar Sempurna",
-};
-
-const TREE_SPECIES_NAMES = [
-  "Ancient Evergreen",
-  "Elder Oak Sanctuary",
-  "Tropical Banyan",
-  "Cherry Blossom Meadow",
-  "Celestial Grove",
-];
 
 export default function Tree() {
   const user = getCurrentUser();
@@ -76,28 +61,24 @@ export default function Tree() {
     return null;
   }
 
-  const currentTreeNumber = completedTrees.length + 1;
-  const currentSpeciesName =
-    TREE_SPECIES_NAMES[(currentTreeNumber - 1) % TREE_SPECIES_NAMES.length];
+  const species = getTreeSpecies(progress.treeNumber);
+  const neededMore = REDEMPTIONS_PER_TREE - progress.fruitCount;
 
-  const neededMore = REDEMPTIONS_PER_TREE - progress.progress;
-  const progressLabel =
-    progress.progress === 0
-      ? "Selesaikan 1 aksi penebusan untuk menumbuhkan tunas pertama!"
-      : `${neededMore} aksi penebusan lagi untuk menyelesaikan pohon ${currentSpeciesName}!`;
+  const progressLabel = progress.isAllComplete
+    ? "Semua pohon sudah lengkap. Hutan abadimu telah utuh!"
+    : progress.isTreeFull
+      ? "Pohon ini sudah penuh! Aksi berikutnya menumbuhkan pohon selanjutnya."
+      : progress.fruitCount === 0
+        ? "Selesaikan 1 aksi penebusan untuk menumbuhkan buah pertama!"
+        : `${neededMore} aksi penebusan lagi untuk melengkapi pohon ${species.name}!`;
 
   return (
     <div className="light relative min-h-screen font-body text-text-primary bg-[#d2ebde] overflow-x-hidden selection:bg-[#4e9b7c]/20">
       <div className="home-grain" aria-hidden="true" />
 
-      {/* TOP NAVIGATION */}
       <AppNav username={user.username} />
 
-      {/* ──────────────────────────────────────────────────────────────────
-          HERO & CONCEPT SECTION (PRD Section 16.1)
-          ────────────────────────────────────────────────────────────────── */}
       <main className="relative z-10 pt-28 pb-16 md:pt-36 md:pb-24 w-[90%] max-w-7xl mx-auto">
-        {/* Tombol Kembali ke Home */}
         <div className="mb-6">
           <a
             href="/home"
@@ -107,7 +88,7 @@ export default function Tree() {
           </a>
         </div>
 
-        {/* Header Kicker & Judul Besar Stojam */}
+        {/* Header */}
         <header className="mb-10">
           <div className="flex flex-wrap items-center gap-3 mb-3">
             <div className="inline-flex items-center gap-2 rounded-full border-2 border-[var(--green-glow)] bg-[#f8f6ea] px-4 py-1.5 text-xs font-black tracking-wider text-[var(--green-deep)] shadow-[0_3px_0_var(--green-deep)]">
@@ -125,66 +106,59 @@ export default function Tree() {
                 <span className="text-[#4e9b7c]">YANG KAMU TEBUS.</span>
               </h1>
               <p className="text-base sm:text-lg text-[#385244] leading-relaxed max-w-2xl font-medium">
-                Setiap dosa yang kamu tebus dengan aksi nyata menanam satu helai
-                kehidupan baru. Tidak ada reset—hanya akar yang semakin dalam dan
+                Setiap dosa yang kamu tebus dengan aksi nyata menumbuhkan satu
+                buah baru. Tidak ada reset—hanya akar yang semakin dalam dan
                 hutan virtual yang semakin rindang.
               </p>
             </div>
 
-            {/* Quick Stat Badges */}
             <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3">
-              <div className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/40 rounded-2xl p-4 shadow-[0_4px_0_#34735a] flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#dcf2eb] flex items-center justify-center text-[#34735a]">
-                    <Trees size={20} />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-mono font-bold text-[#556e60] uppercase block">
-                      POHON SELESAI (PENCAPAIAN)
-                    </span>
-                    <strong className="text-base font-black text-[#203028]">
-                      {completedTrees.length} Pohon Lestari
-                    </strong>
-                  </div>
+              <div className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/40 rounded-2xl p-4 shadow-[0_4px_0_#34735a] flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#dcf2eb] flex items-center justify-center text-[#34735a]">
+                  <Trees size={20} />
+                </div>
+                <div>
+                  <span className="text-[10px] font-mono font-bold text-[#556e60] uppercase block">
+                    POHON SELESAI (PENCAPAIAN)
+                  </span>
+                  <strong className="text-base font-black text-[#203028]">
+                    {completedTrees.length} / {MAX_TREES} Pohon Lestari
+                  </strong>
                 </div>
               </div>
 
-              <div className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/40 rounded-2xl p-4 shadow-[0_4px_0_#34735a] flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#dcf2eb] flex items-center justify-center text-[#34735a]">
-                    <Leaf size={20} />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-mono font-bold text-[#556e60] uppercase block">
-                      AKSI DITANAM (AKSI BERAKAR)
-                    </span>
-                    <strong className="text-base font-black text-[#2e6b52]">
-                      {progress.redeemedCount} Aksi Tertanam
-                    </strong>
-                  </div>
+              <div className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/40 rounded-2xl p-4 shadow-[0_4px_0_#34735a] flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#dcf2eb] flex items-center justify-center text-[#34735a]">
+                  <Leaf size={20} />
+                </div>
+                <div>
+                  <span className="text-[10px] font-mono font-bold text-[#556e60] uppercase block">
+                    AKSI DITANAM (AKSI BERAKAR)
+                  </span>
+                  <strong className="text-base font-black text-[#2e6b52]">
+                    {progress.redeemedCount} Aksi Tertanam
+                  </strong>
                 </div>
               </div>
             </div>
           </div>
         </header>
 
-        {/* ──────────────────────────────────────────────────────────────────
-            CURRENT ACTIVE TREE SECTION (PRD Section 17 & 24)
-            ────────────────────────────────────────────────────────────────── */}
+        {/* CURRENT ACTIVE TREE */}
         <section
           className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/40 rounded-3xl p-6 sm:p-10 shadow-[0_6px_0_#34735a] mb-10"
           aria-labelledby="current-tree-title"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* Kolom Kiri: Info Progres & CTA */}
-            <div className="lg:col-span-7 flex flex-col gap-4">
+            <div className="lg:col-span-6 flex flex-col gap-4">
               <div className="flex flex-wrap items-center gap-3">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#dcf2eb] border border-[#4e9b7c]/30 text-xs font-mono font-bold text-[#34735a] uppercase">
                   <Sprout size={14} className="text-[#4e9b7c]" /> POHON #
-                  {String(currentTreeNumber).padStart(2, "0")} / SEDANG BERTUMBUH
+                  {String(progress.treeNumber).padStart(2, "0")} /{" "}
+                  {progress.isTreeFull ? "LENGKAP" : "SEDANG BERTUMBUH"}
                 </div>
                 <span className="text-xs font-mono font-bold text-[#556e60] bg-white/70 px-3 py-1 rounded-full border border-[#4e9b7c]/20">
-                  {progress.progress} DARI {REDEMPTIONS_PER_TREE} AKSI SELESAI
+                  {progress.fruitCount} DARI {REDEMPTIONS_PER_TREE} BUAH
                 </span>
               </div>
 
@@ -192,24 +166,21 @@ export default function Tree() {
                 id="current-tree-title"
                 className="font-display text-3xl sm:text-4xl md:text-5xl text-[#203028] leading-tight"
               >
-                {currentSpeciesName.toUpperCase()}
+                {species.name}
                 <br />
-                <span className="text-[#4e9b7c]">
-                  {STAGE_LABELS_ID[progress.stage].toUpperCase()}
-                </span>
+                <span className="text-[#4e9b7c]">{species.subtitle}</span>
               </h2>
 
               <p className="text-sm sm:text-base text-[#385244] leading-relaxed font-medium">
                 {progress.redeemedCount === 0
-                  ? "Belum ada aksi penebusan yang menyentuh tanah. Selesaikan aksi pertamamu di ruang Redeem untuk menumbuhkan tunas kehidupan pertama."
-                  : `${progress.progress} dari ${REDEMPTIONS_PER_TREE} aksi penebusan dosamu telah menyatu ke dalam struktur pohon ini. Akar pohonmu semakin dalam menopang bumi.`}
+                  ? "Belum ada aksi penebusan yang menyentuh tanah. Selesaikan aksi pertamamu di ruang Redeem untuk menumbuhkan buah pertama."
+                  : `${progress.fruitCount} dari ${REDEMPTIONS_PER_TREE} aksi penebusan dosamu telah menjadi buah di pohon ini. ${species.funFact}`}
               </p>
 
-              {/* Progress Bar Pertumbuhan Pohon */}
               <div className="mt-2 bg-white/80 border-2 border-[#4e9b7c]/25 rounded-2xl p-4 sm:p-5 flex flex-col gap-2.5">
                 <div className="flex items-center justify-between text-xs font-mono font-bold">
                   <span className="text-[#34735a] uppercase">
-                    PROGRES MENUJU TAHAP BERIKUTNYA
+                    PROGRES BUAH POHON INI
                   </span>
                   <span className="text-[#203028] font-black text-sm">
                     {progress.progressPercent}%
@@ -226,7 +197,6 @@ export default function Tree() {
                 </small>
               </div>
 
-              {/* Action Buttons */}
               <div className="flex flex-wrap gap-3 mt-2">
                 <a
                   href="/redeem"
@@ -247,14 +217,13 @@ export default function Tree() {
                   type="button"
                   onClick={() =>
                     setShareModalTree({
-                      id: `tree-${currentTreeNumber}`,
+                      id: `tree-${progress.treeNumber}`,
                       username: user.username,
-                      treeNumber: currentTreeNumber,
+                      treeNumber: progress.treeNumber,
                       completedAt: new Date().toISOString(),
                       redeemedSins: progress.redeemedCount,
-                      isComplete: progress.progress === REDEMPTIONS_PER_TREE,
-                      stage: progress.stage,
-                      progressPercent: progress.progressPercent,
+                      isComplete: progress.isTreeFull,
+                      fruitCount: progress.fruitCount,
                     })
                   }
                   className="py-3.5 px-5 rounded-2xl bg-[#fef9c3] hover:bg-[#fef08a] text-[#854d0e] font-bold text-xs sm:text-sm tracking-wider uppercase border-2 border-[#ca8a04] shadow-[0_3px_0_#ca8a04] active:translate-y-0.5 active:shadow-none flex items-center gap-2 transition-all cursor-pointer"
@@ -269,25 +238,24 @@ export default function Tree() {
               </div>
             </div>
 
-            {/* Kolom Kanan: Visual Pohon Interaktif */}
-            <div className="lg:col-span-5 flex justify-center items-center">
-              <div className="relative w-full max-w-[360px] aspect-square rounded-3xl bg-[#dcf2eb]/60 border-2 border-[#4e9b7c]/30 p-6 flex flex-col items-center justify-center shadow-inner">
+            {/* Pohon interaktif (aset SVG + buah) */}
+            <div className="lg:col-span-6 flex justify-center items-center">
+              <div className="relative w-full max-w-[480px] rounded-3xl bg-[#dcf2eb]/60 border-2 border-[#4e9b7c]/30 p-5 sm:p-6 shadow-inner">
                 <TreeVisual
-                  stage={progress.stage}
-                  completed={progress.progress === REDEMPTIONS_PER_TREE}
+                  treeNumber={progress.treeNumber}
+                  fruitCount={progress.fruitCount}
                   isGrowing={isGrowthAnimating}
+                  showCounter
                 />
               </div>
             </div>
           </div>
         </section>
 
-        {/* ──────────────────────────────────────────────────────────────────
-            THE GROWTH CYCLE GUIDE (PRD Section 17 — 5 Stages)
-            ────────────────────────────────────────────────────────────────── */}
+        {/* 7 LEVEL POHON */}
         <section
           className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/40 rounded-3xl p-6 sm:p-8 shadow-[0_6px_0_#34735a] mb-10"
-          aria-label="Panduan Siklus Pertumbuhan Pohon"
+          aria-label="Tujuh level pohon"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-[#4e9b7c]/20">
             <div>
@@ -295,74 +263,64 @@ export default function Tree() {
                 SIKLUS PERTUMBUHAN
               </span>
               <h3 className="font-display text-2xl text-[#203028]">
-                LIMA TAHAP KEHIDUPAN POHON
+                TUJUH LEVEL POHON PERJALANANMU
               </h3>
             </div>
             <span className="text-xs font-mono font-bold text-[#34735a] bg-[#dcf2eb] px-3.5 py-1.5 rounded-full border border-[#4e9b7c]/25 self-start sm:self-auto">
-              {REDEMPTIONS_PER_TREE} AKSI / POHON · MEKAR SAAT LENGKAP
+              {REDEMPTIONS_PER_TREE} AKSI / POHON · BUAH PENUH = LEVEL BARU
             </span>
           </div>
 
-          {/* Stepper Card 5 Tahap */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-            {(
-              [
-                { stage: "seed", label: "Benih", desc: "0 Aksi" },
-                { stage: "sprout", label: "Tunas", desc: "1 Aksi" },
-                { stage: "growing", label: "Bertumbuh", desc: "2 Aksi" },
-                { stage: "mature", label: "Rindang", desc: "3 Aksi" },
-                { stage: "bloom", label: "Mekar", desc: "4 Aksi Selesai" },
-              ] as const
-            ).map((item, index) => {
-              const isGrown = progress.progress >= index;
-              const isCurrent =
-                (progress.stage === item.stage && progress.progress === index) ||
-                (item.stage === "bloom" && progress.progress >= 4);
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3.5">
+            {TREE_SPECIES.map((item, index) => {
+              const isDone = index < progress.completedCount;
+              const isCurrent = !progress.isAllComplete && index + 1 === progress.treeNumber;
 
               return (
                 <div
-                  key={item.stage}
-                  className={`rounded-2xl p-4 flex flex-col justify-between transition-all border-2 ${
+                  key={item.level}
+                  className={`rounded-2xl p-3 flex flex-col items-center text-center transition-all border-2 ${
                     isCurrent
                       ? "bg-[#4e9b7c] text-white border-[#34735a] shadow-[0_4px_0_#2b5c49]"
-                      : isGrown
+                      : isDone
                         ? "bg-[#dcfce7] text-[#14532d] border-[#86efac]"
                         : "bg-white/70 text-[#556e60] border-[#4e9b7c]/20"
                   }`}
                 >
-                  <div className="flex items-center justify-between mb-3">
+                  <div className="flex w-full items-center justify-between mb-2">
                     <span
-                      className={`w-7 h-7 rounded-xl flex items-center justify-center text-xs font-mono font-bold ${
+                      className={`w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-mono font-bold ${
                         isCurrent
                           ? "bg-white/20 text-white"
-                          : isGrown
+                          : isDone
                             ? "bg-[#16a34a] text-white"
                             : "bg-[#e2e8f0] text-[#64748b]"
                       }`}
                     >
-                      {isGrown ? <Check size={14} /> : `0${index + 1}`}
+                      {isDone ? <Check size={13} /> : isCurrent ? item.level : <Lock size={11} />}
                     </span>
-                    <span className="text-[10px] font-mono font-bold uppercase opacity-80">
-                      {item.desc}
-                    </span>
-                  </div>
-                  <div>
-                    <strong className="text-sm font-bold block">
-                      {item.label}
-                    </strong>
-                    <span className="text-[11px] opacity-80 font-mono">
-                      {item.stage.toUpperCase()}
+                    <span className="text-[9px] font-mono font-bold uppercase opacity-80">
+                      L{item.level}
                     </span>
                   </div>
+                  <img
+                    src={item.image}
+                    alt=""
+                    draggable={false}
+                    className={`h-16 w-full object-contain object-bottom select-none ${
+                      !isDone && !isCurrent ? "grayscale opacity-50" : ""
+                    }`}
+                  />
+                  <strong className="mt-2 text-[11px] font-bold block leading-tight">
+                    {item.name}
+                  </strong>
                 </div>
               );
             })}
           </div>
         </section>
 
-        {/* ──────────────────────────────────────────────────────────────────
-            FOREST PLOTS OVERVIEW (PRD Section 17.1 & 18)
-            ────────────────────────────────────────────────────────────────── */}
+        {/* FOREST PLOTS */}
         <section
           className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/40 rounded-3xl p-6 sm:p-8 shadow-[0_6px_0_#34735a] mb-10"
           aria-label="Plot Hutan Kehidupan"
@@ -382,11 +340,11 @@ export default function Tree() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {forest.map((tree, index) => {
-              const isCurrent = tree.status === "growing";
+            {forest.map((plot) => {
+              const isCurrent = plot.status === "growing";
               return (
                 <div
-                  key={tree.id}
+                  key={plot.id}
                   className={`rounded-2xl p-5 border-2 flex flex-col items-center text-center transition-all ${
                     isCurrent
                       ? "bg-[#f0faf4] border-[#4e9b7c] shadow-[0_4px_0_#34735a]"
@@ -400,28 +358,25 @@ export default function Tree() {
                         : "bg-[#e2e8f0] text-[#64748b]"
                     }`}
                   >
-                    POHON #{String(tree.treeNumber).padStart(2, "0")}{" "}
+                    POHON #{String(plot.treeNumber).padStart(2, "0")}{" "}
                     {isCurrent ? "(AKTIF)" : "(MENUNGGU)"}
                   </span>
 
-                  <div className="my-2">
+                  <div className="my-2 w-full max-w-[220px]">
                     <TreeVisual
-                      stage={tree.stage}
-                      compact
+                      treeNumber={plot.treeNumber}
+                      fruitCount={plot.fruitCount}
                       isGrowing={isCurrent && isGrowthAnimating}
+                      dimmed={!isCurrent}
                     />
                   </div>
 
                   <strong className="text-sm font-bold text-[#203028] mt-2 block">
-                    {
-                      TREE_SPECIES_NAMES[
-                        (tree.treeNumber - 1) % TREE_SPECIES_NAMES.length
-                      ]
-                    }
+                    {getTreeSpecies(plot.treeNumber).name}
                   </strong>
                   <span className="text-xs font-mono text-[#556e60] mt-1 block">
                     {isCurrent
-                      ? `${progress.redeemedCount} Aksi Tertanam`
+                      ? `${plot.fruitCount}/${REDEMPTIONS_PER_TREE} Buah Tumbuh`
                       : "Menunggu Giliran Tumbuh"}
                   </span>
                 </div>
@@ -430,9 +385,7 @@ export default function Tree() {
           </div>
         </section>
 
-        {/* ──────────────────────────────────────────────────────────────────
-            ACHIEVEMENTS LIST (PRD Section 18)
-            ────────────────────────────────────────────────────────────────── */}
+        {/* ACHIEVEMENT CARDS */}
         <section
           className="bg-[#f8f6ea] border-2 border-[#4e9b7c]/40 rounded-3xl p-6 sm:p-8 shadow-[0_6px_0_#34735a]"
           aria-labelledby="tree-achievements-title"
@@ -440,67 +393,52 @@ export default function Tree() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-[#4e9b7c]/20">
             <div>
               <span className="text-[10px] font-mono font-bold tracking-widest text-[#34735a] uppercase block">
-                KOLEKSI POHON SELESAI (PENCAPAIAN)
+                TREE ACHIEVEMENTS
               </span>
               <h3
                 id="tree-achievements-title"
                 className="font-display text-2xl text-[#203028]"
               >
-                HUTAN ABADI YANG KAMU BANGUN
+                KOLEKSI POHONMU
               </h3>
             </div>
             <span className="text-xs font-mono font-bold text-[#2e6b52] bg-[#dcfce7] px-3.5 py-1.5 rounded-full border border-[#86efac] self-start sm:self-auto">
-              {completedTrees.length} POHON TERSIMPAN
+              {completedTrees.length}/{MAX_TREES} UNLOCKED
             </span>
           </div>
 
-          {completedTrees.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {completedTrees
-                .slice()
-                .reverse()
-                .map((tree) => (
-                  <TreeAchievement tree={tree} key={tree.id} />
-                ))}
-            </div>
-          ) : (
-            <div className="bg-white/80 border-2 border-dashed border-[#4e9b7c]/30 rounded-2xl p-8 sm:p-12 text-center flex flex-col items-center justify-center max-w-lg mx-auto my-4">
-              <div className="w-14 h-14 rounded-2xl bg-[#dcf2eb] flex items-center justify-center text-[#4e9b7c] mb-4">
-                <Crown size={28} />
-              </div>
-              <h4 className="font-display text-xl text-[#203028] mb-2">
-                BELUM ADA POHON SELESAI
-              </h4>
-              <p className="text-xs sm:text-sm text-[#556e60] leading-relaxed mb-6 font-medium">
-                Selesaikan 4 aksi penebusan di menu Redeem untuk mematangkan
-                pohon pertamamu. Pohon yang mekar sempurna akan otomatis
-                diabadikan di sini sebagai pencapaian abadi.
-              </p>
-              <a
-                href="/redeem"
-                className="py-3 px-6 rounded-2xl bg-[#4e9b7c] hover:bg-[#3d8568] text-white font-bold text-xs tracking-wider uppercase border-2 border-[#34735a] shadow-[0_3px_0_#2b5c49] transition-all cursor-pointer"
-              >
-                MULAI TEBUS DOSA →
-              </a>
-            </div>
-          )}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {TREE_SPECIES.map((item, index) => {
+              const done = completedTrees.find(
+                (tree) => tree.treeNumber === index + 1,
+              );
+
+              return done ? (
+                <TreeAchievement key={done.id} tree={done} />
+              ) : (
+                <div key={item.level} className="pr-2 pb-2">
+                  <TreeCard treeNumber={item.level} locked />
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-6 rounded-xl border border-[#4e9b7c]/25 bg-[#dcf2eb] px-4 py-3 text-xs font-bold text-[#2e6b52] flex items-center gap-2">
+            <Crown size={14} className="text-[#ca8a04] shrink-0" />
+            {progress.isAllComplete
+              ? "Semua tree achievement sudah terbuka."
+              : `Berikutnya: ${species.name} akan terbuka setelah pohon saat ini punya ${REDEMPTIONS_PER_TREE} buah.`}
+          </div>
         </section>
       </main>
 
-      {/* MODAL SHARE POHON LESTARI */}
       {shareModalTree && (
         <TreeShareModal
           tree={shareModalTree}
-          speciesName={
-            TREE_SPECIES_NAMES[
-              (shareModalTree.treeNumber - 1) % TREE_SPECIES_NAMES.length
-            ]
-          }
           onClose={() => setShareModalTree(null)}
         />
       )}
 
-      {/* FOOTER */}
       <AnimatedFooter />
     </div>
   );

@@ -6,64 +6,139 @@ import React, {
   useState,
 } from "react";
 
-// ============================================================================
-// ASSETS
-// ============================================================================
+type Side = "dosa" | "tebusan";
+
+interface Item {
+  nama: string;
+  poin: number;
+}
+
+interface PlateItem extends Item {
+  id: string;
+}
+
+interface LayerConfig {
+  id: string;
+  src: string;
+  speed: number;
+  zIndex: number;
+  style: React.CSSProperties;
+  opacity: number;
+  animation?: string;
+  filter?: string;
+}
+
+interface FloatingCardPanelProps {
+  side: Side;
+  items: Item[];
+  compact: boolean;
+  viewportWidth: number;
+  viewportHeight: number;
+  canvasScale: number;
+  onHoverZoneChange: (
+    zone: Side | null
+  ) => void;
+  onDropAdd: (
+    side: Side,
+    item: Item,
+    sourceSide: Side
+  ) => void;
+}
+
+interface PlateBubblesProps {
+  items: PlateItem[];
+  color: string;
+}
+
+interface NeracaProps {
+  dosa: number;
+  tebusan: number;
+  dosaItems: PlateItem[];
+  tebusanItems: PlateItem[];
+  hoveredZone: Side | null;
+  onDropAdd: (
+    side: Side,
+    item: Item,
+    sourceSide: Side
+  ) => void;
+  scrollY: number;
+}
 
 const ASSET_BASE = "/parallaxsvg";
 
-const asset = (name) => `${ASSET_BASE}/${name}.svg`;
+const asset = (name: string) =>
+  `${ASSET_BASE}/${name}.svg`;
 
-// ============================================================================
-// FLOATING CARD SCALE
-// ============================================================================
+/* ============================================================================
+   FIXED CANVAS
+   ============================================================================ */
 
-const FLOATING_CARD_SCALE = 0.7;
+const CANVAS_WIDTH = 1440;
+const CANVAS_HEIGHT = 900;
 
-// ============================================================================
-// NERACA PLATE POSITION
-// ============================================================================
+/* ============================================================================
+   NERACA
+   ============================================================================ */
+
+const NERACA_WIDTH = 1000;
+const NERACA_HEIGHT = 400;
+
+const NERACA_LEFT =
+  (CANVAS_WIDTH - NERACA_WIDTH) / 2;
+
+const NERACA_TOP =
+  CANVAS_HEIGHT - NERACA_HEIGHT;
+
+/* ============================================================================
+   NERACA ASSETS
+   ============================================================================ */
+
+const NERACA_ASSETS = {
+  tiangGabung: asset("tiang"),
+  tiangAtas: asset("tiangatas"),
+  plateKiri: asset("piringkiri"),
+  plateKanan: asset("piringkanan"),
+};
+
+/* ============================================================================
+   NERACA PLATE POSITION
+   ============================================================================ */
 
 const NERACA_PLATE_CONFIG = {
   kiri: {
-    top: "30%",
-    bottom: "auto",
-    left: "17%",
-    right: "auto",
-    width: "clamp(135px, 20vw, 260px)",
-    height: "clamp(145px, 17vw, 205px)",
+    top: 66,
+    left: 170,
+    width: 260,
+    height: 205,
   },
 
   kanan: {
-    top: "30%",
-    bottom: "auto",
-    left: "auto",
-    right: "17%",
-    width: "clamp(135px, 20vw, 260px)",
-    height: "clamp(145px, 17vw, 205px)",
+    top: 66,
+    right: 170,
+    width: 260,
+    height: 205,
   },
 };
 
-// ============================================================================
-// PARALLAX LAYERS
-// ============================================================================
+/* ============================================================================
+   PARALLAX
+   ============================================================================ */
 
-const LAYERS = [
-  // ── AWAN ──────────────────────────────────────────────────────────────────
-
+const LAYERS: LayerConfig[] = [
   {
     id: "awan-1",
     src: asset("awan-1"),
     speed: 0.02,
     zIndex: 3,
     style: {
-      top: "14%",
+      top: 126,
       left: 0,
-      width: "clamp(120px, 12vw, 175px)",
+      width: 173,
       height: "auto",
     },
     opacity: 0.88,
-    animation: "cloudL 44s linear 0s infinite",
+    animation:
+      "cloudLFixed 44s linear 0s infinite",
   },
 
   {
@@ -72,13 +147,14 @@ const LAYERS = [
     speed: 0.02,
     zIndex: 3,
     style: {
-      top: "18%",
+      top: 162,
       left: 0,
-      width: "clamp(90px, 9vw, 130px)",
+      width: 130,
       height: "auto",
     },
     opacity: 0.68,
-    animation: "cloudR 60s linear -16s infinite",
+    animation:
+      "cloudRFixed 60s linear -16s infinite",
   },
 
   {
@@ -87,16 +163,15 @@ const LAYERS = [
     speed: 0.02,
     zIndex: 3,
     style: {
-      top: "23%",
+      top: 207,
       left: 0,
-      width: "clamp(130px, 13vw, 190px)",
+      width: 187,
       height: "auto",
     },
     opacity: 0.78,
-    animation: "cloudL 48s linear -8s infinite",
+    animation:
+      "cloudLFixed 48s linear -8s infinite",
   },
-
-  // ── SEMAK BESAR ───────────────────────────────────────────────────────────
 
   {
     id: "semakbesar-1",
@@ -104,30 +179,33 @@ const LAYERS = [
     speed: 0.39,
     zIndex: 6,
     style: {
-      bottom: "25%",
-      left: "-10%",
-      width: "36vw",
+      bottom: 170,
+      left: -144,
+      width: 518,
       height: "auto",
       transform: "rotate(12deg)",
     },
     opacity: 0.93,
-    filter: "brightness(0.84) saturate(1.08)",
-  },
+    filter:
+      "brightness(0.84) saturate(1.08)",
+  }, 
 
   {
-    id: "semakbesar-2",
-    src: asset("semakbesar-2"),
-    speed: 0.1,
-    zIndex: 5,
+    id: "bunga-1",
+    src: asset("bunga-1"),
+    speed: 0.39,
+    zIndex: 6,
     style: {
-      bottom: "24%",
-      left: "12%",
-      width: "clamp(120px, 14vw, 200px)",
+      bottom: 270,
+      left:144,
+      width: 45,
       height: "auto",
+      transform: "rotate(12deg)",
     },
-    opacity: 0,
-    filter: "brightness(0.84) saturate(1.08)",
-  },
+    opacity: 1,
+    filter:
+      "brightness(0.84) saturate(1.08)",
+  }, 
 
   {
     id: "semakbesar-3",
@@ -135,16 +213,16 @@ const LAYERS = [
     speed: 0.11,
     zIndex: 5,
     style: {
-      bottom: "20%",
-      right: "-16%",
-      width: "30vw",
+      bottom: 100,
+      right: -230,
+      width: 432,
       height: "auto",
     },
-    opacity: 0.93,
-    filter: "brightness(0.84) saturate(1.08)",
+    opacity: 1,
+    filter:
+      "brightness(0.84) saturate(1.08)",
   },
-
-  // ── ALAS ──────────────────────────────────────────────────────────────────
+  
 
   {
     id: "alas2",
@@ -152,17 +230,16 @@ const LAYERS = [
     speed: 0.12,
     zIndex: 6,
     style: {
-      bottom: "-50%",
-      left: "50%",
-      width: "120vw",
+      bottom: -450,
+      left: 720,
+      width: 1728,
       height: "auto",
       transform: "translateX(-50%)",
     },
     opacity: 0.97,
-    filter: "brightness(0.91) saturate(1.06)",
+    filter:
+      "brightness(0.91) saturate(1.06)",
   },
-
-  // ── BATU ──────────────────────────────────────────────────────────────────
 
   {
     id: "batu-1",
@@ -170,9 +247,9 @@ const LAYERS = [
     speed: 0.15,
     zIndex: 7,
     style: {
-      bottom: "22%",
-      left: "33%",
-      width: "clamp(28px, 3vw, 46px)",
+      bottom: 12,
+      left: 465,
+      width: 83,
       height: "auto",
     },
     opacity: 0.88,
@@ -184,9 +261,9 @@ const LAYERS = [
     speed: 0.22,
     zIndex: 12,
     style: {
-      bottom: "8%",
-      left: "3%",
-      width: "6vw",
+      bottom: 72,
+      left: 43,
+      width: 86,
       height: "auto",
     },
     opacity: 1,
@@ -198,15 +275,13 @@ const LAYERS = [
     speed: 0.17,
     zIndex: 30,
     style: {
-      bottom: "-2%",
-      right: "40%",
-      width: "5vw",
+      bottom: -18,
+      right: 576,
+      width: 72,
       height: "auto",
     },
     opacity: 1,
   },
-
-  // ── SEMAK KECIL ───────────────────────────────────────────────────────────
 
   {
     id: "semak-1",
@@ -214,29 +289,41 @@ const LAYERS = [
     speed: 0.18,
     zIndex: 10,
     style: {
-      bottom: "4%",
-      right: "0%",
-      width: "30vw",
+      bottom: 0,
+      right: 0,
+      width: 432,
       height: "auto",
     },
     opacity: 1,
   },
-
+{
+    id: "bunga-1-2",
+    src: asset("bunga-1"),
+    speed: 0.18,
+    zIndex: 19,
+    style: {
+      bottom: 100,
+      right: 230,
+      width: 50,
+      height: "auto",
+    },
+    opacity: 1,
+    filter:
+      "brightness(0.84) saturate(1.08)",
+  },
   {
     id: "semak-2",
     src: asset("semak-2"),
     speed: 0.19,
     zIndex: 8,
     style: {
-      bottom: "6%",
-      right: "-10%",
-      width: "20vw",
+      bottom: 24,
+      right: -144,
+      width: 288,
       height: "auto",
     },
     opacity: 1,
   },
-
-  // ── RUMPUT ────────────────────────────────────────────────────────────────
 
   {
     id: "rumput-5",
@@ -244,9 +331,23 @@ const LAYERS = [
     speed: 0.21,
     zIndex: 30,
     style: {
-      bottom: "-2%",
-      right: "43%",
-      width: "7vw",
+      bottom: -18,
+      right: 619,
+      width: 101,
+      height: "auto",
+      transform: "rotate(-5deg)",
+    },
+    opacity: 1,
+  },
+  {
+    id: "rumput-5",
+    src: asset("rumput-5"),
+    speed: 0.21,
+    zIndex: 30,
+    style: {
+      bottom:68,
+      left: 85,
+      width: 60,
       height: "auto",
       transform: "rotate(-5deg)",
     },
@@ -259,45 +360,21 @@ const LAYERS = [
     speed: 0.22,
     zIndex: 9,
     style: {
-      bottom: "13%",
-      left: "6%",
-      width: "8vw",
+      bottom: 117,
+      left: 86,
+      width: 115,
       height: "auto",
     },
     opacity: 0.92,
   },
 
-  {
-    id: "rumput-3",
-    src: asset("rumput-3"),
-    speed: 0.23,
-    zIndex: 9,
-    style: {
-      bottom: "14%",
-      right: "19%",
-      width: "clamp(28px, 3vw, 46px)",
-      height: "auto",
-    },
-    opacity: 0.92,
-  },
 ];
 
-// ============================================================================
-// NERACA ASSETS
-// ============================================================================
+/* ============================================================================
+   DATA
+   ============================================================================ */
 
-const NERACA_ASSETS = {
-  tiangGabung: asset("tiang"),
-  tiangAtas: asset("tiangatas"),
-  plateKiri: asset("piringkiri"),
-  plateKanan: asset("piringkanan"),
-};
-
-// ============================================================================
-// DATA
-// ============================================================================
-
-const DOSA_LIST = [
+const DOSA_LIST: Item[] = [
   {
     nama: "AC 24 Jam",
     poin: 180,
@@ -320,7 +397,7 @@ const DOSA_LIST = [
   },
 ];
 
-const TEBUSAN_LIST = [
+const TEBUSAN_LIST: Item[] = [
   {
     nama: "Tanam 1 Bibit",
     poin: 250,
@@ -343,63 +420,123 @@ const TEBUSAN_LIST = [
   },
 ];
 
-// ============================================================================
-// HELPERS
-// ============================================================================
+/* ============================================================================
+   HELPERS
+   ============================================================================ */
 
-const clamp = (value, min, max) =>
-  Math.max(min, Math.min(max, value));
+const clamp = (
+  value: number,
+  min: number,
+  max: number
+) =>
+  Math.max(
+    min,
+    Math.min(max, value)
+  );
 
-// ============================================================================
-// SCROLL HOOK
-// ============================================================================
+/* ============================================================================
+   SCROLL
+   ============================================================================ */
 
 function useScrollY() {
-  const [scrollY, setScrollY] = useState(0);
+  const [scrollY, setScrollY] =
+    useState(0);
 
-  const raf = useRef(null);
-  const target = useRef(0);
-  const current = useRef(0);
-  const isRunning = useRef(false);
+  const raf =
+    useRef<number | null>(null);
+
+  const target =
+    useRef(0);
+
+  const current =
+    useRef(0);
+
+  const isRunning =
+    useRef(false);
 
   useEffect(() => {
     const tick = () => {
-      const diff = target.current - current.current;
-      if (Math.abs(diff) > 0.1) {
-        current.current += diff * 0.08;
-        setScrollY(current.current);
-        raf.current = requestAnimationFrame(tick);
+      const diff =
+        target.current -
+        current.current;
+
+      if (
+        Math.abs(diff) > 0.1
+      ) {
+        current.current +=
+          diff * 0.08;
+
+        setScrollY(
+          current.current
+        );
+
+        raf.current =
+          requestAnimationFrame(
+            tick
+          );
       } else {
-        if (current.current !== target.current) {
-          current.current = target.current;
-          setScrollY(current.current);
+        if (
+          current.current !==
+          target.current
+        ) {
+          current.current =
+            target.current;
+
+          setScrollY(
+            current.current
+          );
         }
-        isRunning.current = false;
+
+        isRunning.current =
+          false;
+
         raf.current = null;
       }
     };
 
     const onScroll = () => {
-      target.current = window.scrollY || 0;
+      target.current =
+        window.scrollY || 0;
+
       if (!isRunning.current) {
-        isRunning.current = true;
-        raf.current = requestAnimationFrame(tick);
+        isRunning.current =
+          true;
+
+        raf.current =
+          requestAnimationFrame(
+            tick
+          );
       }
     };
 
-    target.current = window.scrollY || 0;
-    current.current = target.current;
-    setScrollY(current.current);
+    target.current =
+      window.scrollY || 0;
 
-    window.addEventListener("scroll", onScroll, {
-      passive: true,
-    });
+    current.current =
+      target.current;
+
+    setScrollY(
+      current.current
+    );
+
+    window.addEventListener(
+      "scroll",
+      onScroll,
+      {
+        passive: true,
+      }
+    );
 
     return () => {
-      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener(
+        "scroll",
+        onScroll
+      );
 
       if (raf.current) {
-        cancelAnimationFrame(raf.current);
+        cancelAnimationFrame(
+          raf.current
+        );
       }
     };
   }, []);
@@ -407,445 +544,122 @@ function useScrollY() {
   return scrollY;
 }
 
-// ============================================================================
-// DROP ZONE DETECTION
-// ============================================================================
+/* ============================================================================
+   DROP ZONE
+   ============================================================================ */
 
-function zoneFromPoint(x, y) {
-  const el = document.elementFromPoint(x, y);
+function zoneFromPoint(
+  x: number,
+  y: number
+): Side | null {
+  const el =
+    document.elementFromPoint(
+      x,
+      y
+    );
 
-  const zone = el?.closest?.("[data-drop-zone]");
+  const zone =
+    el?.closest?.(
+      "[data-drop-zone]"
+    );
 
-  return zone?.dataset.dropZone ?? null;
+  const value =
+    zone?.getAttribute(
+      "data-drop-zone"
+    );
+
+  if (
+    value === "dosa" ||
+    value === "tebusan"
+  ) {
+    return value;
+  }
+
+  return null;
 }
 
-// ============================================================================
-// PARALLAX RENDERER
-// ============================================================================
+/* ============================================================================
+   PARALLAX LAYERS
+   ============================================================================ */
 
-function ParallaxLayers({ py }) {
+function ParallaxLayers({
+  py,
+}: {
+  py: (speed: number) => number;
+}) {
   return (
     <>
-      {LAYERS.map((layer) => {
-        const baseTransform =
-          layer.style.transform ?? "";
+      {LAYERS.map((layer) => (
+        <div
+          key={layer.id}
+          style={{
+            position:
+              "absolute",
 
-        const transform =
-          `${baseTransform}` +
-          `${baseTransform ? " " : ""}` +
-          `translateY(${py(layer.speed)}px)`;
+            inset: 0,
 
-        return (
+            zIndex:
+              layer.zIndex,
+
+            pointerEvents:
+              "none",
+
+            transform:
+              `translateY(${py(
+                layer.speed
+              )}px)`,
+
+            willChange:
+              "transform",
+          }}
+        >
           <img
-            key={layer.id}
             src={layer.src}
             alt=""
+            draggable={false}
             style={{
-              position: "absolute",
+              position:
+                "absolute",
+
               ...layer.style,
-              zIndex: layer.zIndex,
-              opacity: layer.opacity,
-              filter: layer.filter,
-              transform,
-              animation: layer.animation,
-              pointerEvents: "none",
+
+              width:
+                layer.style.width,
+
+              height:
+                layer.style.height ??
+                "auto",
+
+              opacity:
+                layer.opacity,
+
+              filter:
+                layer.filter,
+
+              animation:
+                layer.animation,
+
+              pointerEvents:
+                "none",
+
+              userSelect:
+                "none",
+
+              display:
+                "block",
             }}
           />
-        );
-      })}
+        </div>
+      ))}
     </>
   );
 }
 
-// ============================================================================
-// CREATE CANVAS DRAG PREVIEW
-// ============================================================================
-
-function createCardDragPreview(item, side) {
-  const scale = FLOATING_CARD_SCALE;
-
-  const baseWidth = 205;
-  const baseHeight = 145;
-
-  const width = Math.max(
-    100,
-    Math.round(baseWidth * scale)
-  );
-
-  const height = Math.max(
-    75,
-    Math.round(baseHeight * scale)
-  );
-
-  const dpr = Math.max(
-    1,
-    window.devicePixelRatio || 1
-  );
-
-  const canvas =
-    document.createElement("canvas");
-
-  canvas.width =
-    Math.round(width * dpr);
-
-  canvas.height =
-    Math.round(height * dpr);
-
-  canvas.style.width =
-    `${width}px`;
-
-  canvas.style.height =
-    `${height}px`;
-
-  canvas.style.position =
-    "fixed";
-
-  canvas.style.left =
-    "-10000px";
-
-  canvas.style.top =
-    "-10000px";
-
-  canvas.style.pointerEvents =
-    "none";
-
-  canvas.style.zIndex =
-    "-1";
-
-  const ctx =
-    canvas.getContext("2d");
-
-  if (!ctx) {
-    return canvas;
-  }
-
-  ctx.scale(dpr, dpr);
-
-  ctx.shadowColor =
-    "rgba(20,70,50,0.22)";
-
-  ctx.shadowBlur = 10;
-  ctx.shadowOffsetX = 3;
-  ctx.shadowOffsetY = 5;
-
-  const offset = 6;
-
-  ctx.fillStyle =
-    "#4e9b7c";
-
-  ctx.strokeStyle =
-    "#174f42";
-
-  ctx.lineWidth = 2;
-
-  roundRect(
-    ctx,
-    offset,
-    offset,
-    width - offset,
-    height - offset,
-    6
-  );
-
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.shadowColor =
-    "transparent";
-
-  const gradient =
-    ctx.createLinearGradient(
-      0,
-      0,
-      width,
-      height
-    );
-
-  gradient.addColorStop(
-    0,
-    "#fffef0"
-  );
-
-  gradient.addColorStop(
-    1,
-    "#f4f3d7"
-  );
-
-  ctx.fillStyle =
-    gradient;
-
-  ctx.strokeStyle =
-    "#174f42";
-
-  ctx.lineWidth = 2;
-
-  roundRect(
-    ctx,
-    0,
-    0,
-    width - offset,
-    height - offset,
-    6
-  );
-
-  ctx.fill();
-  ctx.stroke();
-
-  const label =
-    side === "dosa"
-      ? "BAD HABIT"
-      : "GOOD DEED";
-
-  const labelX = 10;
-  const labelY = 10;
-
-  const labelWidth = Math.min(
-    width - 25,
-    side === "dosa"
-      ? 72
-      : 78
-  );
-
-  const labelHeight = 16;
-
-  ctx.fillStyle =
-    "#b9dfa9";
-
-  roundRect(
-    ctx,
-    labelX,
-    labelY,
-    labelWidth,
-    labelHeight,
-    8
-  );
-
-  ctx.fill();
-
-  ctx.fillStyle =
-    "#174f42";
-
-  ctx.font =
-    "900 7px Segoe UI, Arial, sans-serif";
-
-  ctx.textBaseline =
-    "middle";
-
-  ctx.fillText(
-    label,
-    labelX + 7,
-    labelY + labelHeight / 2
-  );
-
-  ctx.fillStyle =
-    "#145648";
-
-  ctx.font =
-    "900 13px Segoe UI, Arial, sans-serif";
-
-  ctx.textBaseline =
-    "top";
-
-  const nameX = 10;
-  const nameY = 34;
-
-  const maxTextWidth =
-    width - 25;
-
-  const words =
-    String(item.nama).split(" ");
-
-  let line = "";
-  let lineY = nameY;
-
-  for (
-    let i = 0;
-    i < words.length;
-    i++
-  ) {
-    const test =
-      `${line}${line ? " " : ""}${words[i]}`;
-
-    const metrics =
-      ctx.measureText(test);
-
-    if (
-      metrics.width >
-        maxTextWidth &&
-      line
-    ) {
-      ctx.fillText(
-        line,
-        nameX,
-        lineY
-      );
-
-      line =
-        words[i];
-
-      lineY += 15;
-    } else {
-      line = test;
-    }
-  }
-
-  if (line) {
-    ctx.fillText(
-      line,
-      nameX,
-      lineY
-    );
-  }
-
-  const pointText =
-    `+${item.poin}`;
-
-  const badgeY =
-    Math.min(
-      height - 30,
-      lineY + 18
-    );
-
-  ctx.font =
-    "900 11px Segoe UI, Arial, sans-serif";
-
-  const pointMetrics =
-    ctx.measureText(
-      pointText
-    );
-
-  const pointWidth =
-    pointMetrics.width + 14;
-
-  const pointHeight =
-    17;
-
-  ctx.fillStyle =
-    side === "dosa"
-      ? "#c9e8e9"
-      : "#b9e5c1";
-
-  roundRect(
-    ctx,
-    10,
-    badgeY,
-    pointWidth,
-    pointHeight,
-    9
-  );
-
-  ctx.fill();
-
-  ctx.fillStyle =
-    "#176050";
-
-  ctx.textBaseline =
-    "middle";
-
-  ctx.fillText(
-    pointText,
-    17,
-    badgeY + pointHeight / 2
-  );
-
-  ctx.fillStyle =
-    "#58978a";
-
-  ctx.font =
-    "700 7px Segoe UI, Arial, sans-serif";
-
-  ctx.textBaseline =
-    "bottom";
-
-  ctx.fillText(
-    "drag to plate ↗",
-    10,
-    height - 10
-  );
-
-  return canvas;
-}
-
-// ============================================================================
-// CANVAS ROUNDED RECT
-// ============================================================================
-
-function roundRect(
-  ctx,
-  x,
-  y,
-  width,
-  height,
-  radius
-) {
-  const r =
-    Math.min(
-      radius,
-      width / 2,
-      height / 2
-    );
-
-  ctx.beginPath();
-
-  ctx.moveTo(
-    x + r,
-    y
-  );
-
-  ctx.lineTo(
-    x + width - r,
-    y
-  );
-
-  ctx.quadraticCurveTo(
-    x + width,
-    y,
-    x + width,
-    y + r
-  );
-
-  ctx.lineTo(
-    x + width,
-    y + height - r
-  );
-
-  ctx.quadraticCurveTo(
-    x + width,
-    y + height,
-    x + width - r,
-    y + height
-  );
-
-  ctx.lineTo(
-    x + r,
-    y + height
-  );
-
-  ctx.quadraticCurveTo(
-    x,
-    y + height,
-    x,
-    y + height - r
-  );
-
-  ctx.lineTo(
-    x,
-    y + r
-  );
-
-  ctx.quadraticCurveTo(
-    x,
-    y,
-    x + r,
-    y
-  );
-
-  ctx.closePath();
-}
-
-// ============================================================================
-// FLOATING CARDS
-// ============================================================================
+/* ============================================================================
+   FLOATING CARD
+   ============================================================================ */
+
+const FLOATING_CARD_SCALE = 0.7;
 
 const CARD_ROTATIONS = [
   -4,
@@ -855,154 +669,584 @@ const CARD_ROTATIONS = [
   -3.5,
 ];
 
+const DESKTOP_DOSA_CARD_POSITIONS = [
+  {
+    top: 82,
+    left: 28,
+  },
+  {
+    top: 261,
+    left: 116,
+  },
+  {
+    top: 459,
+    left: 28,
+  },
+  {
+    top: 630,
+    left: 130,
+  },
+  {
+    top: 180,
+    left: 230,
+  },
+];
+
+const DESKTOP_TEBUSAN_CARD_POSITIONS = [
+  {
+    top: 72,
+    right: 43,
+  },
+  {
+    top: 243,
+    right: 130,
+  },
+  {
+    top: 441,
+    right: 29,
+  },
+  {
+    top: 621,
+    right: 130,
+  },
+  {
+    top: 153,
+    right: 230,
+  },
+];
+
 function FloatingCardPanel({
   side,
   items,
-}) {
+  compact,
+  viewportWidth,
+  viewportHeight,
+  canvasScale,
+  onHoverZoneChange,
+  onDropAdd,
+}: FloatingCardPanelProps) {
   const isDosa =
     side === "dosa";
 
-  const dragPreviewRef =
-    useRef(null);
+  const dragRef =
+    useRef<{
+      active: boolean;
+      pointerId: number;
+      item: Item | null;
+      card: HTMLDivElement | null;
+      ghost: HTMLDivElement | null;
+      offsetX: number;
+      offsetY: number;
+    }>({
+      active: false,
+      pointerId: -1,
+      item: null,
+      card: null,
+      ghost: null,
+      offsetX: 0,
+      offsetY: 0,
+    });
 
-  const positions = isDosa
-    ? [
-        {
-          top: "9%",
-          left: "2%",
-        },
-        {
-          top: "29%",
-          left: "8%",
-        },
-        {
-          top: "51%",
-          left: "2%",
-        },
-        {
-          top: "70%",
-          left: "9%",
-        },
-        {
-          top: "20%",
-          left: "16%",
-        },
-      ]
-    : [
-        {
-          top: "8%",
-          right: "3%",
-        },
-        {
-          top: "27%",
-          right: "9%",
-        },
-        {
-          top: "49%",
-          right: "2%",
-        },
-        {
-          top: "69%",
-          right: "9%",
-        },
-        {
-          top: "17%",
-          right: "16%",
-        },
-      ];
-
-  const removeDragPreview =
+  const removeGhost =
     useCallback(() => {
-      const canvas =
-        dragPreviewRef.current;
+      const ghost =
+        dragRef.current.ghost;
 
       if (
-        canvas &&
-        canvas.parentNode
+        ghost &&
+        ghost.parentNode
       ) {
-        canvas.parentNode.removeChild(
-          canvas
+        ghost.parentNode.removeChild(
+          ghost
         );
       }
 
-      dragPreviewRef.current =
+      dragRef.current.ghost =
         null;
     }, []);
 
   useEffect(() => {
     return () => {
-      removeDragPreview();
+      removeGhost();
+
+      dragRef.current.active =
+        false;
+
+      dragRef.current.card =
+        null;
+
+      dragRef.current.item =
+        null;
     };
-  }, [removeDragPreview]);
+  }, [removeGhost]);
 
-  const onDragStart =
-    (item) => (e) => {
-      const payload = {
-        sourceSide: side,
-        item,
-      };
+  const cardScale =
+    useMemo(() => {
+      if (!compact) {
+        return FLOATING_CARD_SCALE;
+      }
 
-      e.dataTransfer.effectAllowed =
-        "move";
-
-      e.dataTransfer.setData(
-        "application/x-balance-card",
-        JSON.stringify(payload)
+      return clamp(
+        viewportWidth / 1200,
+        0.48,
+        0.6
       );
+    }, [
+      compact,
+      viewportWidth,
+    ]);
 
-      e.dataTransfer.setData(
-        "text/plain",
-        JSON.stringify(payload)
-      );
+  const visibleCanvasWidth =
+    viewportWidth /
+    canvasScale;
 
-      removeDragPreview();
+  const visibleCanvasHeight =
+    viewportHeight /
+    canvasScale;
 
-      const canvas =
-        createCardDragPreview(
-          item,
-          side
+  const visibleLeft =
+    Math.max(
+      0,
+      (
+        CANVAS_WIDTH -
+        visibleCanvasWidth
+      ) / 2
+    );
+
+  const visibleTop =
+    Math.max(
+      0,
+      (
+        CANVAS_HEIGHT -
+        visibleCanvasHeight
+      ) / 2
+    );
+
+  const compactLeft =
+    visibleLeft + 12;
+
+  const compactRight =
+    Math.max(
+      12,
+      CANVAS_WIDTH -
+        (
+          visibleLeft +
+          visibleCanvasWidth
+        ) +
+        12
+    );
+
+  const desktopPositions =
+    isDosa
+      ? DESKTOP_DOSA_CARD_POSITIONS
+      : DESKTOP_TEBUSAN_CARD_POSITIONS;
+
+  const compactPositions =
+    isDosa
+      ? [
+          {
+            top:
+              visibleTop +
+              65,
+            left:
+              compactLeft,
+          },
+          {
+            top:
+              visibleTop +
+              175,
+            left:
+              compactLeft +
+              12,
+          },
+          {
+            top:
+              visibleTop +
+              285,
+            left:
+              compactLeft,
+          },
+          {
+            top:
+              visibleTop +
+              395,
+            left:
+              compactLeft +
+              12,
+          },
+          {
+            top:
+              visibleTop +
+              505,
+            left:
+              compactLeft +
+              6,
+          },
+        ]
+      : [
+          {
+            top:
+              visibleTop +
+              65,
+            right:
+              compactRight,
+          },
+          {
+            top:
+              visibleTop +
+              175,
+            right:
+              compactRight +
+              12,
+          },
+          {
+            top:
+              visibleTop +
+              285,
+            right:
+              compactRight,
+          },
+          {
+            top:
+              visibleTop +
+              395,
+            right:
+              compactRight +
+              12,
+          },
+          {
+            top:
+              visibleTop +
+              505,
+            right:
+              compactRight +
+              6,
+          },
+        ];
+
+  const positions =
+    compact
+      ? compactPositions
+      : desktopPositions;
+
+  const finishPointerDrag =
+    useCallback(
+      (
+        clientX: number,
+        clientY: number,
+        shouldDrop: boolean
+      ) => {
+        const drag =
+          dragRef.current;
+
+        if (
+          !drag.active
+        ) {
+          return;
+        }
+
+        const zone =
+          zoneFromPoint(
+            clientX,
+            clientY
+          );
+
+        if (
+          shouldDrop &&
+          zone &&
+          drag.item
+        ) {
+          onDropAdd(
+            zone,
+            drag.item,
+            side
+          );
+        }
+
+        onHoverZoneChange(
+          null
         );
 
-      dragPreviewRef.current =
-        canvas;
+        if (
+          drag.card
+        ) {
+          drag.card.style.opacity =
+            "1";
+
+          drag.card.style.cursor =
+            "grab";
+        }
+
+        removeGhost();
+
+        dragRef.current =
+          {
+            active: false,
+            pointerId: -1,
+            item: null,
+            card: null,
+            ghost: null,
+            offsetX: 0,
+            offsetY: 0,
+          };
+      },
+      [
+        onDropAdd,
+        onHoverZoneChange,
+        removeGhost,
+        side,
+      ]
+    );
+
+  const handlePointerMove =
+    useCallback(
+      (
+        e: React.PointerEvent<HTMLDivElement>
+      ) => {
+        const drag =
+          dragRef.current;
+
+        if (
+          !drag.active ||
+          drag.pointerId !==
+            e.pointerId
+        ) {
+          return;
+        }
+
+        e.preventDefault();
+
+        if (
+          drag.ghost
+        ) {
+          drag.ghost.style.left =
+            `${
+              e.clientX -
+              drag.offsetX
+            }px`;
+
+          drag.ghost.style.top =
+            `${
+              e.clientY -
+              drag.offsetY
+            }px`;
+        }
+
+        const zone =
+          zoneFromPoint(
+            e.clientX,
+            e.clientY
+          );
+
+        onHoverZoneChange(
+          zone
+        );
+      },
+      [onHoverZoneChange]
+    );
+
+  const handlePointerUp =
+    useCallback(
+      (
+        e: React.PointerEvent<HTMLDivElement>
+      ) => {
+        const drag =
+          dragRef.current;
+
+        if (
+          !drag.active ||
+          drag.pointerId !==
+            e.pointerId
+        ) {
+          return;
+        }
+
+        e.preventDefault();
+
+        finishPointerDrag(
+          e.clientX,
+          e.clientY,
+          true
+        );
+
+        try {
+          e.currentTarget.releasePointerCapture(
+            e.pointerId
+          );
+        } catch {
+          // ignore
+        }
+      },
+      [finishPointerDrag]
+    );
+
+  const handlePointerCancel =
+    useCallback(
+      (
+        e: React.PointerEvent<HTMLDivElement>
+      ) => {
+        const drag =
+          dragRef.current;
+
+        if (
+          !drag.active ||
+          drag.pointerId !==
+            e.pointerId
+        ) {
+          return;
+        }
+
+        finishPointerDrag(
+          e.clientX,
+          e.clientY,
+          false
+        );
+
+        try {
+          e.currentTarget.releasePointerCapture(
+            e.pointerId
+          );
+        } catch {
+          // ignore
+        }
+      },
+      [finishPointerDrag]
+    );
+
+  const handlePointerDown =
+    (
+      item: Item
+    ) =>
+    (
+      e: React.PointerEvent<HTMLDivElement>
+    ) => {
+      if (
+        e.button !== 0 &&
+        e.pointerType ===
+          "mouse"
+      ) {
+        return;
+      }
+
+      e.preventDefault();
+
+      const card =
+        e.currentTarget;
+
+      const rect =
+        card.getBoundingClientRect();
+
+      const ghost =
+        card.cloneNode(
+          true
+        ) as HTMLDivElement;
+
+      ghost.style.position =
+        "fixed";
+
+      ghost.style.left =
+        `${rect.left}px`;
+
+      ghost.style.top =
+        `${rect.top}px`;
+
+      ghost.style.width =
+        `${rect.width}px`;
+
+      ghost.style.height =
+        `${rect.height}px`;
+
+      ghost.style.minHeight =
+        `${rect.height}px`;
+
+      ghost.style.margin =
+        "0";
+
+      ghost.style.transform =
+        "none";
+
+      ghost.style.transformOrigin =
+        "center center";
+
+      ghost.style.pointerEvents =
+        "none";
+
+      ghost.style.zIndex =
+        "999999";
+
+      ghost.style.opacity =
+        "0.96";
+
+      ghost.style.cursor =
+        "grabbing";
+
+      ghost.style.transition =
+        "none";
+
+      ghost.style.filter =
+        "drop-shadow(0 18px 22px rgba(20,70,50,0.28))";
 
       document.body.appendChild(
-        canvas
+        ghost
       );
 
-      const previewWidth =
-        parseInt(
-          canvas.style.width,
-          10
-        ) || 120;
+      dragRef.current =
+        {
+          active: true,
+          pointerId:
+            e.pointerId,
+          item,
+          card,
+          ghost,
+          offsetX:
+            e.clientX -
+            rect.left,
+          offsetY:
+            e.clientY -
+            rect.top,
+        };
 
-      const previewHeight =
-        parseInt(
-          canvas.style.height,
-          10
-        ) || 90;
+      card.style.opacity =
+        "0.35";
 
-      e.dataTransfer.setDragImage(
-        canvas,
-        previewWidth / 2,
-        previewHeight / 2
+      card.style.cursor =
+        "grabbing";
+
+      try {
+        card.setPointerCapture(
+          e.pointerId
+        );
+      } catch {
+        // ignore
+      }
+
+      onHoverZoneChange(
+        zoneFromPoint(
+          e.clientX,
+          e.clientY
+        )
       );
-
-      e.currentTarget.style.opacity =
-        "0.45";
     };
 
-  const onDragEnd = (e) => {
-    e.currentTarget.style.opacity =
-      "1";
-
-    removeDragPreview();
-  };
-
   return (
-    <>
+    <div
+      style={{
+        position:
+          "absolute",
+
+        inset: 0,
+
+        zIndex: 80,
+
+        pointerEvents:
+          "none",
+      }}
+    >
       {items.map(
-        (item, index) => {
+        (
+          item,
+          index
+        ) => {
           const position =
             positions[
               index %
@@ -1018,12 +1262,17 @@ function FloatingCardPanel({
           return (
             <div
               key={`${side}-${item.nama}`}
-              draggable
-              onDragStart={
-                onDragStart(item)
+              onPointerDown={handlePointerDown(
+                item
+              )}
+              onPointerMove={
+                handlePointerMove
               }
-              onDragEnd={
-                onDragEnd
+              onPointerUp={
+                handlePointerUp
+              }
+              onPointerCancel={
+                handlePointerCancel
               }
               title="Tarik kartu ke piring"
               style={{
@@ -1032,14 +1281,13 @@ function FloatingCardPanel({
 
                 ...position,
 
-                width:
-                  "clamp(145px, 15vw, 205px)",
+                width: 205,
 
                 minHeight:
-                  "clamp(112px, 11vw, 145px)",
+                  145,
 
                 zIndex:
-                  42 + index,
+                  82 + index,
 
                 cursor:
                   "grab",
@@ -1047,17 +1295,23 @@ function FloatingCardPanel({
                 userSelect:
                   "none",
 
+                WebkitUserSelect:
+                  "none",
+
+                touchAction:
+                  "none",
+
+                pointerEvents:
+                  "auto",
+
                 transform:
-                  `rotate(${rotation}deg) ` +
-                  `scale(${FLOATING_CARD_SCALE})`,
+                  `rotate(${rotation}deg) scale(${cardScale})`,
 
                 transformOrigin:
                   "center center",
 
                 transition:
-                  "transform 0.28s cubic-bezier(.16,1,.3,1), " +
-                  "filter 0.28s ease, " +
-                  "opacity 0.25s ease",
+                  "transform 0.28s cubic-bezier(.16,1,.3,1), filter 0.28s ease, opacity 0.25s ease",
 
                 filter:
                   "drop-shadow(0 12px 10px rgba(20,70,50,0.14))",
@@ -1065,29 +1319,36 @@ function FloatingCardPanel({
                 willChange:
                   "transform",
               }}
-
-              onMouseEnter={
-                (e) => {
-                  e.currentTarget.style.transform =
-                    `rotate(0deg) ` +
-                    `translateY(-6px) ` +
-                    `scale(${FLOATING_CARD_SCALE * 1.035})`;
-
-                  e.currentTarget.style.filter =
-                    "drop-shadow(0 18px 18px rgba(20,70,50,0.22))";
+              onMouseEnter={(
+                e
+              ) => {
+                if (
+                  dragRef.current.active
+                ) {
+                  return;
                 }
-              }
 
-              onMouseLeave={
-                (e) => {
-                  e.currentTarget.style.transform =
-                    `rotate(${rotation}deg) ` +
-                    `scale(${FLOATING_CARD_SCALE})`;
+                e.currentTarget.style.transform =
+                  `rotate(0deg) translateY(-6px) scale(${cardScale * 1.035})`;
 
-                  e.currentTarget.style.filter =
-                    "drop-shadow(0 12px 10px rgba(20,70,50,0.14))";
+                e.currentTarget.style.filter =
+                  "drop-shadow(0 18px 18px rgba(20,70,50,0.22))";
+              }}
+              onMouseLeave={(
+                e
+              ) => {
+                if (
+                  dragRef.current.active
+                ) {
+                  return;
                 }
-              }
+
+                e.currentTarget.style.transform =
+                  `rotate(${rotation}deg) scale(${cardScale})`;
+
+                e.currentTarget.style.filter =
+                  "drop-shadow(0 12px 10px rgba(20,70,50,0.14))";
+              }}
             >
               <div
                 style={{
@@ -1150,6 +1411,7 @@ function FloatingCardPanel({
                       "absolute",
 
                     width: 34,
+
                     height: 34,
 
                     borderRadius:
@@ -1158,8 +1420,11 @@ function FloatingCardPanel({
                     background:
                       "rgba(91,180,139,0.12)",
 
-                    right: -13,
-                    top: -13,
+                    right:
+                      -13,
+
+                    top:
+                      -13,
 
                     pointerEvents:
                       "none",
@@ -1186,10 +1451,10 @@ function FloatingCardPanel({
                     color:
                       "#174f42",
 
-                    fontSize:
-                      "clamp(7px, 0.65vw, 9px)",
+                    fontSize: 9,
 
-                    fontWeight: 900,
+                    fontWeight:
+                      900,
 
                     letterSpacing:
                       "1px",
@@ -1210,12 +1475,13 @@ function FloatingCardPanel({
                     color:
                       "#145648",
 
-                    fontSize:
-                      "clamp(15px, 1.45vw, 21px)",
+                    fontSize: 19,
 
-                    lineHeight: 1.02,
+                    lineHeight:
+                      1.02,
 
-                    fontWeight: 950,
+                    fontWeight:
+                      950,
 
                     letterSpacing:
                       "-0.5px",
@@ -1255,12 +1521,12 @@ function FloatingCardPanel({
                     color:
                       "#176050",
 
-                    fontSize:
-                      "clamp(13px, 1.2vw, 18px)",
+                    fontSize: 17,
 
                     lineHeight: 1,
 
-                    fontWeight: 900,
+                    fontWeight:
+                      900,
 
                     letterSpacing:
                       "-0.5px",
@@ -1276,10 +1542,10 @@ function FloatingCardPanel({
                     color:
                       "#58978a",
 
-                    fontSize:
-                      "clamp(8px, 0.72vw, 10px)",
+                    fontSize: 9,
 
-                    fontWeight: 700,
+                    fontWeight:
+                      700,
 
                     letterSpacing:
                       "0.2px",
@@ -1292,18 +1558,18 @@ function FloatingCardPanel({
           );
         }
       )}
-    </>
+    </div>
   );
 }
 
-// ============================================================================
-// PLATE BUBBLES
-// ============================================================================
+/* ============================================================================
+   PLATE BUBBLES
+   ============================================================================ */
 
 function PlateBubbles({
   items,
   color,
-}) {
+}: PlateBubblesProps) {
   const MAX = 9;
 
   const visible =
@@ -1357,6 +1623,8 @@ function PlateBubbles({
 
         overflow:
           "hidden",
+
+        zIndex: 3,
       }}
     >
       {visible.map(
@@ -1366,11 +1634,9 @@ function PlateBubbles({
             style={{
               flexShrink: 0,
 
-              width:
-                "clamp(28px, 2.8vw, 38px)",
+              width: 38,
 
-              height:
-                "clamp(28px, 2.8vw, 38px)",
+              height: 38,
 
               borderRadius:
                 "50%",
@@ -1390,19 +1656,18 @@ function PlateBubbles({
               justifyContent:
                 "center",
 
-              fontSize:
-                "clamp(7px, 0.72vw, 9.5px)",
+              fontSize: 9,
 
-              fontWeight: 900,
+              fontWeight:
+                900,
 
               color: "#fff",
 
               boxShadow:
-                "0 3px 10px rgba(0,0,0,0.28), " +
-                "inset 0 1px 0 rgba(255,255,255,0.3)",
+                "0 3px 10px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.3)",
 
               animation:
-                "dropIn 0.42s cubic-bezier(.16,1,.3,1) both",
+                "dropInFixed 0.42s cubic-bezier(.16,1,.3,1) both",
 
               letterSpacing:
                 "-0.3px",
@@ -1418,11 +1683,9 @@ function PlateBubbles({
           style={{
             flexShrink: 0,
 
-            width:
-              "clamp(28px, 2.8vw, 38px)",
+            width: 38,
 
-            height:
-              "clamp(28px, 2.8vw, 38px)",
+            height: 38,
 
             borderRadius:
               "50%",
@@ -1444,7 +1707,8 @@ function PlateBubbles({
 
             fontSize: 8,
 
-            fontWeight: 900,
+            fontWeight:
+              900,
 
             color:
               "rgba(255,255,255,0.85)",
@@ -1457,9 +1721,9 @@ function PlateBubbles({
   );
 }
 
-// ============================================================================
-// NERACA
-// ============================================================================
+/* ============================================================================
+   NERACA
+   ============================================================================ */
 
 function Neraca({
   dosa,
@@ -1469,7 +1733,7 @@ function Neraca({
   hoveredZone,
   onDropAdd,
   scrollY,
-}) {
+}: NeracaProps) {
   const total =
     dosa + tebusan;
 
@@ -1483,11 +1747,9 @@ function Neraca({
           1
         );
 
-  const MAX_TILT =
-    18;
+  const MAX_TILT = 18;
 
-  const MAX_PLATE_MOVE =
-    68;
+  const MAX_PLATE_MOVE = 68;
 
   const tilt =
     balanceRatio *
@@ -1502,7 +1764,10 @@ function Neraca({
     MAX_PLATE_MOVE;
 
   const handleDrop =
-    (zone) => (e) => {
+    (zone: Side) =>
+    (
+      e: React.DragEvent<HTMLDivElement>
+    ) => {
       e.preventDefault();
 
       const raw =
@@ -1521,7 +1786,9 @@ function Neraca({
         const payload =
           JSON.parse(raw);
 
-        if (!payload?.item) {
+        if (
+          !payload?.item
+        ) {
           return;
         }
 
@@ -1531,12 +1798,14 @@ function Neraca({
           payload.sourceSide
         );
       } catch {
-        // ignore
+        return;
       }
     };
 
   const zoneStyle =
-    (zone) => {
+    (
+      zone: Side
+    ): React.CSSProperties => {
       const config =
         zone === "dosa"
           ? NERACA_PLATE_CONFIG.kiri
@@ -1549,14 +1818,15 @@ function Neraca({
         top:
           config.top,
 
-        bottom:
-          config.bottom,
-
-        left:
-          config.left,
-
-        right:
-          config.right,
+        ...(zone === "dosa"
+          ? {
+              left:
+                config.left,
+            }
+          : {
+              right:
+                config.right,
+            }),
 
         width:
           config.width,
@@ -1582,14 +1852,19 @@ function Neraca({
             : "none",
 
         transition:
-          "border 0.18s ease, " +
-          "background 0.18s ease, " +
-          "box-shadow 0.18s ease",
+          "border 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, transform 0.72s cubic-bezier(.16,1,.3,1)",
 
-        zIndex: 30,
+        zIndex: 70,
 
         pointerEvents:
           "auto",
+
+        transform:
+          `translateY(${
+            zone === "dosa"
+              ? leftPlateY
+              : rightPlateY
+          }px)`,
 
         willChange:
           "transform",
@@ -1598,19 +1873,6 @@ function Neraca({
 
   const BEAM_TRANSITION =
     "transform 0.64s cubic-bezier(.16,1,.3,1)";
-
-  const PLATE_TRANSITION =
-    "transform 0.72s cubic-bezier(.16,1,.3,1), " +
-    "border 0.18s ease, " +
-    "background 0.18s ease, " +
-    "box-shadow 0.18s ease";
-
-  // ==========================================================================
-  // PARALLAX NERACA
-  //
-  // Neraca akan ikut tertarik ke bawah ketika scroll.
-  // Nilai 0.25 membuat gerakannya terasa lebih dalam daripada layer depan.
-  // ==========================================================================
 
   const neracaParallaxY =
     scrollY * 0.25;
@@ -1621,16 +1883,17 @@ function Neraca({
         position:
           "absolute",
 
-        left: 0,
-        right: 0,
+        left:
+          NERACA_LEFT,
 
-        bottom: 0,
+        top:
+          NERACA_TOP,
 
         width:
-          "100%",
+          NERACA_WIDTH,
 
         height:
-          "clamp(285px, 34vw, 400px)",
+          NERACA_HEIGHT,
 
         zIndex: 26,
 
@@ -1647,15 +1910,14 @@ function Neraca({
           "transform",
       }}
     >
-      {/* ====================================================================
-          TIANG BAWAH
-      ==================================================================== */}
+      {/* TIANG BAWAH */}
 
       <img
         src={
           NERACA_ASSETS.tiangGabung
         }
         alt=""
+        draggable={false}
         style={{
           position:
             "absolute",
@@ -1663,14 +1925,12 @@ function Neraca({
           left:
             "50%",
 
-          bottom:
-            "0%",
+          bottom: 0,
 
           transform:
             "translateX(-50%)",
 
-          width:
-            "clamp(90px, 15vw, 180px)",
+          width: 180,
 
           height:
             "auto",
@@ -1679,29 +1939,30 @@ function Neraca({
 
           pointerEvents:
             "none",
+
+          userSelect:
+            "none",
         }}
       />
 
-      {/* ====================================================================
-          TIANG ATAS / BEAM
-      ==================================================================== */}
+      {/* LENGAN ATAS */}
 
       <div
         style={{
           position:
             "absolute",
 
-          left:
-            "50%",
+          left: 0,
 
-          top:
-            "0%",
+          top: 0,
 
           width:
-            "100%",
+            NERACA_WIDTH,
+
+          height: 220,
 
           transform:
-            `translateX(-50%) rotate(${tilt}deg)`,
+            `rotate(${tilt}deg)`,
 
           transformOrigin:
             "50% 50%",
@@ -1723,6 +1984,7 @@ function Neraca({
             NERACA_ASSETS.tiangAtas
           }
           alt=""
+          draggable={false}
           style={{
             display:
               "block",
@@ -1730,62 +1992,31 @@ function Neraca({
             margin:
               "0 auto",
 
-            width:
-              "clamp(220px, 30%, 460px)",
+            width: 432,
 
             height:
               "auto",
 
             pointerEvents:
               "none",
+
+            userSelect:
+              "none",
           }}
         />
-      </div>
 
-      {/* ====================================================================
-          LENGAN + PIRING
-      ==================================================================== */}
-
-      <div
-        style={{
-          position:
-            "absolute",
-
-          left:
-            "50%",
-
-          top:
-            "0%",
-
-          width:
-            "min(80vw, 1000px)",
-
-          height:
-            "clamp(160px, 19vw, 220px)",
-
-          transform:
-            "translateX(-50%)",
-
-          zIndex: 25,
-
-          pointerEvents:
-            "none",
-        }}
-      >
-        {/* ==================================================================
-            PIRING KIRI
-        ================================================================== */}
+        {/* PIRING KIRI */}
 
         <div
           data-drop-zone="dosa"
-          onDragOver={
-            (e) => {
-              e.preventDefault();
+          onDragOver={(
+            e
+          ) => {
+            e.preventDefault();
 
-              e.dataTransfer.dropEffect =
-                "move";
-            }
-          }
+            e.dataTransfer.dropEffect =
+              "move";
+          }}
           onDrop={
             handleDrop("dosa")
           }
@@ -1793,12 +2024,6 @@ function Neraca({
             ...zoneStyle(
               "dosa"
             ),
-
-            transform:
-              `translateY(${leftPlateY}px)`,
-
-            transition:
-              PLATE_TRANSITION,
           }}
         >
           <img
@@ -1806,6 +2031,7 @@ function Neraca({
               NERACA_ASSETS.plateKiri
             }
             alt=""
+            draggable={false}
             style={{
               position:
                 "absolute",
@@ -1827,10 +2053,9 @@ function Neraca({
               userSelect:
                 "none",
 
-              WebkitUserDrag:
-                "none",
+              display:
+                "block",
             }}
-            draggable="false"
           />
 
           <PlateBubbles
@@ -1867,10 +2092,10 @@ function Neraca({
                 padding:
                   "2px 10px",
 
-                fontSize:
-                  "clamp(8px, 0.85vw, 11px)",
+                fontSize: 11,
 
-                fontWeight: 900,
+                fontWeight:
+                  900,
 
                 color:
                   "#fca5a5",
@@ -1892,20 +2117,18 @@ function Neraca({
           )}
         </div>
 
-        {/* ==================================================================
-            PIRING KANAN
-        ================================================================== */}
+        {/* PIRING KANAN */}
 
         <div
           data-drop-zone="tebusan"
-          onDragOver={
-            (e) => {
-              e.preventDefault();
+          onDragOver={(
+            e
+          ) => {
+            e.preventDefault();
 
-              e.dataTransfer.dropEffect =
-                "move";
-            }
-          }
+            e.dataTransfer.dropEffect =
+              "move";
+          }}
           onDrop={
             handleDrop(
               "tebusan"
@@ -1915,12 +2138,6 @@ function Neraca({
             ...zoneStyle(
               "tebusan"
             ),
-
-            transform:
-              `translateY(${rightPlateY}px)`,
-
-            transition:
-              PLATE_TRANSITION,
           }}
         >
           <img
@@ -1928,6 +2145,7 @@ function Neraca({
               NERACA_ASSETS.plateKanan
             }
             alt=""
+            draggable={false}
             style={{
               position:
                 "absolute",
@@ -1949,10 +2167,9 @@ function Neraca({
               userSelect:
                 "none",
 
-              WebkitUserDrag:
-                "none",
+              display:
+                "block",
             }}
-            draggable="false"
           />
 
           <PlateBubbles
@@ -1989,10 +2206,10 @@ function Neraca({
                 padding:
                   "2px 10px",
 
-                fontSize:
-                  "clamp(8px, 0.85vw, 11px)",
+                fontSize: 11,
 
-                fontWeight: 900,
+                fontWeight:
+                  900,
 
                 color:
                   "#86efac",
@@ -2015,9 +2232,7 @@ function Neraca({
         </div>
       </div>
 
-      {/* ====================================================================
-          TITIK TUMPU
-      ==================================================================== */}
+      {/* TITIK TUMPU */}
 
       <div
         style={{
@@ -2027,10 +2242,10 @@ function Neraca({
           left:
             "50%",
 
-          top:
-            "0%",
+          top: 0,
 
           width: 16,
+
           height: 16,
 
           transform:
@@ -2045,7 +2260,7 @@ function Neraca({
           boxShadow:
             "0 3px 10px rgba(0,0,0,0.25)",
 
-          zIndex: 40,
+          zIndex: 100,
 
           pointerEvents:
             "none",
@@ -2055,105 +2270,201 @@ function Neraca({
   );
 }
 
-// ============================================================================
-// MAIN HERO
-// ============================================================================
+/* ============================================================================
+   MAIN HERO
+   ============================================================================ */
 
 export default function HeroParallax() {
   const scrollY =
     useScrollY();
 
-  // ==========================================================================
-  // ITEMS DALAM PIRING
-  // ==========================================================================
-
   const [
     dosaItems,
     setDosaItems,
-  ] = useState([]);
+  ] =
+    useState<PlateItem[]>(
+      []
+    );
 
   const [
     tebusanItems,
     setTebusanItems,
-  ] = useState([]);
-
-  // ==========================================================================
-  // FLOATING ITEMS
-  // ==========================================================================
+  ] =
+    useState<PlateItem[]>(
+      []
+    );
 
   const [
     availableDosa,
     setAvailableDosa,
-  ] = useState(
-    DOSA_LIST
-  );
+  ] =
+    useState<Item[]>(
+      DOSA_LIST
+    );
 
   const [
     availableTebusan,
     setAvailableTebusan,
-  ] = useState(
-    TEBUSAN_LIST
-  );
-
-  // ==========================================================================
-  // DROP HIGHLIGHT
-  // ==========================================================================
+  ] =
+    useState<Item[]>(
+      TEBUSAN_LIST
+    );
 
   const [
     hoveredZone,
     setHoveredZone,
-  ] = useState(null);
+  ] =
+    useState<Side | null>(
+      null
+    );
 
-  // ==========================================================================
-  // TOTAL DOSA
-  // ==========================================================================
+  const [
+    viewportSize,
+    setViewportSize,
+  ] =
+    useState({
+      width:
+        typeof window !==
+        "undefined"
+          ? window.innerWidth
+          : CANVAS_WIDTH,
+
+      height:
+        typeof window !==
+        "undefined"
+          ? window.innerHeight
+          : CANVAS_HEIGHT,
+    });
+
+  useEffect(() => {
+    const updateViewport =
+      () => {
+        setViewportSize({
+          width:
+            window.innerWidth,
+
+          height:
+            window.innerHeight,
+        });
+      };
+
+    updateViewport();
+
+    window.addEventListener(
+      "resize",
+      updateViewport
+    );
+
+    return () => {
+      window.removeEventListener(
+        "resize",
+        updateViewport
+      );
+    };
+  }, []);
+
+  /* ==========================================================================
+     CANVAS SCALE
+     ========================================================================== */
+
+  const canvasScale =
+    useMemo(() => {
+      const widthRatio =
+        viewportSize.width /
+        CANVAS_WIDTH;
+
+      const heightRatio =
+        viewportSize.height /
+        CANVAS_HEIGHT;
+
+      return Math.max(
+        0.28,
+        Math.min(
+          1.25,
+          Math.max(
+            widthRatio,
+            heightRatio
+          )
+        )
+      );
+    }, [
+      viewportSize.width,
+      viewportSize.height,
+    ]);
+
+  /* ==========================================================================
+     COMPACT MODE
+     ========================================================================== */
+
+  const compact =
+    viewportSize.width <
+    1024;
+
+  /* ==========================================================================
+     TOTAL DOSA
+     ========================================================================== */
 
   const dosa =
     useMemo(
       () =>
         dosaItems.reduce(
-          (sum, item) =>
-            sum + item.poin,
+          (
+            sum,
+            item
+          ) =>
+            sum +
+            item.poin,
           0
         ),
       [dosaItems]
     );
 
-  // ==========================================================================
-  // TOTAL TEBUSAN
-  // ==========================================================================
+  /* ==========================================================================
+     TOTAL TEBUSAN
+     ========================================================================== */
 
   const tebusan =
     useMemo(
       () =>
         tebusanItems.reduce(
-          (sum, item) =>
-            sum + item.poin,
+          (
+            sum,
+            item
+          ) =>
+            sum +
+            item.poin,
           0
         ),
       [tebusanItems]
     );
 
-  // ==========================================================================
-  // ADD CARD
-  // ==========================================================================
+  const balance =
+    tebusan - dosa;
+
+  const total =
+    dosa + tebusan;
+
+  /* ==========================================================================
+     ADD
+     ========================================================================== */
 
   const handleAdd =
     useCallback(
       (
-        side,
-        item,
-        sourceSide
+        side: Side,
+        item: Item,
+        sourceSide: Side
       ) => {
-        const plateItem = {
-          ...item,
+        const plateItem: PlateItem =
+          {
+            ...item,
 
-          id:
-            `${Date.now()}-` +
-            `${Math.random()
-              .toString(36)
-              .slice(2)}`,
-        };
+            id:
+              `${Date.now()}-` +
+              `${Math.random()
+                .toString(36)
+                .slice(2)}`,
+          };
 
         if (
           side === "dosa"
@@ -2204,59 +2515,83 @@ export default function HeroParallax() {
       []
     );
 
-  // ==========================================================================
-  // RESET
-  // ==========================================================================
+  /* ==========================================================================
+     RESET
+     ========================================================================== */
 
   const handleReset =
-    useCallback(() => {
-      setDosaItems([]);
+    useCallback(
+      () => {
+        setDosaItems(
+          []
+        );
 
-      setTebusanItems([]);
+        setTebusanItems(
+          []
+        );
 
-      setAvailableDosa(
-        DOSA_LIST
-      );
+        setAvailableDosa(
+          DOSA_LIST
+        );
 
-      setAvailableTebusan(
-        TEBUSAN_LIST
-      );
-    }, []);
+        setAvailableTebusan(
+          TEBUSAN_LIST
+        );
+      },
+      []
+    );
 
-  const handleScrollDown = useCallback(() => {
-    const nextSection =
-      document.getElementById("tentang") || document.querySelector("section");
-    if (nextSection) {
-      nextSection.scrollIntoView({ behavior: "smooth" });
-    } else {
-      window.scrollTo({ top: window.innerHeight * 0.9, behavior: "smooth" });
-    }
-  }, []);
+  /* ==========================================================================
+     SCROLL DOWN
+     ========================================================================== */
 
-  // ==========================================================================
-  // PARALLAX
-  //
-  // Layer biasa tetap menggunakan speed masing-masing.
-  // Nilai positif = bergerak turun ketika scroll.
-  // ==========================================================================
+  const handleScrollDown =
+    useCallback(
+      () => {
+        const nextSection =
+          document.getElementById(
+            "tentang"
+          ) ||
+          document.querySelector(
+            "section"
+          );
+
+        if (
+          nextSection
+        ) {
+          nextSection.scrollIntoView(
+            {
+              behavior:
+                "smooth",
+            }
+          );
+        } else {
+          window.scrollTo({
+            top:
+              window.innerHeight *
+              0.9,
+            behavior:
+              "smooth",
+          });
+        }
+      },
+      []
+    );
+
+  /* ==========================================================================
+     PARALLAX
+     ========================================================================== */
 
   const py =
     useCallback(
-      (speed) =>
+      (speed: number) =>
         scrollY * speed,
       [scrollY]
     );
 
-  // ==========================================================================
-  // HERO TEXT OPACITY
-  //
-  // 0 scroll  -> opacity 1
-  // 50 scroll -> masih terlihat
-  // 150 scroll -> hilang
-  //
-  // Jadi teks muncul saat berada di posisi awal dan menghilang
-  // ketika user mulai scroll ke bawah.
-  // ==========================================================================
+  /* ==========================================================================
+     HERO TEXT
+     ========================================================================== */
 
   const textOpacity =
     useMemo(
@@ -2270,35 +2605,32 @@ export default function HeroParallax() {
       [scrollY]
     );
 
-  // ==========================================================================
-  // HERO TEXT PARALLAX
-  //
-  // Teks berada di tengah atas neraca.
-  // Ketika scroll, teks ikut tertarik turun.
-  // ==========================================================================
-
   const heroTextY =
     scrollY * 0.25;
 
-  // ==========================================================================
-  // DRAG HIGHLIGHT
-  // ==========================================================================
+  /* ==========================================================================
+     DROP HIGHLIGHT
+     ========================================================================== */
 
   useEffect(() => {
-    const onMove = (e) => {
-      setHoveredZone(
-        zoneFromPoint(
-          e.clientX,
-          e.clientY
-        )
-      );
-    };
+    const onMove =
+      (
+        e: DragEvent
+      ) => {
+        setHoveredZone(
+          zoneFromPoint(
+            e.clientX,
+            e.clientY
+          )
+        );
+      };
 
-    const onUp = () => {
-      setHoveredZone(
-        null
-      );
-    };
+    const onUp =
+      () => {
+        setHoveredZone(
+          null
+        );
+      };
 
     window.addEventListener(
       "dragover",
@@ -2333,24 +2665,11 @@ export default function HeroParallax() {
     };
   }, []);
 
-  // ==========================================================================
-  // BALANCE
-  // ==========================================================================
-
-  const balance =
-    tebusan - dosa;
-
-  const total =
-    dosa + tebusan;
-
-  // ==========================================================================
-  // RENDER
-  // ==========================================================================
-
   return (
     <div
       style={{
-        
+        position:
+          "relative",
 
         width:
           "100%",
@@ -2358,79 +2677,99 @@ export default function HeroParallax() {
         height:
           "100vh",
 
-        overflow:
-          "hidden",
+        minHeight:
+          "100vh",
+
+        // overflow:
+        //   "hidden",
 
         fontFamily:
-          "'Segoe UI'," +
-          "system-ui," +
-          "-apple-system," +
-          "sans-serif",
+          "'Segoe UI', system-ui, -apple-system, sans-serif",
+
+          background:
+            "linear-gradient(" +
+            "180deg," +
+            "rgba(180,248,215,0.4) 0%," +
+            "transparent 50%" +
+            ")",
+
+        isolation:
+          "isolate",
       }}
     >
-      {/* ====================================================================
-          KEYFRAMES
-      ==================================================================== */}
-
       <style>{`
-
-        @keyframes cloudL {
+        @keyframes cloudLFixed {
           from {
-            transform:
-              translateX(-300px);
+            transform: translateX(-300px);
           }
 
           to {
-            transform:
-              translateX(110vw);
+            transform: translateX(1740px);
           }
         }
 
-        @keyframes cloudR {
+        @keyframes cloudRFixed {
           from {
-            transform:
-              translateX(110vw);
+            transform: translateX(1740px);
           }
 
           to {
-            transform:
-              translateX(-300px);
+            transform: translateX(-300px);
           }
         }
 
-        @keyframes dropIn {
+        @keyframes dropInFixed {
           from {
             opacity: 0;
-
-            transform:
-              scale(0.35)
-              translateY(-12px);
+            transform: scale(0.35) translateY(-12px);
           }
 
           to {
             opacity: 1;
-
-            transform:
-              scale(1)
-              translateY(0);
+            transform: scale(1) translateY(0);
           }
         }
 
-        input[type=number]::-webkit-inner-spin-button,
-        input[type=number]::-webkit-outer-spin-button {
-          -webkit-appearance: none;
-          margin: 0;
+        .karma-mobile-scroll {
+          display: inline-flex;
         }
 
-        input[type=number] {
-          -moz-appearance: textfield;
+        .karma-desktop-reset {
+          display: none;
         }
 
+        .karma-desktop-copy {
+          display: inline;
+        }
+
+        .karma-mobile-copy {
+          display: none;
+        }
+
+        @media (min-width: 1024px) {
+          .karma-desktop-reset {
+            display: inline-flex;
+          }
+
+          .karma-mobile-scroll {
+            display: none;
+          }
+        }
+
+        @media (max-width: 1023px) {
+          .karma-desktop-copy {
+            display: none;
+          }
+
+          .karma-mobile-copy {
+            display: inline;
+          }
+        }
       `}</style>
 
-      {/* ====================================================================
-          SKY HAZE
-      ==================================================================== */}
+      {/* =========================================================================
+          FIXED CANVAS
+          ========================================================================= */}
 
       <div
         style={{
@@ -2439,366 +2778,502 @@ export default function HeroParallax() {
 
           inset: 0,
 
-          zIndex: 1,
+          // overflow:
+          //   "hidden",
 
           pointerEvents:
             "none",
-
-          background:
-            "linear-gradient(" +
-            "180deg," +
-            "rgba(180,248,215,0.4) 0%," +
-            "transparent 50%" +
-            ")",
-        }}
-      />
-
-      {/* ====================================================================
-          PARALLAX BACKGROUND
-      ==================================================================== */}
-
-      <ParallaxLayers
-        py={py}
-      />
-
-      {/* ====================================================================
-          NERACA
-      ==================================================================== */}
-
-      <Neraca
-        dosa={
-          dosa
-        }
-        tebusan={
-          tebusan
-        }
-        dosaItems={
-          dosaItems
-        }
-        tebusanItems={
-          tebusanItems
-        }
-        scrollY={
-          scrollY
-        }
-        hoveredZone={
-          hoveredZone
-        }
-        onDropAdd={
-          handleAdd
-        }
-      />
-
-      {/* ====================================================================
-          HERO TEXT
-          
-          POSISI:
-          - berada di tengah atas neraca
-          - terlihat ketika scrollY = 0
-          - menghilang ketika scroll
-          - ikut tertarik ke bawah dengan parallax
-          - bergerak bersama arah neraca
-      ==================================================================== */}
-
-      <div
-        style={{
-          position:
-            "absolute",
-
-          top:
-            "clamp(180px, 26vh, 250px)",
-
-          left:
-            "50%",
-
-          transform:
-            `translate(-50%, -50%) ` +
-            `translateY(${heroTextY}px)`,
-
-          width:
-            "88%",
-
-          maxWidth:
-            600,
-
-          zIndex:
-            35,
-
-          textAlign:
-            "center",
-
-          pointerEvents:
-            "none",
-
-          opacity:
-            textOpacity,
-
-          transition:
-            "opacity 0.12s linear",
-
-          willChange:
-            "transform, opacity",
         }}
       >
-        <h1
+        <div
           style={{
-            margin:
-              0,
+            position:
+              "absolute",
 
-            color:
-              "#fff",
+            left:
+              "50%",
 
-            fontSize:
-              "clamp(28px,4.5vw,58px)",
+            top:
+              "50%",
 
-            lineHeight:
-              1.05,
+            width:
+              `${CANVAS_WIDTH}px`,
 
-            fontWeight:
-              900,
+            height:
+              `${CANVAS_HEIGHT}px`,
 
-            letterSpacing:
-              "-0.9px",
+            transform:
+              `translate(-50%, -50%) scale(${canvasScale})`,
 
-            textShadow:
-              "0 2px 10px rgba(10,40,25,0.45)," +
-              "0 12px 35px rgba(10,50,25,0.35)",
+            transformOrigin:
+              "center center",
+
+            overflow:
+              "visible",
+
+            pointerEvents:
+              "none",
+
+            willChange:
+              "transform",
           }}
         >
-          Timbang setiap
-          <br />
+          {/* SKY HAZE */}
 
-          <span
-            style={{
-              color:
-                "#dff86f",
-            }}
-          >
-            langkah hidupmu.
-          </span>
-        </h1>
-
-        <p
-          style={{
-            margin:
-              "11px 0 0",
-
-            fontSize:
-              "clamp(12px,1.5vw,15px)",
-
-            color:
-              "rgba(255,255,255,0.95)",
-
-            fontWeight:
-              500,
-
-            textShadow:
-              "0 1px 6px rgba(10,40,25,0.45)",
-          }}
-        >
-          <span className="hidden lg:inline">
-            Tarik kartu ke neraca, lalu lihat sisi yang lebih berat turun.
-          </span>
-          <span className="inline lg:hidden">
-            Refleksikan dampak ekologismu dan pulihkan keseimbangan bumi.
-          </span>
-        </p>
-      </div>
-
-      {/* ====================================================================
-          FLOATING CARDS (Hanya Desktop agar tidak menutupi teks & timbangan di Mobile/Tablet)
-      ==================================================================== */}
-
-      <div className="hidden lg:block">
-        <FloatingCardPanel
-          side="dosa"
-          items={
-            availableDosa
-          }
-        />
-        <FloatingCardPanel
-          side="tebusan"
-          items={
-            availableTebusan
-          }
-        />
-      </div>
-
-      {/* ====================================================================
-          SALDO KARMA + RESET
-      ==================================================================== */}
-
-      <div
-        style={{
-          position:
-            "absolute",
-
-          left:
-            "50%",
-
-          bottom:
-            "clamp(24px, 4.5vh, 48px)",
-
-          transform:
-            "translateX(-50%)",
-
-          zIndex:
-            55,
-
-          display:
-            "flex",
-
-          flexDirection:
-            "column",
-
-          alignItems:
-            "center",
-
-          gap: 8,
-
-          pointerEvents:
-            "auto",
-        }}
-      >
-        {/* ==================================================================
-            SALDO
-        ================================================================== */}
-
-        {total > 0 && (
           <div
             style={{
+              position:
+                "absolute",
+
+              inset: 0,
+
+              zIndex: 1,
+
+              pointerEvents:
+                "none",
+
               background:
-                "rgba(255,255,255,0.18)",
+                "linear-gradient(180deg, rgba(180,248,215,0.40) 0%, rgba(180,248,215,0.08) 28%, transparent 58%)",
+            }}
+          />
 
-              backdropFilter:
-                "blur(14px)",
+          {/* PARALLAX */}
 
-              WebkitBackdropFilter:
-                "blur(14px)",
+          <ParallaxLayers
+            py={py}
+          />
 
-              border:
-                "1px solid rgba(255,255,255,0.28)",
+          {/* HERO TEXT */}
 
-              borderRadius:
-                999,
+          <div
+            style={{
+              position:
+                "absolute",
 
-              padding:
-                "5px 18px",
+              top: 234,
 
-              color:
-                "#fff",
+              left:
+                "50%",
 
-              fontSize: 13,
+              transform:
+                `translate(-50%, -50%) translateY(${heroTextY}px)`,
 
-              fontWeight: 700,
+              width: 1100,
 
-              textShadow:
-                "0 1px 3px rgba(0,0,0,0.25)",
+              maxWidth:
+                "calc(100% - 80px)",
+
+              zIndex: 75,
+
+              textAlign:
+                "center",
+
+              pointerEvents:
+                "none",
+
+              opacity:
+                textOpacity,
 
               transition:
-                "opacity 0.3s",
+                "opacity 0.12s linear",
+
+              willChange:
+                "transform, opacity",
             }}
           >
-            <span
+            <h1
               style={{
+                margin: 0,
+
                 color:
-                  balance >= 0
-                    ? "#86efac"
-                    : "#fca5a5",
+                  "#fff",
+
+                fontSize: 58,
+
+                lineHeight:
+                  1.05,
+
+                fontWeight:
+                  900,
+
+                letterSpacing:
+                  "-0.9px",
+
+                textShadow:
+                  "0 2px 10px rgba(10,40,25,0.45), 0 12px 35px rgba(10,50,25,0.35)",
               }}
             >
-              {balance >= 0
-                ? "+"
-                : ""}
+              Timbang setiap
+              <br />
 
-              {balance.toLocaleString()}
-            </span>
+              <span
+                style={{
+                  color:
+                    "#dff86f",
+                }}
+              >
+                langkah hidupmu.
+              </span>
+            </h1>
 
-            {" "}
+            <p
+              style={{
+                margin:
+                  "11px 0 0",
 
-            saldo karma
+                fontSize:
+                  15,
+
+                color:
+                  "rgba(255,255,255,0.95)",
+
+                fontWeight:
+                  500,
+
+                textShadow:
+                  "0 1px 6px rgba(10,40,25,0.45)",
+              }}
+            >
+              <span className="karma-desktop-copy">
+                Tarik kartu ke neraca, lalu lihat sisi yang lebih berat turun.
+              </span>
+
+              <span className="karma-mobile-copy">
+                Refleksikan dampak ekologismu dan pulihkan keseimbangan bumi.
+              </span>
+            </p>
           </div>
-        )}
 
-        {/* ==================================================================
-            RESET
-        ================================================================== */}
+          {/* NERACA */}
 
-        {/* ==================================================================
-            RESET BUTTON (DESKTOP)
-        ================================================================== */}
+          <Neraca
+            dosa={dosa}
+            tebusan={tebusan}
+            dosaItems={
+              dosaItems
+            }
+            tebusanItems={
+              tebusanItems
+            }
+            scrollY={
+              scrollY
+            }
+            hoveredZone={
+              hoveredZone
+            }
+            onDropAdd={
+              handleAdd
+            }
+          />
 
-        <button
-          onClick={
-            handleReset
-          }
-          className="hidden lg:inline-flex"
-          style={{
-            background:
-              "rgba(248,246,234,0.85)",
+          {/* FLOATING CARDS */}
 
-            backdropFilter:
-              "blur(8px)",
+          <div
+            style={{
+              position:
+                "absolute",
 
-            WebkitBackdropFilter:
-              "blur(8px)",
+              inset: 0,
 
-            border:
-              "1.5px solid rgba(78,155,124,0.35)",
+              pointerEvents:
+                "none",
 
-            borderRadius:
-              999,
+              zIndex: 78,
+            }}
+          >
+            <FloatingCardPanel
+              side="dosa"
+              items={
+                availableDosa
+              }
+              compact={
+                compact
+              }
+              viewportWidth={
+                viewportSize.width
+              }
+              viewportHeight={
+                viewportSize.height
+              }
+              canvasScale={
+                canvasScale
+              }
+              onHoverZoneChange={
+                setHoveredZone
+              }
+              onDropAdd={
+                handleAdd
+              }
+            />
 
-            color:
-              "#203028",
+            <FloatingCardPanel
+              side="tebusan"
+              items={
+                availableTebusan
+              }
+              compact={
+                compact
+              }
+              viewportWidth={
+                viewportSize.width
+              }
+              viewportHeight={
+                viewportSize.height
+              }
+              canvasScale={
+                canvasScale
+              }
+              onHoverZoneChange={
+                setHoveredZone
+              }
+              onDropAdd={
+                handleAdd
+              }
+            />
+          </div>
 
-            fontSize: 11,
+          {/* SALDO + BUTTON */}
 
-            fontWeight: 700,
+          <div
+            style={{
+              position:
+                "absolute",
 
-            cursor:
-              "pointer",
+              left:
+                "50%",
 
-            fontFamily:
-              "inherit",
+              bottom: 40,
 
-            padding:
-              "5px 14px",
+              transform:
+                "translateX(-50%)",
 
-            boxShadow:
-              "0 2px 8px rgba(32,48,40,0.14)",
+              zIndex:
+                120,
 
-            alignItems:
-              "center",
+              display:
+                "flex",
 
-            gap: 5,
+              flexDirection:
+                "column",
 
-            transition:
-              "all 0.2s ease",
-          }}
-        >
-          <span style={{ fontSize: 13, lineHeight: 1 }}>↺</span> atur ulang neraca
-        </button>
+              alignItems:
+                "center",
 
-        {/* ==================================================================
-            SCROLL DOWN INDICATOR / CTA (MOBILE / TABLET RESPONSIVE)
-        ================================================================== */}
+              gap: 8,
 
-        <button
-          type="button"
-          onClick={
-            handleScrollDown
-          }
-          className="inline-flex lg:hidden items-center gap-2 px-4 py-2 rounded-full border border-[#4e9b7c]/40 bg-[#f8f6ea]/95 backdrop-blur-md shadow-[0_3px_12px_rgba(32,48,40,0.2)] text-[#203028] text-xs font-bold transition-all active:scale-95 cursor-pointer"
-          aria-label="Gulir ke bawah untuk mulai menjelajah"
-        >
-          <span>Gulir ke bawah</span>
-          <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#34735a] text-white text-[10px] animate-bounce">
-            ↓
-          </span>
-        </button>
+              pointerEvents:
+                "auto",
+            }}
+          >
+            {total > 0 && (
+              <div
+                style={{
+                  background:
+                    "rgba(255,255,255,0.18)",
+
+                  backdropFilter:
+                    "blur(14px)",
+
+                  WebkitBackdropFilter:
+                    "blur(14px)",
+
+                  border:
+                    "1px solid rgba(255,255,255,0.28)",
+
+                  borderRadius:
+                    999,
+
+                  padding:
+                    "6px 18px",
+
+                  color:
+                    "#fff",
+
+                  fontSize:
+                    13,
+
+                  fontWeight:
+                    700,
+
+                  whiteSpace:
+                    "nowrap",
+
+                  textShadow:
+                    "0 1px 3px rgba(0,0,0,0.25)",
+                }}
+              >
+                <span
+                  style={{
+                    color:
+                      balance >=
+                      0
+                        ? "#86efac"
+                        : "#fca5a5",
+                  }}
+                >
+                  {balance >=
+                  0
+                    ? "+"
+                    : ""}
+                  {balance.toLocaleString()}
+                </span>{" "}
+                saldo karma
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={
+                handleReset
+              }
+              className="karma-desktop-reset"
+              style={{
+                background:
+                  "rgba(248,246,234,0.88)",
+
+                backdropFilter:
+                  "blur(8px)",
+
+                WebkitBackdropFilter:
+                  "blur(8px)",
+
+                border:
+                  "1.5px solid rgba(78,155,124,0.35)",
+
+                borderRadius:
+                  999,
+
+                color:
+                  "#203028",
+
+                fontSize:
+                  11,
+
+                fontWeight:
+                  700,
+
+                cursor:
+                  "pointer",
+
+                fontFamily:
+                  "inherit",
+
+                padding:
+                  "5px 14px",
+
+                boxShadow:
+                  "0 2px 8px rgba(32,48,40,0.14)",
+
+                alignItems:
+                  "center",
+
+                gap: 5,
+              }}
+            >
+              <span
+                style={{
+                  fontSize:
+                    13,
+
+                  lineHeight: 1,
+                }}
+              >
+                ↺
+              </span>
+
+              atur ulang neraca
+            </button>
+
+            <button
+              type="button"
+              onClick={
+                handleScrollDown
+              }
+              className="karma-mobile-scroll"
+              aria-label="Gulir ke bawah untuk mulai menjelajah"
+              style={{
+                alignItems:
+                  "center",
+
+                gap: 8,
+
+                padding:
+                  "8px 16px",
+
+                borderRadius:
+                  999,
+
+                border:
+                  "1px solid rgba(78,155,124,0.4)",
+
+                background:
+                  "rgba(248,246,234,0.95)",
+
+                backdropFilter:
+                  "blur(12px)",
+
+                WebkitBackdropFilter:
+                  "blur(12px)",
+
+                boxShadow:
+                  "0 3px 12px rgba(32,48,40,0.2)",
+
+                color:
+                  "#203028",
+
+                fontSize:
+                  12,
+
+                fontWeight:
+                  700,
+
+                fontFamily:
+                  "inherit",
+
+                cursor:
+                  "pointer",
+              }}
+            >
+              <span>
+                Gulir ke bawah
+              </span>
+
+              <span
+                style={{
+                  display:
+                    "inline-flex",
+
+                  alignItems:
+                    "center",
+
+                  justifyContent:
+                    "center",
+
+                  width: 18,
+
+                  height: 18,
+
+                  borderRadius:
+                    "50%",
+
+                  background:
+                    "#34735a",
+
+                  color:
+                    "#fff",
+
+                  fontSize:
+                    11,
+
+                  lineHeight: 1,
+                }}
+              >
+                ↓
+              </span>
+            </button>
+          </div>
+        </div>
       </div>
-      
     </div>
   );
 }
