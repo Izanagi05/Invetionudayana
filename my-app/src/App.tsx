@@ -10,7 +10,6 @@ import Redeem from "./pages/Redeem";
 import Tentang from "./pages/Tentang";
 import ConfessionWall from "./app/confession-wall/ConfessionWall";
 import History from "./app/history/History";
-import RedeemedHistory from "./app/history/redeemed/RedeemedHistory";
 import Tree from "./app/tree2/Tree";
 import Notifications from "./app/notifications/Notifications";
 import Settings from "./app/settings/Settings";
